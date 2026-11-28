@@ -10,6 +10,7 @@ public partial class SettingsWindow : Window
     public SettingsWindow()
     {
         InitializeComponent();
+        Anim.WindowIn(this);
         var s = AppSettings.Current;
         NameBox.Text = s.AuthorName;
         EmailBox.Text = s.AuthorEmail;

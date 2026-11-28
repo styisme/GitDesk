@@ -11,6 +11,7 @@ public partial class CloneWindow : Window
     public CloneWindow()
     {
         InitializeComponent();
+        Anim.WindowIn(this);
         UrlBox.Focus();
         UrlBox.CaretIndex = UrlBox.Text.Length;
     }

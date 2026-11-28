@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Anim.WindowIn(this);
         RenderRecent();
         NavList.SelectedIndex = 0;
         UpdateShell();
@@ -83,6 +84,7 @@ public partial class MainWindow : Window
             BranchText.Text = "—";
             AheadBehindText.Text = "";
             PageHost.Content = null;
+            _shownPage = null;
             NavList.SelectedIndex = -1;
             RenderRecent();
         }
@@ -90,6 +92,8 @@ public partial class MainWindow : Window
 
     private string CurrentPageTag() =>
         (NavList.SelectedItem as ListBoxItem)?.Tag as string ?? "status";
+
+    private string? _shownPage;
 
     private void ShowPage(string tag)
     {
@@ -103,6 +107,7 @@ public partial class MainWindow : Window
             _ => _statusView
         };
 
+        var entering = tag != _shownPage;
         PageHost.Content = page;
         try
         {
@@ -118,6 +123,9 @@ public partial class MainWindow : Window
         {
             Ui.ShowError(ex);
         }
+
+        if (entering) Anim.PageIn(page);
+        _shownPage = tag;
     }
 
     private void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -265,10 +273,23 @@ public partial class MainWindow : Window
     {
         _busy = busy;
         RootGrid.IsEnabled = !busy;
-        BusyBar.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        if (busy)
+        {
+            BusyBar.Visibility = Visibility.Visible;
+            Anim.FadeIn(BusyBar, 140);
+        }
+        else
+        {
+            Anim.FadeOut(BusyBar, () => BusyBar.Visibility = Visibility.Collapsed);
+        }
         BusyText.Text = busy ? text : "";
+        if (busy) Anim.TextIn(BusyText);
         Cursor = busy ? Cursors.Wait : Cursors.Arrow;
     }
 
-    public void SetStatus(string text) => StatusText.Text = text;
+    public void SetStatus(string text)
+    {
+        StatusText.Text = text;
+        Anim.TextIn(StatusText);
+    }
 }

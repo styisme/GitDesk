@@ -1,4 +1,5 @@
 using System.Windows;
+using MGit.Windows.Services;
 
 namespace MGit.Windows.Views;
 
@@ -8,6 +9,7 @@ public partial class PromptWindow : Window
     public PromptWindow(string title, string label, string initial = "")
     {
         InitializeComponent();
+        Anim.WindowIn(this);
         Title = title;
         LabelText.Text = label;
         ValueBox.Text = initial;

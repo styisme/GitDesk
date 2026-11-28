@@ -58,6 +58,7 @@ src/MGit.Windows/
 │   └── Ui.cs                  # 统一错误提示
 ├── Assets/                    # app.ico / app-icon.png（exe 与窗口图标）
 ├── Services/SnapshotMode.cs   # --snapshot 离屏截图，用于视觉自检
+├── Services/Anim.cs           # 轻量动效（窗口/页面/状态栏），遵循系统动画开关
 └── Themes/Theme.xaml          # 浅色 Fluent 主题（对齐 Win11 计算器观感）
 ```
 
@@ -104,11 +105,13 @@ dotnet run --project src\MGit.Windows -- --selftest "C:\path\to\some\repo" selft
 
 ## 视觉自检
 
-不需要桌面授权也能检查界面：`--snapshot <输出目录> [仓库路径]` 会把欢迎/变更/历史/分支/远程五个页面依次离屏渲染成 PNG，并写 `snapshot.log`。
+不需要桌面授权也能检查界面：`--snapshot <输出目录> [仓库路径]` 会把欢迎/变更/历史/分支/远程/设置/仓库管理页面依次离屏渲染成 PNG，并写 `snapshot.log`。
 
 ```powershell
 .\src\MGit.Windows\bin\Debug\net10.0-windows\MGit.Windows.exe --snapshot .\docs\screenshots .
 ```
+
+界面动效（`Services/Anim.cs`）：主窗口与各对话框淡入并轻微上移、切换页面时内容上浮淡入、状态栏文字与忙碌条淡入淡出。全部读取 Windows 的「显示动画」开关，系统关闭动画时自动跳过。
 
 ## 已知限制
 

@@ -20,6 +20,7 @@ public partial class ReposWindow : Window
     public ReposWindow()
     {
         InitializeComponent();
+        Anim.WindowIn(this);
         RepoList.ItemsSource = _rows;
         LoadRows();
     }
