@@ -21,7 +21,7 @@ public static class DiffRenderer
     private static readonly Brush HunkBg = new SolidColorBrush(Color.FromRgb(0xEA, 0xF2, 0xFA));
     private static readonly Brush NoBg = Brushes.Transparent;
 
-    public static void Fill(RichTextBox box, string text, int maxLines = 4000, string emptyText = "（没有可显示的差异）")
+    public static void Fill(RichTextBox box, string text, int maxLines = 4000, string? emptyText = "（没有可显示的差异）")
     {
         box.Document.Blocks.Clear();
 
