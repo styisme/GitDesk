@@ -1,13 +1,13 @@
-# 生成 MGit for Windows 的矢量图标（不依赖 AI 生图，按尺寸逐帧绘制，保证小尺寸也锐利）
+# 生成 GitDesk 的矢量图标（不依赖 AI 生图，按尺寸逐帧绘制，保证小尺寸也锐利）
 #   Assets/app-icon.png  （256px，界面 Logo）
 #   Assets/app.ico        （16~256 多尺寸，给 exe / 窗口 / 任务栏）
-# 设计：深石墨色圆角底 + 由提交节点和分支线构成的「M」字形 Git 图，中心节点是唯一的高亮蓝（当前 HEAD）
+# 设计：深石墨色圆角底 + 一条提交主线向右分出的分支，节点表示提交，中心蓝点表示当前 HEAD
 # 用法：& .\tools\make-icon.ps1        （必须 pwsh 7）
 
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$proj = Join-Path (Split-Path -Parent $root) "src\MGit.Windows"
+$proj = Join-Path (Split-Path -Parent $root) "src\GitDesk.Windows"
 $outPng = Join-Path $proj "Assets\app-icon.png"
 $outIco = Join-Path $proj "Assets\app.ico"
 
@@ -51,15 +51,15 @@ function New-IconBitmap([int]$size) {
         $rim.Dispose()
     }
 
-    # 「M」形的提交图：左腿、右腿各两点，中间下凹点 + 中间节点
-    $x0 = $pad + $t * 0.27
-    $x1 = $pad + $t * 0.73
-    $yTop = $pad + $t * 0.235
-    $yLow = $pad + $t * 0.745
-    $yMid = $pad + $t * 0.575
-    $xm = $pad + $t * 0.5
+    # Git 提交图：左侧一条主线（三个提交），从中间向右分出一条分支
+    $x0 = $pad + $t * 0.34
+    $x1 = $pad + $t * 0.70
+    $yTop = $pad + $t * 0.245
+    $yBranch = $pad + $t * 0.30
+    $yMid = $pad + $t * 0.50
+    $yLow = $pad + $t * 0.755
 
-    # 小尺寸线条更粗、节点更大，保证 16px 还能看出字形
+    # 小尺寸线条更粗、节点更大，保证 16px 还能看出结构
     if ($size -le 24) {
         $stroke = [single][Math]::Max(1.2, $t * 0.055)
         $nodeR = [single]($t * 0.085)
@@ -75,19 +75,17 @@ function New-IconBitmap([int]$size) {
     $linePen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
     $linePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
     $linePen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $g.DrawLine($linePen, $x0, $yLow, $x0, $yTop)
-    $g.DrawLine($linePen, $x0, $yTop, $xm, $yMid)
-    $g.DrawLine($linePen, $xm, $yMid, $x1, $yTop)
-    $g.DrawLine($linePen, $x1, $yTop, $x1, $yLow)
+    $g.DrawLine($linePen, $x0, $yTop, $x0, $yLow)
+    $g.DrawLine($linePen, $x0, $yMid, $x1, $yBranch)
     $linePen.Dispose()
 
     $normal = New-Object System.Drawing.SolidBrush $nodeColor
     $head = New-Object System.Drawing.SolidBrush $headColor
-    foreach ($p in @(@($x0, $yLow), @($x0, $yTop), @($x1, $yTop), @($x1, $yLow))) {
+    foreach ($p in @(@($x0, $yTop), @($x0, $yLow), @($x1, $yBranch))) {
         $g.FillEllipse($normal, ($p[0] - $nodeR), ($p[1] - $nodeR), $nodeR * 2, $nodeR * 2)
     }
-    # 中心节点即「当前 HEAD」，小尺寸下也保留唯一蓝点作为识别特征
-    $g.FillEllipse($head, ($xm - $nodeR), ($yMid - $nodeR), $nodeR * 2, $nodeR * 2)
+    # 主线中间的蓝点表示当前 HEAD
+    $g.FillEllipse($head, ($x0 - $nodeR), ($yMid - $nodeR), $nodeR * 2, $nodeR * 2)
     $normal.Dispose(); $head.Dispose()
     $tilePath.Dispose()
     $g.Dispose()

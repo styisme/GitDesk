@@ -1,0 +1,131 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace GitDesk.Windows.Services;
+
+/// <summary>
+/// 离屏渲染模式：把主窗口各个页面渲染成 PNG，用于在没有屏幕授权时也能核验界面效果。
+/// 用法：GitDesk.Windows.exe --snapshot &lt;输出目录&gt; [仓库路径]
+/// </summary>
+public static class SnapshotMode
+{
+    public static async void Run(string outDir, string? repo)
+    {
+        try
+        {
+            Directory.CreateDirectory(outDir);
+            // 离屏渲染时关闭入场/切页动画：窗口不在屏幕上，动画时钟可能停在起始帧。
+            Anim.Suppress = true;
+            var window = new MainWindow
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -4000,
+                Top = -4000,
+                ShowInTaskbar = false
+            };
+            window.Show();
+            await Task.Delay(600);
+
+            Capture(window.RootGrid, Path.Combine(outDir, "01-welcome.png"));
+
+            if (!string.IsNullOrWhiteSpace(repo) && Directory.Exists(repo))
+            {
+                window.OpenRepository(repo);
+                await Task.Delay(400);
+
+                foreach (var (tag, file) in new[]
+                         {
+                             ("status", "02-status.png"),
+                             ("log", "03-log.png"),
+                             ("branch", "04-branch.png"),
+                             ("remote", "05-remote.png")
+                         })
+                {
+                    window.SelectPage(tag);
+                    await Task.Delay(350);
+                    Capture(window.RootGrid, Path.Combine(outDir, file));
+                }
+            }
+
+            // 设置窗口（含 GitHub 登录入口）
+            var settings = new Views.SettingsWindow
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -4000,
+                Top = -4000,
+                ShowInTaskbar = false,
+                SizeToContent = SizeToContent.Manual,
+                Width = 640,
+                Height = 640
+            };
+            settings.Show();
+            await Task.Delay(250);
+            Capture(settings, Path.Combine(outDir, "06-settings.png"));
+            settings.Close();
+
+            // 仓库管理页
+            var repos = new Views.ReposWindow
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -4000,
+                Top = -4000,
+                ShowInTaskbar = false
+            };
+            repos.Show();
+            await Task.Delay(400);
+            Capture(repos, Path.Combine(outDir, "07-repos.png"));
+            repos.Close();
+
+            // 没有 Git 时的安装引导（用 GITDESK_NO_GIT=1 预览/截图）
+            if (!GitEnvironment.IsAvailable)
+            {
+                var setup = new Views.GitSetupWindow(true)
+                {
+                    WindowStartupLocation = WindowStartupLocation.Manual,
+                    Left = -4000,
+                    Top = -4000,
+                    ShowInTaskbar = false
+                };
+                setup.Show();
+                await Task.Delay(400);
+                Capture(setup, Path.Combine(outDir, "08-git-setup.png"));
+                setup.Close();
+            }
+
+            File.WriteAllText(Path.Combine(outDir, "snapshot.log"),
+                $"ok {DateTime.Now:yyyy-MM-dd HH:mm:ss} repo={repo}");
+            window.Close();
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                Directory.CreateDirectory(outDir);
+                File.WriteAllText(Path.Combine(outDir, "snapshot-error.log"), ex.ToString());
+            }
+            catch { /* 忽略 */ }
+        }
+        finally
+        {
+            Application.Current.Shutdown();
+        }
+    }
+
+    private static void Capture(FrameworkElement element, string path)
+    {
+        element.UpdateLayout();
+        var width = (int)Math.Ceiling(element.ActualWidth);
+        var height = (int)Math.Ceiling(element.ActualHeight);
+        if (width <= 0 || height <= 0) throw new InvalidOperationException("窗口尚未完成布局");
+
+        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(element);
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(path);
+        encoder.Save(stream);
+    }
+}
