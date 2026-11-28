@@ -1,7 +1,9 @@
+using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using GitDesk.Windows.Services;
@@ -19,6 +21,10 @@ public partial class MainWindow : Window
     private bool _busy;
     private double _navBarTop;
     private double _navBarHeight;
+    private TrayIcon? _tray;
+    private HwndSource? _hwndSource;
+    private bool _allowClose;
+    private bool _trayTipShown;
 
     public MainWindow()
     {
@@ -35,6 +41,148 @@ public partial class MainWindow : Window
     }
 
     private static GitService Git => GitService.Current;
+
+    /// <summary>App 创建托盘后交给主窗口；关闭、恢复和退出都从同一条链路走。</summary>
+    public void AttachTray(TrayIcon tray)
+    {
+        _tray = tray;
+        tray.ShowRequested += (_, _) => RestoreFromTray();
+        tray.ExitRequested += (_, _) => ExitApplication();
+    }
+
+    /// <summary>
+    /// 单实例恢复：第二个进程不直接启动新窗口，而是广播自定义消息。
+    /// 已经在托盘里的实例收到消息后把窗口显示出来。
+    /// </summary>
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        _hwndSource = (HwndSource?)PresentationSource.FromVisual(this);
+        _hwndSource?.AddHook(WndProc);
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == (int)NativeMethods.ShowWindowMessage)
+        {
+            Dispatcher.BeginInvoke(new Action(RestoreFromTray));
+            handled = true;
+        }
+        else if (msg == TrayIcon.MessageId)
+        {
+            _tray?.HandleMessage(lParam);
+            handled = true;
+        }
+        return IntPtr.Zero;
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _hwndSource?.RemoveHook(WndProc);
+        base.OnClosed(e);
+    }
+
+    /// <summary>从托盘恢复窗口。隐藏时不要改 ShowInTaskbar，否则 WPF 会重建 HWND。</summary>
+    public void RestoreFromTray()
+    {
+        if (_allowClose) return;
+        if (!IsVisible) Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        SetStatus(Loc.T("Tray_Restored"));
+    }
+
+    private void HideToTray()
+    {
+        if (_allowClose) return;
+        // Hide() 本身会移除任务栏按钮；改 ShowInTaskbar 会让 WPF 重建主窗口句柄，
+        // 托盘回调和单实例广播都挂在原句柄上，重建后就失效了。
+        Hide();
+        if (!_trayTipShown)
+        {
+            _trayTipShown = true;
+            _tray?.ShowBackgroundTip();
+        }
+    }
+
+    /// <summary>托盘菜单“退出”与系统注销/关机共用，跳过询问直接结束进程。</summary>
+    public void ExitApplication()
+    {
+        _allowClose = true;
+        Application.Current.Shutdown();
+    }
+
+    /// <summary>系统注销/关机时不要弹“后台还是退出”，直接放行。</summary>
+    public void PrepareForSystemShutdown() => _allowClose = true;
+
+    /// <summary>截图/自测关闭窗口时不要触发询问。</summary>
+    public void CloseSilently()
+    {
+        _allowClose = true;
+        Close();
+    }
+
+    /// <summary>
+    /// 点 X 的行为：ask 弹一次选择框；background 隐藏到托盘；exit 直接退出。
+    /// 选择框右上角被关掉时取消本次关闭，避免误退出。
+    /// </summary>
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        base.OnClosing(e);
+        if (e.Cancel || _allowClose) return;
+
+        var settings = AppSettings.Current;
+        var mode = CloseModes.Normalize(settings.CloseBehavior);
+
+        if (mode == CloseModes.Exit)
+        {
+            _allowClose = true;
+            return;
+        }
+
+        if (mode == CloseModes.Background)
+        {
+            // 托盘创建失败时不能把窗口藏起来，否则用户再也叫不回来
+            if (_tray is null)
+            {
+                _allowClose = true;
+                return;
+            }
+            e.Cancel = true;
+            HideToTray();
+            return;
+        }
+
+        var dialog = new CloseChoiceWindow { Owner = this };
+        if (dialog.ShowDialog() != true)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        if (dialog.Remember)
+        {
+            settings.CloseBehavior = dialog.Choice == CloseChoice.Background
+                ? CloseModes.Background
+                : CloseModes.Exit;
+            settings.Save();
+        }
+
+        if (dialog.Choice == CloseChoice.Exit)
+        {
+            _allowClose = true;
+            return;
+        }
+
+        if (_tray is null)
+        {
+            _allowClose = true;
+            return;
+        }
+
+        e.Cancel = true;
+        HideToTray();
+    }
 
     /// <summary>供离屏渲染/脚本调用：直接打开并刷新。</summary>
     public void OpenRepository(string path)
@@ -301,7 +449,11 @@ public partial class MainWindow : Window
     {
         var before = Loc.Current;
         new SettingsWindow { Owner = this }.ShowDialog();
-        if (before != Loc.Current) UpdateShell();
+        if (before != Loc.Current)
+        {
+            _tray?.RefreshLanguage();
+            UpdateShell();
+        }
         SetStatus(Loc.T("Main_SettingsSaved"));
     }
 

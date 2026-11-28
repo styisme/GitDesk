@@ -4,7 +4,7 @@
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
-[![Version](https://img.shields.io/badge/version-0.3.0-512BD4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.4.0-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
@@ -17,7 +17,7 @@ Git work is provided by libgit2 (LibGit2Sharp 0.32). HTTPS uses libgit2 directly
 
 This project is developed with AI assistance. AI helps draft and iterate code, UI, and documentation. Requirements, real Windows testing, installer acceptance, and release decisions are handled by the maintainer. See [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md).
 
-Current version: **0.3.0**. History: [CHANGELOG.md](CHANGELOG.md).
+Current version: **0.4.0**. History: [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 
@@ -32,7 +32,9 @@ Current version: **0.3.0**. History: [CHANGELOG.md](CHANGELOG.md).
 - First-run Git detection and automatic Git for Windows installation
 - Light Win11 settings-style UI with navigation indicator animation, staggered list fade-in, and diff fade
 - Simplified Chinese / English UI: follows the system language on first launch, switchable in Settings without restart
-- Inno Setup installer with bilingual UI, per-user or all-users install, Start menu and optional desktop shortcut
+- Background mode: closing to the tray, first-close prompt for background vs exit with a remember option, and a Settings policy
+- Single instance: launching again from the Start menu restores the existing tray window instead of starting a second process
+- Inno Setup installer with bilingual UI, per-user or all-users install, branded wizard art, Start menu, optional desktop and taskbar shortcuts
 - `--selftest` service test and `--snapshot` offscreen visual check
 
 ## Screenshots
@@ -43,6 +45,7 @@ Current version: **0.3.0**. History: [CHANGELOG.md](CHANGELOG.md).
 ![Changes](docs/screenshots/02-status.png)
 ![History](docs/screenshots/03-log.png)
 ![Settings](docs/screenshots/06-settings.png)
+![Close prompt](docs/screenshots/09-close-choice.png)
 ![Repositories](docs/screenshots/07-repos.png)
 
 ## Build
@@ -71,9 +74,9 @@ winget install --id JRSoftware.InnoSetup -e
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-Output: `dist\GitDesk-<version>-x64-setup.exe`, about 45 MB, no .NET required on the target machine. Use `-SkipPublish` to rebuild only the installer after a previous publish.
+Output: `dist\GitDesk-<version>-x64-setup.exe`, about 45 MB, no .NET required on the target machine. Use `-SkipPublish` to rebuild only the installer after a previous publish. `-Version 0.4.0` overrides the version explicitly (CI passes the CHANGELOG version).
 
-The installer defaults to a per-user install under `%LOCALAPPDATA%\Programs\GitDesk` without UAC; the wizard also offers an all-users install. Uninstalling keeps `%APPDATA%\GitDesk\settings.json`. The installer is not code-signed yet, so SmartScreen may warn about an unknown publisher.
+The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults to a per-user install under `%LOCALAPPDATA%\Programs\GitDesk` without UAC; the wizard also offers an all-users install. A Start menu shortcut is always created; desktop and taskbar shortcuts are optional. Windows 11 does not allow an installer to pin to the taskbar silently: if GitDesk does not appear there, right-click GitDesk in the Start menu and choose “Pin to taskbar”; the finished page shows this hint. Uninstalling keeps `%APPDATA%\GitDesk\settings.json`. The installer is not code-signed yet, so SmartScreen may warn about an unknown publisher.
 
 ## Cloud builds
 

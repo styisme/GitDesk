@@ -4,7 +4,7 @@
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
-[![Version](https://img.shields.io/badge/version-0.3.0-512BD4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.4.0-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
@@ -19,7 +19,7 @@
 
 ## 版本
 
-当前版本 **0.3.0**。完整历史见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 **0.4.0**。完整历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 功能
 
@@ -34,6 +34,8 @@
 - 首次启动检查系统 Git，缺失时询问并自动安装（winget → 官方安装包）；拒绝后隐藏依赖 Git 的入口
 - 设置页式浅色 Fluent 外观：灰底白卡、细分隔线、导航胶囊；导航蓝色指示条滑动、列表行错峰淡入、diff 切换淡入
 - 中英双语界面：首次启动跟随系统语言，也可在「设置 → 语言」手动切换，保存后立即生效
+- 后台常驻：点 X 可留在系统托盘，首次关闭会询问「后台运行 / 退出」并支持记住选择；设置页可改无需询问
+- 单实例：已在后台时再次启动会唤醒原窗口，不会开第二个托盘图标
 - 窗口入场、页面切换、状态栏与忙碌条淡入淡出，统一遵循系统「显示动画」开关
 
 ## 截图
@@ -44,6 +46,7 @@
 ![变更页](docs/screenshots/02-status.png)
 ![历史页](docs/screenshots/03-log.png)
 ![设置页](docs/screenshots/06-settings.png)
+![关闭询问](docs/screenshots/09-close-choice.png)
 ![仓库管理页](docs/screenshots/07-repos.png)
 ![无 Git 时的安装引导](docs/screenshots/08-git-setup.png)
 
@@ -55,7 +58,7 @@ GitDesk.slnx
 ├── windows-build.yml         # push / PR：编译、自测、出安装包 artifact
 └── windows-release.yml       # CHANGELOG 变更：打 tag、发 GitHub Release
 installer/
-├── GitDesk.iss                # Inno Setup 6 安装脚本（中英双语、开始菜单/桌面快捷方式）
+├── GitDesk.iss                # Inno Setup 6 安装脚本（中英双语、开始菜单/桌面/任务栏快捷方式）
 ├── build.ps1                  # 一键发布 + 编译安装包
 └── Languages/                 # 简体中文安装界面语言包
 src/GitDesk.Windows/
@@ -66,8 +69,9 @@ src/GitDesk.Windows/
 │   ├── GitCli.cs              # SSH 地址：调用系统 git 子进程
 │   ├── GitEnvironment.cs      # 探测系统 Git（PATH + 常见安装位置）
 │   ├── GitInstaller.cs        # 自动安装：winget 优先，失败后下载官方安装包静默安装
-│   ├── AppSettings.cs         # 提交身份、HTTPS 凭据、SSH 密钥、界面语言、仓库列表
+│   ├── AppSettings.cs         # 提交身份、HTTPS 凭据、SSH 密钥、语言、关闭行为、仓库列表
 │   ├── Loc.cs                 # 中英资源切换（auto / zh-CN / en-US）
+│   ├── TrayIcon.cs            # 托盘图标、菜单与后台隐藏提示
 │   ├── GitHubLogin.cs         # 调起 GCM 浏览器授权并读回 token
 │   ├── SelfTest.cs            # 无界面链路自测
 │   ├── SnapshotMode.cs        # 离屏截图，用于视觉自检
@@ -79,6 +83,7 @@ src/GitDesk.Windows/
 │   ├── RemoteView             # 远程页：fetch / pull / push
 │   ├── ReposWindow            # 多仓库管理
 │   ├── CloneWindow            # 克隆对话框
+│   ├── CloseChoiceWindow      # 首次关闭的「后台 / 退出」询问
 │   ├── SettingsWindow         # 设置
 │   ├── GitSetupWindow         # Git 安装向导
 │   ├── PromptWindow           # 通用单行输入
@@ -126,9 +131,9 @@ winget install --id JRSoftware.InnoSetup -e
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包；也可以用 `-Version 0.3.0` 显式覆盖版本号（CI 会从 CHANGELOG 读取后传入）。
+产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包；也可以用 `-Version 0.4.0` 显式覆盖版本号（CI 会从 CHANGELOG 读取后传入）。
 
-默认按当前用户安装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；安装向导里也可以选择「为所有用户安装」。卸载不会删除 `%APPDATA%\GitDesk\settings.json`，重装后身份和仓库列表还在。当前未做代码签名，首次运行安装包时 SmartScreen 可能提示「未知发布者」。
+安装向导采用深色 GitDesk 品牌图与动态深浅色样式；默认按当前用户安装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；安装向导里也可以选择「为所有用户安装」。始终创建开始菜单快捷方式，可选桌面和任务栏快捷方式。Windows 11 不允许安装程序静默固定任务栏，若任务栏没有出现 GitDesk，可在开始菜单右键 GitDesk 选择「固定到任务栏」，完成页也会提示。卸载不会删除 `%APPDATA%\GitDesk\settings.json`，重装后身份和仓库列表还在。当前未做代码签名，首次运行安装包时 SmartScreen 可能提示「未知发布者」。
 
 ### GitHub Actions 云编译
 

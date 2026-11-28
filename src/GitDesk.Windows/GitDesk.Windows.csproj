@@ -9,7 +9,8 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyTitle>GitDesk</AssemblyTitle>
     <Product>GitDesk</Product>
-    <Version>0.3.0</Version>
+    <Company>styisme</Company>
+    <Version>0.4.0</Version>
     <!-- 界面只做中英双语，发布时不必携带 WPF 的其它语言资源 -->
     <SatelliteResourceLanguages>en;zh-Hans</SatelliteResourceLanguages>
   </PropertyGroup>

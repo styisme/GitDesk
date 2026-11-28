@@ -73,6 +73,9 @@ pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 - 列表行错峰淡入：24ms 步进、180ms 淡入、7px 上浮，最多前 10 行
 - 所有动画遵循系统「显示动画」开关；`--snapshot` 时抑制动画，避免透明帧
 - 英文文案比中文长，固定宽度列要留余量；仓库列表状态列已使用短文案
+- 托盘消息挂在主窗口 HWND 上；隐藏用 `Hide()`，不要在可见窗口上改 `ShowInTaskbar`，否则 WPF 会重建句柄，托盘回调和单实例广播都会失效
+- 单实例使用命名 Mutex + `WM_APP+1` 托盘消息 + 自定义广播消息；第二个进程只唤醒已有窗口，不创建第二套托盘图标
+- 关闭策略只存 `ask` / `background` / `exit` 三个值；首次询问框被右上角 X 关闭时视为取消本次关闭，不能误退出
 
 ## 本地化约束
 
@@ -86,5 +89,7 @@ pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 - 工作流运行在 `windows-latest`，需要 `actions/setup-dotnet` 安装 .NET 10
 - Inno Setup 通过 Chocolatey 安装，`installer/build.ps1` 会自动查找 ISCC
 - 安装包使用自包含 `win-x64` 发布；`SatelliteResourceLanguages` 仅保留 `en;zh-Hans`，避免携带无关的 WPF 语言资源
+- 安装向导图由 `installer/assets/generate_wizard_images.py` 生成，固定 164×314 / 55×55；修改品牌素材后重跑脚本
+- Windows 11 不允许安装程序静默固定任务栏，ISS 只写入 `User Pinned\TaskBar` 并在完成页提示从开始菜单右键固定；不要改 `Taskband` 二进制
 - 版本号从 `CHANGELOG.md` 顶部读取，通过 `-Version` 传给发布和安装包脚本，不直接改多个文件
 - 发布工作流只在 CHANGELOG 变更或手动触发时运行；tag 已存在则跳过，避免重复 Release

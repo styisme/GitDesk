@@ -20,6 +20,12 @@ public sealed class AppSettings
     /// <summary>界面语言：auto / zh-CN / en-US。空值等同 auto。</summary>
     public string Language { get; set; } = "auto";
 
+    /// <summary>
+    /// 点击窗口右上角 X 时的行为：ask（每次询问）、background（隐藏到托盘继续运行）、exit（直接退出）。
+    /// 旧版配置没有这个字段，默认按首次询问处理。
+    /// </summary>
+    public string CloseBehavior { get; set; } = CloseModes.Ask;
+
     public string SshPrivateKeyPath { get; set; } = string.Empty;
     public string SshPublicKeyPath { get; set; } = string.Empty;
     public string SshPassphrase { get; set; } = string.Empty;
@@ -141,4 +147,20 @@ public sealed class AppSettings
         var email = string.IsNullOrWhiteSpace(AuthorEmail) ? $"{Environment.UserName}@localhost" : AuthorEmail;
         return (name, email);
     }
+}
+
+/// <summary>关闭窗口的三种行为。存成字符串，方便旧配置缺省与手工编辑。</summary>
+public static class CloseModes
+{
+    public const string Ask = "ask";
+    public const string Background = "background";
+    public const string Exit = "exit";
+
+    public static string Normalize(string? value) =>
+        value switch
+        {
+            Background => Background,
+            Exit => Exit,
+            _ => Ask
+        };
 }

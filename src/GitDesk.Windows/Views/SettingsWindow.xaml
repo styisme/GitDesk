@@ -13,6 +13,19 @@
 
         <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,16">
             <StackPanel>
+                <TextBlock Text="{DynamicResource Settings_CloseBehavior}" FontFamily="{StaticResource UiFontSemibold}" FontSize="13"/>
+                <ComboBox x:Name="CloseBehaviorBox" Width="240" HorizontalAlignment="Left" Margin="0,8,0,0">
+                    <ComboBoxItem Content="{DynamicResource Settings_CloseAsk}" Tag="ask"/>
+                    <ComboBoxItem Content="{DynamicResource Settings_CloseBackground}" Tag="background"/>
+                    <ComboBoxItem Content="{DynamicResource Settings_CloseExit}" Tag="exit"/>
+                </ComboBox>
+                <TextBlock Text="{DynamicResource Settings_CloseBehaviorHint}" Style="{StaticResource MutedText}"
+                           TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,16">
+            <StackPanel>
                 <TextBlock Text="{DynamicResource Settings_Language}" FontFamily="{StaticResource UiFontSemibold}" FontSize="13"/>
                 <ComboBox x:Name="LanguageBox" Width="240" HorizontalAlignment="Left" Margin="0,8,0,0">
                     <ComboBoxItem Content="{DynamicResource Settings_LangAuto}" Tag="auto"/>

@@ -49,6 +49,23 @@
   <sys:String x:Key="Main_RecentMissingSuffix">  （目录已不存在）</sys:String>
   <sys:String x:Key="Main_RecentEmpty">（暂无记录，先打开或克隆一个仓库）</sys:String>
 
+  <!-- 后台常驻与关闭行为 -->
+  <sys:String x:Key="Tray_Show">显示 GitDesk</sys:String>
+  <sys:String x:Key="Tray_Exit">退出 GitDesk</sys:String>
+  <sys:String x:Key="Tray_TipTitle">GitDesk 仍在后台运行</sys:String>
+  <sys:String x:Key="Tray_TipText">窗口已隐藏到系统托盘，双击托盘图标即可恢复。</sys:String>
+  <sys:String x:Key="Tray_Restored">已从后台恢复 GitDesk</sys:String>
+  <sys:String x:Key="CloseChoice_Title">关闭 GitDesk</sys:String>
+  <sys:String x:Key="CloseChoice_Heading">退出，还是留在后台？</sys:String>
+  <sys:String x:Key="CloseChoice_Sub">点右上角的 X 后，GitDesk 可以继续在托盘运行。</sys:String>
+  <sys:String x:Key="CloseChoice_Body">留在后台可以保持当前仓库和登录状态，随时从托盘恢复；退出则会结束 GitDesk 进程。</sys:String>
+  <sys:String x:Key="CloseChoice_Background">后台运行</sys:String>
+  <sys:String x:Key="CloseChoice_BackgroundDesc">隐藏窗口到系统托盘，GitDesk 继续运行</sys:String>
+  <sys:String x:Key="CloseChoice_Exit">退出 GitDesk</sys:String>
+  <sys:String x:Key="CloseChoice_ExitDesc">关闭窗口并结束进程，下次启动重新打开</sys:String>
+  <sys:String x:Key="CloseChoice_Remember">记住我的选择，下次不再询问</sys:String>
+  <sys:String x:Key="CloseChoice_Hint">以后可以随时在「设置 → 关闭窗口时」里修改。</sys:String>
+
   <!-- 变更页 -->
   <sys:String x:Key="Status_Title">变更</sys:String>
   <sys:String x:Key="Status_StageAll">全部暂存</sys:String>
@@ -132,7 +149,12 @@
 
   <!-- 设置页 -->
   <sys:String x:Key="Settings_Title">设置</sys:String>
-  <sys:String x:Key="Settings_Subtitle">提交身份、HTTPS 与 SSH 凭据</sys:String>
+  <sys:String x:Key="Settings_Subtitle">提交身份、凭据与关闭行为</sys:String>
+  <sys:String x:Key="Settings_CloseBehavior">关闭窗口时</sys:String>
+  <sys:String x:Key="Settings_CloseAsk">每次询问</sys:String>
+  <sys:String x:Key="Settings_CloseBackground">最小化到后台</sys:String>
+  <sys:String x:Key="Settings_CloseExit">直接退出</sys:String>
+  <sys:String x:Key="Settings_CloseBehaviorHint">点窗口右上角的 X 时执行；选「每次询问」会在下次关闭时弹出选择框。</sys:String>
   <sys:String x:Key="Settings_Language">语言</sys:String>
   <sys:String x:Key="Settings_LanguageHint">自动跟随系统语言；也可手动选择，保存后立即生效。</sys:String>
   <sys:String x:Key="Settings_LangAuto">自动（跟随系统）</sys:String>

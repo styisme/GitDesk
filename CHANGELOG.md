@@ -5,6 +5,26 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.4.0] - 2026-11-29
+
+后台常驻与安装体验更新。
+
+### Added
+
+- 后台常驻：关闭窗口后可留在系统托盘继续运行，托盘菜单支持显示窗口和退出
+- 首次关闭询问：点右上角 X 时选择「后台运行」或「退出 GitDesk」，可勾选「记住我的选择，下次不再询问」
+- 设置页新增「关闭窗口时」：每次询问 / 最小化到后台 / 直接退出，随时可改
+- 单实例激活：GitDesk 已在托盘时再次从开始菜单启动，会唤醒已有窗口而不是开第二个进程
+- 安装程序品牌化：Inno Setup 深色向导图、GitDesk 图标、动态深浅色 Wizard 风格、完成页任务栏提示
+- 安装程序新增可选任务栏快捷方式（写入 `User Pinned\TaskBar`）；开始菜单快捷方式始终创建，Windows 11 若未显示任务栏图标，可从开始菜单右键固定
+
+### Changed
+
+- 版本号升到 0.4.0；安装包向导图由 `installer/assets/generate_wizard_images.py` 生成，便于后续替换品牌素材
+- 应用 exe 增加 `styisme` 公司信息，便于文件属性识别
+
+[0.4.0]: https://github.com/styisme/GitDesk/releases/tag/v0.4.0
+
 ## [0.3.0] - 2026-11-29
 
 首个公开版本。

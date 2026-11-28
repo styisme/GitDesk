@@ -67,6 +67,19 @@ public static class SnapshotMode
             Capture(settings, Path.Combine(outDir, "06-settings.png"));
             settings.Close();
 
+            // 关闭询问框（第一次点 X 时出现）
+            var closeChoice = new Views.CloseChoiceWindow
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -4000,
+                Top = -4000,
+                ShowInTaskbar = false
+            };
+            closeChoice.Show();
+            await Task.Delay(250);
+            Capture(closeChoice, Path.Combine(outDir, "09-close-choice.png"));
+            closeChoice.Close();
+
             // 仓库管理页
             var repos = new Views.ReposWindow
             {
@@ -98,7 +111,8 @@ public static class SnapshotMode
 
             File.WriteAllText(Path.Combine(outDir, "snapshot.log"),
                 $"ok {DateTime.Now:yyyy-MM-dd HH:mm:ss} repo={repo}");
-            window.Close();
+            // 截图模式不能走正常关闭（第一次关闭会弹“后台还是退出”），显式跳过询问
+            window.CloseSilently();
         }
         catch (Exception ex)
         {

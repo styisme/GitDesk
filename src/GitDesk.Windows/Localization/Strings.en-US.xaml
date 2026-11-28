@@ -49,6 +49,23 @@
   <sys:String x:Key="Main_RecentMissingSuffix">  (folder not found)</sys:String>
   <sys:String x:Key="Main_RecentEmpty">(No recent repositories yet)</sys:String>
 
+  <!-- Background mode and close behavior -->
+  <sys:String x:Key="Tray_Show">Show GitDesk</sys:String>
+  <sys:String x:Key="Tray_Exit">Exit GitDesk</sys:String>
+  <sys:String x:Key="Tray_TipTitle">GitDesk is still running</sys:String>
+  <sys:String x:Key="Tray_TipText">The window was hidden to the system tray. Double-click the tray icon to restore it.</sys:String>
+  <sys:String x:Key="Tray_Restored">GitDesk restored from the background</sys:String>
+  <sys:String x:Key="CloseChoice_Title">Close GitDesk</sys:String>
+  <sys:String x:Key="CloseChoice_Heading">Exit or keep running?</sys:String>
+  <sys:String x:Key="CloseChoice_Sub">When you click X, GitDesk can keep running in the tray.</sys:String>
+  <sys:String x:Key="CloseChoice_Body">Keeping it in the background preserves the open repository and sign-in state, and lets you restore it from the tray. Exit ends the GitDesk process.</sys:String>
+  <sys:String x:Key="CloseChoice_Background">Keep in background</sys:String>
+  <sys:String x:Key="CloseChoice_BackgroundDesc">Hide the window to the tray and keep GitDesk running</sys:String>
+  <sys:String x:Key="CloseChoice_Exit">Exit GitDesk</sys:String>
+  <sys:String x:Key="CloseChoice_ExitDesc">Close the window and end the process; reopen next time</sys:String>
+  <sys:String x:Key="CloseChoice_Remember">Remember my choice and don’t ask again</sys:String>
+  <sys:String x:Key="CloseChoice_Hint">You can change this later in Settings → When closing the window.</sys:String>
+
   <!-- Changes -->
   <sys:String x:Key="Status_Title">Changes</sys:String>
   <sys:String x:Key="Status_StageAll">Stage all</sys:String>
@@ -132,7 +149,12 @@
 
   <!-- Settings -->
   <sys:String x:Key="Settings_Title">Settings</sys:String>
-  <sys:String x:Key="Settings_Subtitle">Commit identity, HTTPS and SSH credentials</sys:String>
+  <sys:String x:Key="Settings_Subtitle">Commit identity, credentials, and close behavior</sys:String>
+  <sys:String x:Key="Settings_CloseBehavior">When closing the window</sys:String>
+  <sys:String x:Key="Settings_CloseAsk">Ask every time</sys:String>
+  <sys:String x:Key="Settings_CloseBackground">Minimize to background</sys:String>
+  <sys:String x:Key="Settings_CloseExit">Exit immediately</sys:String>
+  <sys:String x:Key="Settings_CloseBehaviorHint">Used when you click the window X. “Ask every time” shows the choice dialog on the next close.</sys:String>
   <sys:String x:Key="Settings_Language">Language</sys:String>
   <sys:String x:Key="Settings_LanguageHint">Follow the system language automatically, or choose one manually. Applies after saving.</sys:String>
   <sys:String x:Key="Settings_LangAuto">Automatic (system)</sys:String>

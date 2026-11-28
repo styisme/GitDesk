@@ -9,15 +9,27 @@ Use the installer from the Releases page:
 1. Download `GitDesk-<version>-x64-setup.exe`
 2. Run it and choose the installer language and install scope
 3. By default it installs per-user to `%LOCALAPPDATA%\Programs\GitDesk`, without UAC
-4. Launch from the Start menu or the optional desktop shortcut
+4. The wizard always creates a Start menu shortcut; desktop and taskbar shortcuts are optional (Windows 11 may still need a manual pin)
+5. Launch from the Start menu or desktop; once GitDesk appears on the taskbar, you can launch it there too
 
-The installer is self-contained `win-x64`; .NET is not required on the target machine. Uninstalling keeps `%APPDATA%\GitDesk\settings.json`, so your commit identity, credentials, and repository list survive a reinstall.
+The installer is self-contained `win-x64`; .NET is not required on the target machine. Windows 11 does not allow an installer to pin to the taskbar silently; if GitDesk does not appear there, right-click GitDesk in the Start menu and choose "Pin to taskbar". Uninstalling keeps `%APPDATA%\GitDesk\settings.json`, so your commit identity, credentials, and repository list survive a reinstall.
 
 ## First launch
 
 - GitDesk checks for system Git. If missing, it offers to install Git for Windows; the automatic path tries winget first, then the official installer
 - Choosing "Not now" hides SSH and GitHub sign-in entry points; local repositories and HTTPS remotes still work
 - The welcome page offers Recent repositories, Open, Clone, and Initialize
+
+## Close and background mode
+
+The first time you click the window X, GitDesk asks:
+
+- **Keep in background**: hides the window to the system tray while GitDesk keeps running, preserving the current repository and sign-in state. Double-click the tray icon, or choose "Show GitDesk" from its menu, to restore it
+- **Exit GitDesk**: ends the process; the next launch starts fresh
+
+Check "Remember my choice" to apply the same behavior next time. To change it later, set "When closing the window" in Settings to Ask every time, Minimize to background, or Exit immediately.
+
+If GitDesk is already in the background, launching it again from the Start menu restores the existing window instead of starting a second tray icon. "Exit GitDesk" in the tray menu skips the prompt.
 
 ## Open, clone, initialize
 
@@ -81,6 +93,7 @@ The Repositories window can:
 ## Settings
 
 - **Language**: Automatic (follow system) / Simplified Chinese / English; applies immediately after saving
+- **When closing the window**: Ask every time / Minimize to background / Exit immediately
 - **Commit identity**: name and email
 - **HTTPS credentials**: username and password / Personal Access Token
 - **GitHub account**: opens the system Git Credential Manager browser flow and fills username and token

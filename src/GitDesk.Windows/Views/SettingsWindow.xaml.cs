@@ -22,6 +22,12 @@ public partial class SettingsWindow : Window
                 LanguageBox.SelectedItem = item;
         if (LanguageBox.SelectedItem is null) LanguageBox.SelectedIndex = 0;
 
+        var closeMode = CloseModes.Normalize(s.CloseBehavior);
+        foreach (var item in CloseBehaviorBox.Items.OfType<ComboBoxItem>())
+            if (string.Equals(item.Tag as string, closeMode, StringComparison.OrdinalIgnoreCase))
+                CloseBehaviorBox.SelectedItem = item;
+        if (CloseBehaviorBox.SelectedItem is null) CloseBehaviorBox.SelectedIndex = 0;
+
         NameBox.Text = s.AuthorName;
         EmailBox.Text = s.AuthorEmail;
         UserBox.Text = s.Username;
@@ -92,6 +98,7 @@ public partial class SettingsWindow : Window
         var language = (LanguageBox.SelectedItem as ComboBoxItem)?.Tag as string ?? Loc.Auto;
         var languageChanged = !string.Equals(s.Language, language, StringComparison.OrdinalIgnoreCase);
         s.Language = language;
+        s.CloseBehavior = CloseModes.Normalize((CloseBehaviorBox.SelectedItem as ComboBoxItem)?.Tag as string);
         s.Save();
         if (languageChanged) Loc.Apply(language);
         DialogResult = true;
