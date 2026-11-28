@@ -17,6 +17,9 @@ public sealed class AppSettings
     /// <summary>HTTPS 密码 / Personal Access Token。</summary>
     public string Password { get; set; } = string.Empty;
 
+    /// <summary>界面语言：auto / zh-CN / en-US。空值等同 auto。</summary>
+    public string Language { get; set; } = "auto";
+
     public string SshPrivateKeyPath { get; set; } = string.Empty;
     public string SshPublicKeyPath { get; set; } = string.Empty;
     public string SshPassphrase { get; set; } = string.Empty;

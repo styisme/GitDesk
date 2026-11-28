@@ -26,7 +26,7 @@
                 <Image Source="Assets/app-icon.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
                 <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="GitDesk" FontSize="20" FontFamily="{StaticResource UiFontSemibold}"/>
-                    <TextBlock x:Name="RepoPathText" Text="未打开仓库" Style="{StaticResource TinyText}"
+                    <TextBlock x:Name="RepoPathText" Text="{DynamicResource Main_NoRepo}" Style="{StaticResource TinyText}"
                                Margin="0,1,0,0" MaxWidth="520" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
             </StackPanel>
@@ -46,11 +46,11 @@
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="仓库管理" Click="ManageRepos_Click" Style="{StaticResource BaseButton}"/>
-                <Button Content="打开" Click="OpenRepo_Click" Style="{StaticResource BaseButton}"/>
-                <Button Content="克隆" Click="CloneRepo_Click" Style="{StaticResource BaseButton}"/>
-                <Button Content="新建仓库" Click="InitRepo_Click" Style="{StaticResource BaseButton}"/>
-                <Button Content="设置" Click="Settings_Click" Style="{StaticResource BaseButton}" Margin="0"/>
+                <Button Content="{DynamicResource Main_ManageRepos}" Click="ManageRepos_Click" Style="{StaticResource BaseButton}"/>
+                <Button Content="{DynamicResource Common_Open}" Click="OpenRepo_Click" Style="{StaticResource BaseButton}"/>
+                <Button Content="{DynamicResource Common_Clone}" Click="CloneRepo_Click" Style="{StaticResource BaseButton}"/>
+                <Button Content="{DynamicResource Main_NewRepo}" Click="InitRepo_Click" Style="{StaticResource BaseButton}"/>
+                <Button Content="{DynamicResource Common_Settings}" Click="Settings_Click" Style="{StaticResource BaseButton}" Margin="0"/>
             </StackPanel>
         </Grid>
 
@@ -62,12 +62,12 @@
             </Grid.ColumnDefinitions>
 
             <DockPanel Grid.Column="0" Margin="8,4,0,10" LastChildFill="True">
-                <TextBlock DockPanel.Dock="Top" Text="仓库" Margin="18,6,16,8"
+                <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Main_RepoSection}" Margin="18,6,16,8"
                            FontSize="12" Foreground="{StaticResource TextTertiaryBrush}"/>
                 <StackPanel DockPanel.Dock="Bottom" Margin="10,8,10,4">
-                    <Button x:Name="RefreshNavButton" Content="刷新当前页" Click="Refresh_Click" Style="{StaticResource GhostButton}"
+                    <Button x:Name="RefreshNavButton" Content="{DynamicResource Main_RefreshPage}" Click="Refresh_Click" Style="{StaticResource GhostButton}"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,7" Margin="0,0,0,2"/>
-                    <Button x:Name="CloseNavButton" Content="关闭仓库" Click="CloseRepo_Click" Style="{StaticResource GhostButton}"
+                    <Button x:Name="CloseNavButton" Content="{DynamicResource Main_CloseRepo}" Click="CloseRepo_Click" Style="{StaticResource GhostButton}"
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,7"/>
                 </StackPanel>
                 <Grid x:Name="NavHost">
@@ -82,7 +82,7 @@
                                       Data="M3.2,2.2 H9.6 L12.8,5.4 V13.8 H3.2 Z M9.6,2.2 V5.4 H12.8 M5.6,8.2 H10.2 M5.6,10.8 H8.6"
                                       Stroke="{StaticResource AccentBrush}" StrokeThickness="1.35"
                                       StrokeLineJoin="Round" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Text="变更" Margin="11,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Nav_Changes}" Margin="11,0,0,0" VerticalAlignment="Center"/>
                             </Grid>
                         </ListBoxItem>
                         <ListBoxItem x:Name="NavLog" Tag="log">
@@ -95,7 +95,7 @@
                                       Data="M8,2.2 A5.8,5.8 0 1 1 7.95,2.2 M8,4.8 V8.2 L10.4,9.6"
                                       Stroke="{StaticResource AccentBrush}" StrokeThickness="1.35"
                                       StrokeLineJoin="Round" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Text="历史" Margin="11,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Nav_History}" Margin="11,0,0,0" VerticalAlignment="Center"/>
                             </Grid>
                         </ListBoxItem>
                         <ListBoxItem x:Name="NavBranch" Tag="branch">
@@ -115,7 +115,7 @@
                                     <Ellipse Width="3" Height="3" Fill="{StaticResource AccentBrush}"
                                              HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1.9,0.4"/>
                                 </Grid>
-                                <TextBlock Grid.Column="1" Text="分支" Margin="11,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Nav_Branches}" Margin="11,0,0,0" VerticalAlignment="Center"/>
                             </Grid>
                         </ListBoxItem>
                         <ListBoxItem x:Name="NavRemote" Tag="remote">
@@ -128,7 +128,7 @@
                                       Data="M4.5,12 A2.7,2.7 0 0 1 4.5,6.6 A3.8,3.8 0 0 1 12,7.3 A2.5,2.5 0 0 1 11.9,12 Z"
                                       Stroke="{StaticResource AccentBrush}" StrokeThickness="1.35"
                                       StrokeLineJoin="Round" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Text="远程" Margin="11,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource Nav_Remotes}" Margin="11,0,0,0" VerticalAlignment="Center"/>
                             </Grid>
                         </ListBoxItem>
                     </ListBox>
@@ -148,18 +148,18 @@
                                HorizontalAlignment="Center"/>
                         <TextBlock Text="GitDesk" Style="{StaticResource PageTitle}" FontSize="24"
                                    HorizontalAlignment="Center" Margin="0,18,0,6"/>
-                        <TextBlock Text="基于 LibGit2Sharp 的原生 Windows Git 客户端，专注本地仓库与远程协作"
+                        <TextBlock Text="{DynamicResource Main_WelcomeSub}"
                                    Style="{StaticResource MutedText}" HorizontalAlignment="Center"
                                    TextAlignment="Center" TextWrapping="Wrap"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
-                            <Button Content="打开本地仓库" Click="OpenRepo_Click" Style="{StaticResource PrimaryButton}"
+                            <Button Content="{DynamicResource Main_OpenLocal}" Click="OpenRepo_Click" Style="{StaticResource PrimaryButton}"
                                     Padding="18,8"/>
-                            <Button Content="克隆远程仓库" Click="CloneRepo_Click" Style="{StaticResource BaseButton}"
+                            <Button Content="{DynamicResource Main_CloneRemote}" Click="CloneRepo_Click" Style="{StaticResource BaseButton}"
                                     Padding="18,8"/>
-                            <Button Content="初始化新仓库" Click="InitRepo_Click" Style="{StaticResource BaseButton}"
+                            <Button Content="{DynamicResource Main_InitRepo}" Click="InitRepo_Click" Style="{StaticResource BaseButton}"
                                     Padding="18,8" Margin="0"/>
                         </StackPanel>
-                        <TextBlock Text="最近打开" Style="{StaticResource SectionTitle}" Margin="0,30,0,8"/>
+                        <TextBlock Text="{DynamicResource Main_Recent}" Style="{StaticResource SectionTitle}" Margin="0,30,0,8"/>
                         <ListBox x:Name="RecentList" MaxHeight="220" Style="{StaticResource ListCardBox}"
                                  MouseDoubleClick="RecentList_MouseDoubleClick"/>
                     </StackPanel>

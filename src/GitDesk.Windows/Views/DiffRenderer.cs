@@ -21,14 +21,15 @@ public static class DiffRenderer
     private static readonly Brush HunkBg = new SolidColorBrush(Color.FromRgb(0xEA, 0xF2, 0xFA));
     private static readonly Brush NoBg = Brushes.Transparent;
 
-    public static void Fill(RichTextBox box, string text, int maxLines = 4000, string? emptyText = "（没有可显示的差异）")
+    public static void Fill(RichTextBox box, string text, int maxLines = 4000, string? emptyText = null)
     {
         box.Document.Blocks.Clear();
 
         if (string.IsNullOrWhiteSpace(text))
         {
-            if (!string.IsNullOrEmpty(emptyText))
-                box.Document.Blocks.Add(Line(emptyText, MetaFg, NoBg));
+            var message = emptyText ?? Services.Loc.T("Diff_Empty");
+            if (!string.IsNullOrEmpty(message))
+                box.Document.Blocks.Add(Line(message, MetaFg, NoBg));
             return;
         }
 
@@ -55,7 +56,7 @@ public static class DiffRenderer
         }
 
         if (lines.Length > maxLines)
-            box.Document.Blocks.Add(Line($"… 差异过长，仅显示前 {maxLines} 行（共 {lines.Length} 行）", MetaFg, NoBg));
+            box.Document.Blocks.Add(Line(Services.Loc.F("Diff_TooLong", maxLines, lines.Length), MetaFg, NoBg));
     }
 
     private static Paragraph Line(string text, Brush fg, Brush bg)

@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <!-- 通用 -->
+  <sys:String x:Key="Common_Open">打开</sys:String>
+  <sys:String x:Key="Common_Clone">克隆</sys:String>
+  <sys:String x:Key="Common_Refresh">刷新</sys:String>
+  <sys:String x:Key="Common_Cancel">取消</sys:String>
+  <sys:String x:Key="Common_Save">保存</sys:String>
+  <sys:String x:Key="Common_OK">确定</sys:String>
+  <sys:String x:Key="Common_Close">关闭</sys:String>
+  <sys:String x:Key="Common_Delete">删除</sys:String>
+  <sys:String x:Key="Common_Browse">浏览…</sys:String>
+  <sys:String x:Key="Common_InstallGit">安装 Git…</sys:String>
+  <sys:String x:Key="Common_Settings">设置</sys:String>
+
+  <!-- 主窗口 -->
+  <sys:String x:Key="Main_NoRepo">未打开仓库</sys:String>
+  <sys:String x:Key="Main_ManageRepos">仓库管理</sys:String>
+  <sys:String x:Key="Main_NewRepo">新建仓库</sys:String>
+  <sys:String x:Key="Main_RepoSection">仓库</sys:String>
+  <sys:String x:Key="Main_RefreshPage">刷新当前页</sys:String>
+  <sys:String x:Key="Main_CloseRepo">关闭仓库</sys:String>
+  <sys:String x:Key="Nav_Changes">变更</sys:String>
+  <sys:String x:Key="Nav_History">历史</sys:String>
+  <sys:String x:Key="Nav_Branches">分支</sys:String>
+  <sys:String x:Key="Nav_Remotes">远程</sys:String>
+  <sys:String x:Key="Main_WelcomeSub">基于 LibGit2Sharp 的原生 Windows Git 客户端，专注本地仓库与远程协作。</sys:String>
+  <sys:String x:Key="Main_OpenLocal">打开本地仓库</sys:String>
+  <sys:String x:Key="Main_CloneRemote">克隆远程仓库</sys:String>
+  <sys:String x:Key="Main_InitRepo">初始化新仓库</sys:String>
+  <sys:String x:Key="Main_Recent">最近打开</sys:String>
+  <sys:String x:Key="Main_NoGitStatus">未安装 Git：SSH 远程与 GitHub 登录已隐藏，可在“设置”里安装</sys:String>
+  <sys:String x:Key="Main_Detached">游离 HEAD</sys:String>
+  <sys:String x:Key="Main_NoUpstream">无上游分支</sys:String>
+  <sys:String x:Key="Main_Synced">与上游同步</sys:String>
+  <sys:String x:Key="Main_AheadBehind">领先 {0} · 落后 {1}</sys:String>
+  <sys:String x:Key="Main_ChooseRepoTitle">选择 Git 仓库（包含 .git 的目录）</sys:String>
+  <sys:String x:Key="Main_NotRepoInit">“{0}” 不是一个 Git 仓库，是否在此初始化一个新仓库？</sys:String>
+  <sys:String x:Key="Main_InitializeTitle">选择要初始化的目录</sys:String>
+  <sys:String x:Key="Main_Opened">已打开 {0}</sys:String>
+  <sys:String x:Key="Main_Initialized">已初始化 {0}</sys:String>
+  <sys:String x:Key="Main_Cloned">已克隆 {0}</sys:String>
+  <sys:String x:Key="Main_Closed">已关闭仓库</sys:String>
+  <sys:String x:Key="Main_Refreshed">已刷新</sys:String>
+  <sys:String x:Key="Main_SettingsSaved">设置已更新</sys:String>
+  <sys:String x:Key="Main_RecentMissingSuffix">  （目录已不存在）</sys:String>
+  <sys:String x:Key="Main_RecentEmpty">（暂无记录，先打开或克隆一个仓库）</sys:String>
+
+  <!-- 变更页 -->
+  <sys:String x:Key="Status_Title">变更</sys:String>
+  <sys:String x:Key="Status_StageAll">全部暂存</sys:String>
+  <sys:String x:Key="Status_UnstageAll">全部取消暂存</sys:String>
+  <sys:String x:Key="Status_DiscardSelected">丢弃选中改动</sys:String>
+  <sys:String x:Key="Status_StagedHeader">已暂存 ({0})</sys:String>
+  <sys:String x:Key="Status_UnstagedHeader">未暂存 ({0})</sys:String>
+  <sys:String x:Key="Status_StagedEmpty">暂存区为空</sys:String>
+  <sys:String x:Key="Status_UnstagedEmpty">工作区干净</sys:String>
+  <sys:String x:Key="Status_DiffTitle">差异</sys:String>
+  <sys:String x:Key="Status_DiffHint">在左侧选择一个文件查看差异</sys:String>
+  <sys:String x:Key="Status_CommitMessage">提交信息</sys:String>
+  <sys:String x:Key="Status_Commit">提交</sys:String>
+  <sys:String x:Key="Status_CommitPush">提交并推送</sys:String>
+  <sys:String x:Key="Status_CleanHint">工作区干净，没有需要提交的改动</sys:String>
+  <sys:String x:Key="Status_CountHint">共 {0} 项改动 · 双击文件可快速暂存/取消暂存</sys:String>
+  <sys:String x:Key="Status_StagedSuffix"> · 暂存区</sys:String>
+  <sys:String x:Key="Status_WorkSuffix"> · 工作区</sys:String>
+  <sys:String x:Key="Status_SelectDiscard">请先在左侧选中要丢弃的文件</sys:String>
+  <sys:String x:Key="Status_DiscardConfirm">将丢弃 {0} 个文件的改动，且不可恢复，确定继续？</sys:String>
+  <sys:String x:Key="Status_NoStage">没有可暂存的文件</sys:String>
+  <sys:String x:Key="Status_NoUnstage">没有可取消暂存的文件</sys:String>
+
+  <!-- 历史页 -->
+  <sys:String x:Key="Log_Title">历史</sys:String>
+  <sys:String x:Key="Log_FilterTooltip">按提交信息、作者或 SHA 过滤</sys:String>
+  <sys:String x:Key="Log_FilterHint">搜索提交信息 / 作者 / SHA</sys:String>
+  <sys:String x:Key="Log_CherryPick">拣选此提交</sys:String>
+  <sys:String x:Key="Log_Count">共 {0} 条提交</sys:String>
+  <sys:String x:Key="Log_ChangesHeader">改动文件</sys:String>
+  <sys:String x:Key="Log_ChangesHeaderCount">改动文件 ({0})</sys:String>
+  <sys:String x:Key="Log_DiffHeader">提交差异</sys:String>
+  <sys:String x:Key="Log_PatchHint">选择一个文件查看它的补丁</sys:String>
+  <sys:String x:Key="Log_Meta">提交 {0} · {1} · {2} · 父提交 {3}</sys:String>
+  <sys:String x:Key="Log_NoPatch">（二进制文件或仅属性变更，无文本补丁）</sys:String>
+  <sys:String x:Key="Log_CherryConfirm">把提交 {0} 拣选到当前分支？</sys:String>
+  <sys:String x:Key="Log_CherryBusy">正在拣选…</sys:String>
+
+  <!-- 分支页 -->
+  <sys:String x:Key="Branch_Title">分支</sys:String>
+  <sys:String x:Key="Branch_New">新建分支</sys:String>
+  <sys:String x:Key="Branch_Checkout">切换到选中分支</sys:String>
+  <sys:String x:Key="Branch_Merge">合并到当前分支</sys:String>
+  <sys:String x:Key="Branch_LocalHeader">本地分支 ({0})</sys:String>
+  <sys:String x:Key="Branch_RemoteHeader">远程分支 ({0})，双击可检出为本地分支</sys:String>
+  <sys:String x:Key="Branch_Current">当前</sys:String>
+  <sys:String x:Key="Branch_Upstream">上游</sys:String>
+  <sys:String x:Key="Branch_NewTitle">新建分支</sys:String>
+  <sys:String x:Key="Branch_NewPrompt">分支名（基于当前 HEAD）</sys:String>
+  <sys:String x:Key="Branch_Created">已创建分支 {0}</sys:String>
+  <sys:String x:Key="Branch_SelectToCheckout">请先选择一个分支</sys:String>
+  <sys:String x:Key="Branch_Switched">已切换到 {0}</sys:String>
+  <sys:String x:Key="Branch_SelectToDelete">请先选择要删除的本地分支</sys:String>
+  <sys:String x:Key="Branch_DeleteConfirm">删除本地分支 “{0}”？</sys:String>
+  <sys:String x:Key="Branch_Deleted">已删除分支 {0}</sys:String>
+  <sys:String x:Key="Branch_SelectToMerge">请先选择要合并进来的分支</sys:String>
+  <sys:String x:Key="Branch_MergeConfirm">把 “{0}” 合并到当前分支 {1}？</sys:String>
+  <sys:String x:Key="Branch_Merging">正在合并 {0}…</sys:String>
+
+  <!-- 远程页 -->
+  <sys:String x:Key="Remote_Title">远程</sys:String>
+  <sys:String x:Key="Remote_Add">添加远程</sys:String>
+  <sys:String x:Key="Remote_Remove">删除远程</sys:String>
+  <sys:String x:Key="Remote_Fetch">获取更新 (fetch)</sys:String>
+  <sys:String x:Key="Remote_Pull">拉取并合并 (pull)</sys:String>
+  <sys:String x:Key="Remote_Push">推送 (push)</sys:String>
+  <sys:String x:Key="Remote_Hint">提示：HTTPS 账号 / Token 与 SSH 私钥在“设置”里配置；pull、push 作用于当前分支及其上游（origin/分支名）。</sys:String>
+  <sys:String x:Key="Remote_NoGitHint">提示：未检测到 Git，SSH 远程（git@…）暂不可用；请改用 HTTPS，或在“设置”里安装 Git。</sys:String>
+  <sys:String x:Key="Remote_AddTitle">添加远程</sys:String>
+  <sys:String x:Key="Remote_NamePrompt">远程名称</sys:String>
+  <sys:String x:Key="Remote_UrlPrompt">远程 {0} 的地址（HTTPS 或 SSH）</sys:String>
+  <sys:String x:Key="Remote_Added">已添加远程 {0}</sys:String>
+  <sys:String x:Key="Remote_SelectRemove">请先选择要删除的远程</sys:String>
+  <sys:String x:Key="Remote_RemoveConfirm">删除远程 “{0}”？（不会删除服务器上的仓库）</sys:String>
+  <sys:String x:Key="Remote_Removed">已删除远程 {0}</sys:String>
+  <sys:String x:Key="Remote_SelectFetch">请先选择要获取的远程</sys:String>
+  <sys:String x:Key="Remote_Fetching">正在获取 {0}…</sys:String>
+  <sys:String x:Key="Remote_Fetched">已获取 {0} 的最新引用</sys:String>
+  <sys:String x:Key="Remote_Pulling">正在 pull…</sys:String>
+  <sys:String x:Key="Remote_Pushing">正在 push…</sys:String>
+
+  <!-- 设置页 -->
+  <sys:String x:Key="Settings_Title">设置</sys:String>
+  <sys:String x:Key="Settings_Subtitle">提交身份、HTTPS 与 SSH 凭据</sys:String>
+  <sys:String x:Key="Settings_Language">语言</sys:String>
+  <sys:String x:Key="Settings_LanguageHint">自动跟随系统语言；也可手动选择，保存后立即生效。</sys:String>
+  <sys:String x:Key="Settings_LangAuto">自动（跟随系统）</sys:String>
+  <sys:String x:Key="Settings_LangZh">简体中文</sys:String>
+  <sys:String x:Key="Settings_LangEn">English</sys:String>
+  <sys:String x:Key="Settings_GitMissingTitle">未检测到 Git</sys:String>
+  <sys:String x:Key="Settings_GitMissingDesc">SSH 私钥与 GitHub 一键登录已隐藏；本地提交、HTTPS 拉取推送不受影响。</sys:String>
+  <sys:String x:Key="Settings_InstallGit">安装 Git…</sys:String>
+  <sys:String x:Key="Settings_Identity">提交身份</sys:String>
+  <sys:String x:Key="Settings_Name">姓名</sys:String>
+  <sys:String x:Key="Settings_Email">邮箱</sys:String>
+  <sys:String x:Key="Settings_Https">HTTPS 凭据</sys:String>
+  <sys:String x:Key="Settings_Username">用户名</sys:String>
+  <sys:String x:Key="Settings_Token">密码 / Personal Access Token</sys:String>
+  <sys:String x:Key="Settings_GitHub">GitHub 账号</sys:String>
+  <sys:String x:Key="Settings_GitHubLogin">用 GitHub 登录…</sys:String>
+  <sys:String x:Key="Settings_GitHubHint">调起浏览器授权，成功后自动填入下面的用户名和 token。</sys:String>
+  <sys:String x:Key="Settings_Ssh">SSH 私钥（地址为 git@ 时使用）</sys:String>
+  <sys:String x:Key="Settings_Pick">选择…</sys:String>
+  <sys:String x:Key="Settings_PubKey">公钥路径（可留空）</sys:String>
+  <sys:String x:Key="Settings_Passphrase">私钥口令（可留空）</sys:String>
+  <sys:String x:Key="Settings_ConfigPath">配置保存在 %APPDATA%\GitDesk\settings.json。</sys:String>
+  <sys:String x:Key="Settings_LoginOpening">正在打开浏览器，请在授权页完成确认…</sys:String>
+  <sys:String x:Key="Settings_LoggedIn">已登录：{0}，token 已自动填入，记得点保存。</sys:String>
+  <sys:String x:Key="Settings_LoginFailed">登录失败：{0}</sys:String>
+  <sys:String x:Key="Settings_PickSshTitle">选择 SSH 私钥（如 id_rsa）</sys:String>
+
+  <!-- 仓库管理 -->
+  <sys:String x:Key="Repos_Title">仓库管理</sys:String>
+  <sys:String x:Key="Repos_Subtitle">勾选多个仓库后可批量更新（fetch + pull）或删除。</sys:String>
+  <sys:String x:Key="Repos_Add">添加仓库</sys:String>
+  <sys:String x:Key="Repos_Scan">扫描目录</sys:String>
+  <sys:String x:Key="Repos_Update">批量更新</sys:String>
+  <sys:String x:Key="Repos_Remove">移出列表</sys:String>
+  <sys:String x:Key="Repos_Delete">删除本地仓库</sys:String>
+  <sys:String x:Key="Repos_SelectAll">全选</sys:String>
+  <sys:String x:Key="Repos_ColRepo">仓库</sys:String>
+  <sys:String x:Key="Repos_ColPath">路径</sys:String>
+  <sys:String x:Key="Repos_ColBranch">分支</sys:String>
+  <sys:String x:Key="Repos_ColStatus">状态</sys:String>
+  <sys:String x:Key="Repos_Empty">还没有加入仓库，点「添加仓库」或「扫描目录」先添加。</sys:String>
+  <sys:String x:Key="Repos_Count">已选 {0} / 共 {1}</sys:String>
+  <sys:String x:Key="Repos_DetailMissing">目录已不存在</sys:String>
+  <sys:String x:Key="Repos_StatusMissing">目录不存在</sys:String>
+  <sys:String x:Key="Repos_Detached">游离 HEAD</sys:String>
+  <sys:String x:Key="Repos_Dirty">改动 {0} 项 · 领先 {1} / 落后 {2}</sys:String>
+  <sys:String x:Key="Repos_Clean">工作区干净 · 领先 {0} / 落后 {1}</sys:String>
+  <sys:String x:Key="Repos_Ready">就绪</sys:String>
+  <sys:String x:Key="Repos_ReadFailed">读取失败</sys:String>
+  <sys:String x:Key="Repos_OpenFailed">无法打开：{0}</sys:String>
+  <sys:String x:Key="Repos_SelectUpdate">先勾选要更新的仓库。</sys:String>
+  <sys:String x:Key="Repos_UpdateTitle">批量更新</sys:String>
+  <sys:String x:Key="Repos_Updating">正在更新 {0}/{1}：{2}</sys:String>
+  <sys:String x:Key="Repos_UpdateDone">批量更新完成：成功 {0} 个，失败 {1} 个。</sys:String>
+  <sys:String x:Key="Repos_NoRemote">没有配置远程</sys:String>
+  <sys:String x:Key="Repos_FetchedDetached">已 fetch（游离 HEAD，未 pull）</sys:String>
+  <sys:String x:Key="Repos_FetchedNoUpstream">已 fetch（{0} 无上游）</sys:String>
+  <sys:String x:Key="Repos_DirtyFetch">有未提交改动，仅 fetch</sys:String>
+  <sys:String x:Key="Repos_UpToDate">已是最新</sys:String>
+  <sys:String x:Key="Repos_Updated">已更新</sys:String>
+  <sys:String x:Key="Repos_Failed">失败：{0}</sys:String>
+  <sys:String x:Key="Repos_BranchAheadBehind">领先 {0} / 落后 {1}</sys:String>
+  <sys:String x:Key="Repos_NoUpstreamOrDetached">已 fetch（无上游或游离 HEAD）</sys:String>
+  <sys:String x:Key="Repos_ChooseTitle">选择 Git 仓库目录（需包含 .git）</sys:String>
+  <sys:String x:Key="Repos_NotRepo">这个目录不是 Git 仓库（没有找到 .git）。</sys:String>
+  <sys:String x:Key="Repos_AddTitle">添加仓库</sys:String>
+  <sys:String x:Key="Repos_ScanTitle">选择要扫描的根目录（会查找其下的 Git 仓库）</sys:String>
+  <sys:String x:Key="Repos_Scanning">正在扫描…</sys:String>
+  <sys:String x:Key="Repos_ScanDone">扫描完成：发现 {0} 个仓库，新增 {1} 个。</sys:String>
+  <sys:String x:Key="Repos_SelectRemove">先勾选要移出列表的仓库。</sys:String>
+  <sys:String x:Key="Repos_Removed">已从列表移出 {0} 个仓库（磁盘文件未改动）。</sys:String>
+  <sys:String x:Key="Repos_SelectDelete">先勾选要删除的仓库。</sys:String>
+  <sys:String x:Key="Repos_DeleteOpen">「{0}」正在主窗口打开，不能删除。请先在主窗口关闭这个仓库，再回来删除。</sys:String>
+  <sys:String x:Key="Repos_DeleteMore">… 还有 {0} 个</sys:String>
+  <sys:String x:Key="Repos_DeleteConfirm">将永久删除以下 {0} 个仓库的整个目录（包括 .git 和所有未提交的改动），无法恢复：&#10;&#10;{1}&#10;&#10;确定继续？</sys:String>
+  <sys:String x:Key="Repos_Deleted">删除完成：成功 {0} 个，失败 {1} 个。</sys:String>
+  <sys:String x:Key="Repos_DeleteFailed">删除失败：{0}</sys:String>
+  <sys:String x:Key="Repos_OpenTitle">打开仓库</sys:String>
+  <sys:String x:Key="Repos_DirMissing">目录已不存在。</sys:String>
+  <sys:String x:Key="Repos_BusyClose">批量操作还在进行，请等它完成再关闭。</sys:String>
+
+  <!-- 克隆 -->
+  <sys:String x:Key="Clone_Title">克隆远程仓库</sys:String>
+  <sys:String x:Key="Clone_Url">远程仓库地址</sys:String>
+  <sys:String x:Key="Clone_Target">克隆到目录</sys:String>
+  <sys:String x:Key="Clone_NoGit">未安装 Git：SSH 地址（git@…）暂时无法克隆，请改用 HTTPS，或在“设置”里安装 Git。</sys:String>
+  <sys:String x:Key="Clone_Start">开始克隆</sys:String>
+  <sys:String x:Key="Clone_SelectDir">选择克隆到的目录（空目录）</sys:String>
+  <sys:String x:Key="Clone_InvalidUrl">请填写有效的远程仓库地址（https://… 或 git@host:path.git）</sys:String>
+  <sys:String x:Key="Clone_DirRequired">请选择克隆到的目录</sys:String>
+  <sys:String x:Key="Clone_SshNoGit">SSH 地址需要 Git for Windows。请改用 HTTPS 地址，或在“设置”里安装 Git。</sys:String>
+  <sys:String x:Key="Clone_Done">克隆完成</sys:String>
+  <sys:String x:Key="Clone_Failed">克隆失败</sys:String>
+
+  <!-- Git 安装向导 -->
+  <sys:String x:Key="GitSetup_Title">安装 Git</sys:String>
+  <sys:String x:Key="GitSetup_FirstHeading">本机还没有 Git</sys:String>
+  <sys:String x:Key="GitSetup_InstallHeading">安装 Git</sys:String>
+  <sys:String x:Key="GitSetup_FirstSub">首次启动检查</sys:String>
+  <sys:String x:Key="GitSetup_InstallSub">用于 SSH 传输与 GitHub 一键登录</sys:String>
+  <sys:String x:Key="GitSetup_FirstBody">GitDesk 内置 LibGit2，本地提交、历史、分支和 HTTPS 拉取推送都能直接使用；但 SSH 地址（git@…）和 GitHub 一键登录需要 Git for Windows。&#10;&#10;现在自动安装吗？安装过程可能弹出一次 UAC 授权，除此之外不需要手动操作。</sys:String>
+  <sys:String x:Key="GitSetup_InstallBody">SSH 地址（git@…）和 GitHub 一键登录依赖 Git for Windows。&#10;&#10;现在自动安装吗？安装过程可能弹出一次 UAC 授权，除此之外不需要手动操作。</sys:String>
+  <sys:String x:Key="GitSetup_Later">暂不安装</sys:String>
+  <sys:String x:Key="GitSetup_Install">自动安装 Git</sys:String>
+  <sys:String x:Key="GitSetup_Available">Git 已经可用</sys:String>
+  <sys:String x:Key="GitSetup_AvailableDetail">无需安装，可直接使用全部功能。</sys:String>
+  <sys:String x:Key="GitSetup_NoGitDetail">本地仓库与 HTTPS 远程不受影响，Git 相关入口会在安装后自动出现。</sys:String>
+  <sys:String x:Key="GitSetup_Installing">正在安装…</sys:String>
+  <sys:String x:Key="GitSetup_DoNotClose">请不要关闭窗口；如需授权，请在 UAC 弹窗里点“是”。</sys:String>
+  <sys:String x:Key="GitSetup_StartLog">开始安装 Git for Windows</sys:String>
+  <sys:String x:Key="GitSetup_Complete">安装完成</sys:String>
+  <sys:String x:Key="GitSetup_CompleteDetail">安装完成：{0}，Git 相关入口已启用。</sys:String>
+  <sys:String x:Key="GitSetup_NotComplete">安装没有完成</sys:String>
+  <sys:String x:Key="GitSetup_Error">安装失败</sys:String>
+  <sys:String x:Key="GitSetup_Retry">重试安装</sys:String>
+  <sys:String x:Key="GitSetup_Done">完成</sys:String>
+
+  <!-- 输入框 -->
+  <sys:String x:Key="Prompt_Title">输入</sys:String>
+  <sys:String x:Key="Prompt_Empty">不能为空</sys:String>
+
+  <!-- 服务层错误与结果 -->
+  <sys:String x:Key="Git_NoRepo">还没有打开任何仓库</sys:String>
+  <sys:String x:Key="Git_CloneUrlRequired">请填写远程仓库地址</sys:String>
+  <sys:String x:Key="Git_CloneDirRequired">请选择克隆到哪个目录</sys:String>
+  <sys:String x:Key="Git_TargetNotEmpty">目标目录非空：{0}</sys:String>
+  <sys:String x:Key="Git_ReceiveObjects">已接收对象 {0}/{1}</sys:String>
+  <sys:String x:Key="Git_CloneFailed">克隆失败：{0}</sys:String>
+  <sys:String x:Key="Git_NoFiles">没有选中任何文件</sys:String>
+  <sys:String x:Key="Git_StageFailed">暂存失败：{0}</sys:String>
+  <sys:String x:Key="Git_UnstageFailed">取消暂存失败：{0}</sys:String>
+  <sys:String x:Key="Git_DiscardFailed">丢弃改动失败：{0}</sys:String>
+  <sys:String x:Key="Git_UnbornDiff">（该仓库还没有提交，暂存内容将在首次提交时写出）</sys:String>
+  <sys:String x:Key="Git_NoTextDiff">（无文本差异，可能是二进制文件或仅属性变更）</sys:String>
+  <sys:String x:Key="Git_DiffError">（无法生成差异：{0}）</sys:String>
+  <sys:String x:Key="Git_FileMissing">（文件不存在）</sys:String>
+  <sys:String x:Key="Git_ReadFileError">（无法读取文件：{0}）</sys:String>
+  <sys:String x:Key="Git_CommitMessageRequired">提交信息不能为空</sys:String>
+  <sys:String x:Key="Git_StagingEmpty">暂存区是空的，请先暂存要提交的文件</sys:String>
+  <sys:String x:Key="Git_MergeInProgress">仓库正处于合并/拣选等中间状态，请先处理冲突</sys:String>
+  <sys:String x:Key="Git_CommitFailed">提交失败：{0}</sys:String>
+  <sys:String x:Key="Git_ReadCommitFailed">读取提交失败：{0}</sys:String>
+  <sys:String x:Key="Git_CommitNotFound">找不到该提交</sys:String>
+  <sys:String x:Key="Git_RootCommit">（根提交）</sys:String>
+  <sys:String x:Key="Git_BranchNameRequired">分支名不能为空</sys:String>
+  <sys:String x:Key="Git_BranchExists">分支已存在：{0}</sys:String>
+  <sys:String x:Key="Git_NoCommitBranch">当前分支还没有提交，无法创建新分支</sys:String>
+  <sys:String x:Key="Git_CreateBranchFailed">创建分支失败：{0}</sys:String>
+  <sys:String x:Key="Git_BranchNotFound">找不到分支：{0}</sys:String>
+  <sys:String x:Key="Git_CheckoutConflict">本地改动与目标分支冲突，请先提交或暂存改动：{0}</sys:String>
+  <sys:String x:Key="Git_CheckoutFailed">切换分支失败：{0}</sys:String>
+  <sys:String x:Key="Git_DeleteCurrentBranch">不能删除当前分支</sys:String>
+  <sys:String x:Key="Git_DeleteBranchFailed">删除分支失败：{0}</sys:String>
+  <sys:String x:Key="Git_AlreadyUpToDate">已经是最新，无需合并</sys:String>
+  <sys:String x:Key="Git_FastForward">快进合并完成</sys:String>
+  <sys:String x:Key="Git_MergeCreated">合并完成（产生了合并提交）</sys:String>
+  <sys:String x:Key="Git_MergeConflicts">存在冲突，请在“变更”页解决后提交</sys:String>
+  <sys:String x:Key="Git_MergeFailed">合并失败：{0}</sys:String>
+  <sys:String x:Key="Git_CherryConflict">拣选产生冲突，请手动解决</sys:String>
+  <sys:String x:Key="Git_CherryDone">拣选完成 {0}</sys:String>
+  <sys:String x:Key="Git_CherryFailed">拣选失败：{0}</sys:String>
+  <sys:String x:Key="Git_RemoteRequired">远程名称和地址都必须填写</sys:String>
+  <sys:String x:Key="Git_AddRemoteFailed">添加远程失败：{0}</sys:String>
+  <sys:String x:Key="Git_RemoteNotFound">找不到远程：{0}</sys:String>
+  <sys:String x:Key="Git_RemoveRemoteFailed">删除远程失败：{0}</sys:String>
+  <sys:String x:Key="Git_PullNoUpstream">当前分支没有设置上游分支，无法 pull</sys:String>
+  <sys:String x:Key="Git_PushNoUpstream">当前分支没有设置上游分支，无法 push</sys:String>
+  <sys:String x:Key="Git_PullSystem">已通过系统 git 完成 pull</sys:String>
+  <sys:String x:Key="Git_PullUpToDate">已经是最新</sys:String>
+  <sys:String x:Key="Git_PullFastForward">快进更新完成</sys:String>
+  <sys:String x:Key="Git_PullMerged">合并完成（产生了合并提交）</sys:String>
+  <sys:String x:Key="Git_PullConflicts">存在冲突，请在“变更”页解决</sys:String>
+  <sys:String x:Key="Git_PullFailed">pull 失败：{0}</sys:String>
+  <sys:String x:Key="Git_PushSystem">已通过系统 git 完成 push</sys:String>
+  <sys:String x:Key="Git_PushedTo">已推送到 {0}</sys:String>
+  <sys:String x:Key="Git_PushFailed">push 失败：{0}</sys:String>
+  <sys:String x:Key="Git_FetchFailed">拉取远程 {0} 失败：{1}</sys:String>
+
+  <sys:String x:Key="Git_Status_Conflict">冲突</sys:String>
+  <sys:String x:Key="Git_Status_Added">新增</sys:String>
+  <sys:String x:Key="Git_Status_Deleted">删除</sys:String>
+  <sys:String x:Key="Git_Status_DeletedWorkdir">已删除</sys:String>
+  <sys:String x:Key="Git_Status_Renamed">重命名</sys:String>
+  <sys:String x:Key="Git_Status_TypeChanged">类型变更</sys:String>
+  <sys:String x:Key="Git_Status_Modified">修改</sys:String>
+  <sys:String x:Key="Git_Status_Untracked">未跟踪</sys:String>
+
+  <sys:String x:Key="Git_Change_Added">新增</sys:String>
+  <sys:String x:Key="Git_Change_Deleted">删除</sys:String>
+  <sys:String x:Key="Git_Change_Modified">修改</sys:String>
+  <sys:String x:Key="Git_Change_Renamed">重命名</sys:String>
+  <sys:String x:Key="Git_Change_Copied">复制</sys:String>
+  <sys:String x:Key="Git_Change_TypeChanged">类型变更</sys:String>
+  <sys:String x:Key="Git_Change_Conflicted">冲突</sys:String>
+
+  <sys:String x:Key="Git_EmptyBranch">（空分支）</sys:String>
+  <sys:String x:Key="Git_DetachedSnapshot">（游离 HEAD {0}）</sys:String>
+  <sys:String x:Key="Git_SystemGitMissing">需要 Git for Windows 才能进行 SSH 传输。请在“设置”里安装 Git，或改用 HTTPS 地址。</sys:String>
+  <sys:String x:Key="Git_Timeout">git {0} 超时（{1}s）</sys:String>
+  <sys:String x:Key="Git_CommandFailed">git {0} 失败：{1}</sys:String>
+
+  <sys:String x:Key="GitHub_NoGit">没有安装 Git。GitHub 一键登录依赖 Git for Windows，请先在“设置”里安装 Git。</sys:String>
+  <sys:String x:Key="GitHub_NoGcm">没有找到 Git Credential Manager。请安装 Git for Windows 并勾选 Git Credential Manager。</sys:String>
+  <sys:String x:Key="GitHub_LoginIncomplete">GitHub 登录没有完成。{0}</sys:String>
+  <sys:String x:Key="GitHub_CredentialMissing">授权完成，但没能读回 GitHub 凭据。可以改用 Personal Access Token 手工填写。</sys:String>
+  <sys:String x:Key="GitHub_Timeout">等待 GitHub 授权超时，请重试。</sys:String>
+  <sys:String x:Key="GitHub_CannotStart">无法启动 {0}</sys:String>
+
+  <sys:String x:Key="Diff_Empty">（没有可显示的差异）</sys:String>
+  <sys:String x:Key="Diff_TooLong">… 差异过长，仅显示前 {0} 行（共 {1} 行）</sys:String>
+
+  <sys:String x:Key="GitEnv_NotFound">未检测到 Git</sys:String>
+  <sys:String x:Key="GitEnv_NoCommand">未检测到 Git 命令</sys:String>
+  <sys:String x:Key="GitEnv_UnknownVersion">未知版本</sys:String>
+
+  <sys:String x:Key="Install_Checking">正在检查安装方式…</sys:String>
+  <sys:String x:Key="Install_UsingWinget">使用 winget 安装 Git.Git（可能弹出一次 UAC）…</sys:String>
+  <sys:String x:Key="Install_WingetFailed">winget 返回 {0}，Git 仍未就绪，改用官方安装包。</sys:String>
+  <sys:String x:Key="Install_NoWinget">没有找到 winget，改用官方安装包。</sys:String>
+  <sys:String x:Key="Install_DownloadFailed">自动下载安装包失败：{0}。可以手动安装 Git for Windows（{1}）后重启应用。</sys:String>
+  <sys:String x:Key="Install_Starting">正在启动安装程序，请在 UAC 提示中允许…</sys:String>
+  <sys:String x:Key="Install_Cancelled">安装被取消或没有获得管理员权限。可以在设置里重试，或手动安装 Git for Windows。</sys:String>
+  <sys:String x:Key="Install_NotFound">安装程序退出码 {0}，但没有检测到 git.exe。可以重启应用后再试，或手动安装 Git for Windows。</sys:String>
+  <sys:String x:Key="Install_Querying">正在查询 git-for-windows 最新版本…</sys:String>
+  <sys:String x:Key="Install_Found">找到安装包：{0}</sys:String>
+  <sys:String x:Key="Install_No64">最新版本里没有找到 64 位安装包</sys:String>
+  <sys:String x:Key="Install_Downloading">正在下载安装包… {0}%</sys:String>
+  <sys:String x:Key="Install_Downloaded">下载完成，准备安装。</sys:String>
+  <sys:String x:Key="Install_StartFailed">启动安装程序失败：{0}</sys:String>
+  <sys:String x:Key="Install_Already">Git 已经安装</sys:String>
+  <sys:String x:Key="Install_WingetSuccess">已通过 winget 安装 Git</sys:String>
+  <sys:String x:Key="Install_Success">已安装 Git</sys:String>
+  <sys:String x:Key="Install_Result">{0}：{1}</sys:String>
+
+  <!-- 补充状态文案 -->
+  <sys:String x:Key="Status_Discarded">已丢弃改动</sys:String>
+  <sys:String x:Key="Status_CommitSuccess">提交成功 {0}</sys:String>
+  <sys:String x:Key="Status_Pushing">正在推送…</sys:String>
+  <sys:String x:Key="Repos_UpdatingState">更新中…</sys:String>
+  <sys:String x:Key="GitSetup_Close">关闭</sys:String>
+  <sys:String x:Key="Git_Upstream">上游</sys:String>
+
+</ResourceDictionary>

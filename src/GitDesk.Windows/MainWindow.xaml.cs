@@ -28,7 +28,7 @@ public partial class MainWindow : Window
         NavList.SelectedIndex = 0;
         UpdateShell();
         if (!GitEnvironment.IsAvailable)
-            SetStatus("未安装 Git：SSH 远程与 GitHub 登录已隐藏，可在“设置”里安装");
+            SetStatus(Loc.T("Main_NoGitStatus"));
 
         Loaded += (_, _) => UpdateNavIndicator(false);
         NavIndicatorLayer.SizeChanged += (_, _) => UpdateNavIndicator(false);
@@ -40,7 +40,7 @@ public partial class MainWindow : Window
     public void OpenRepository(string path)
     {
         Git.Open(path);
-        SetStatus("已打开 " + Git.RepoPath);
+        SetStatus(Loc.F("Main_Opened", Git.RepoPath));
         UpdateShell();
     }
 
@@ -74,12 +74,12 @@ public partial class MainWindow : Window
                 var snap = Git.Snapshot();
                 BranchText.Text = snap.Branch;
                 AheadBehindText.Text = snap.Detached
-                    ? "游离 HEAD"
+                    ? Loc.T("Main_Detached")
                     : !snap.HasUpstream
-                        ? "无上游分支"
+                        ? Loc.T("Main_NoUpstream")
                         : snap.Ahead + snap.Behind == 0
-                            ? "与上游同步"
-                            : $"领先 {snap.Ahead} · 落后 {snap.Behind}";
+                            ? Loc.T("Main_Synced")
+                            : Loc.F("Main_AheadBehind", snap.Ahead, snap.Behind);
             }
             catch
             {
@@ -92,7 +92,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            RepoPathText.Text = "未打开仓库";
+            RepoPathText.Text = Loc.T("Main_NoRepo");
             BranchText.Text = "—";
             AheadBehindText.Text = "";
             PageHost.Content = null;
@@ -220,7 +220,7 @@ public partial class MainWindow : Window
 
     private void OpenRepo_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = "选择 Git 仓库（包含 .git 的目录）" };
+        var dlg = new OpenFolderDialog { Title = Loc.T("Main_ChooseRepoTitle") };
         if (dlg.ShowDialog(this) != true) return;
         OpenPath(dlg.FolderName);
     }
@@ -231,7 +231,7 @@ public partial class MainWindow : Window
         {
             if (!GitService.IsRepository(path))
             {
-                var r = MessageBox.Show(this, $"“{path}” 不是一个 Git 仓库，是否在此初始化一个新仓库？",
+                var r = MessageBox.Show(this, Loc.F("Main_NotRepoInit", path),
                     "GitDesk", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (r != MessageBoxResult.Yes) return;
                 Git.Init(path);
@@ -241,7 +241,7 @@ public partial class MainWindow : Window
                 Git.Open(path);
             }
 
-            SetStatus("已打开 " + Git.RepoPath);
+            SetStatus(Loc.F("Main_Opened", Git.RepoPath));
             UpdateShell();
         }
         catch (Exception ex)
@@ -252,13 +252,13 @@ public partial class MainWindow : Window
 
     private void InitRepo_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = "选择要初始化的目录" };
+        var dlg = new OpenFolderDialog { Title = Loc.T("Main_InitializeTitle") };
         if (dlg.ShowDialog(this) != true) return;
 
         try
         {
             Git.Init(dlg.FolderName);
-            SetStatus("已初始化 " + Git.RepoPath);
+            SetStatus(Loc.F("Main_Initialized", Git.RepoPath));
             UpdateShell();
         }
         catch (Exception ex)
@@ -272,7 +272,7 @@ public partial class MainWindow : Window
         var dlg = new CloneWindow { Owner = this };
         if (dlg.ShowDialog() == true)
         {
-            SetStatus("已克隆 " + Git.RepoPath);
+            SetStatus(Loc.F("Main_Cloned", Git.RepoPath));
             UpdateShell();
         }
     }
@@ -280,7 +280,7 @@ public partial class MainWindow : Window
     private void CloseRepo_Click(object sender, RoutedEventArgs e)
     {
         Git.Close();
-        SetStatus("已关闭仓库");
+        SetStatus(Loc.T("Main_Closed"));
         UpdateShell();
     }
 
@@ -289,7 +289,7 @@ public partial class MainWindow : Window
         try
         {
             UpdateShell();
-            SetStatus("已刷新");
+            SetStatus(Loc.T("Main_Refreshed"));
         }
         catch (Exception ex)
         {
@@ -299,8 +299,10 @@ public partial class MainWindow : Window
 
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
+        var before = Loc.Current;
         new SettingsWindow { Owner = this }.ShowDialog();
-        SetStatus("设置已更新");
+        if (before != Loc.Current) UpdateShell();
+        SetStatus(Loc.T("Main_SettingsSaved"));
     }
 
     private void ManageRepos_Click(object sender, RoutedEventArgs e)
@@ -314,17 +316,17 @@ public partial class MainWindow : Window
         RecentList.ItemsSource = null;
         var items = AppSettings.Current.RecentRepos
             .Where(p => !string.IsNullOrWhiteSpace(p))
-            .Select(p => Directory.Exists(p) ? p : p + "  （目录已不存在）")
+            .Select(p => Directory.Exists(p) ? p : p + Loc.T("Main_RecentMissingSuffix"))
             .ToList();
         RecentList.ItemsSource = items.Count > 0
             ? items
-            : new List<string> { "（暂无记录，先打开或克隆一个仓库）" };
+            : new List<string> { Loc.T("Main_RecentEmpty") };
     }
 
     private void RecentList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (RecentList.SelectedItem is not string s) return;
-        var path = s.Replace("  （目录已不存在）", "");
+        var path = s.Replace(Loc.T("Main_RecentMissingSuffix"), "");
         if (Directory.Exists(path)) OpenPath(path);
     }
 

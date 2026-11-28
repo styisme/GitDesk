@@ -58,7 +58,9 @@ public static class SnapshotMode
                 ShowInTaskbar = false,
                 SizeToContent = SizeToContent.Manual,
                 Width = 640,
-                Height = 640
+                Height = 900,
+                // 离线截图不受屏幕工作区限制，放开高度以便完整记录设置页内容。
+                MaxHeight = 1000
             };
             settings.Show();
             await Task.Delay(250);

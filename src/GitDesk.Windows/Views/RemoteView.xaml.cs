@@ -10,16 +10,23 @@ public partial class RemoteView : UserControl
     public RemoteView()
     {
         InitializeComponent();
-        if (!GitEnvironment.IsAvailable)
-            RemoteHint.Text = "提示：未检测到 Git，SSH 远程（git@…）暂不可用；请改用 HTTPS，或在“设置”里安装 Git。";
+        RefreshHint();
     }
 
     private static GitService Git => GitService.Current;
     private MainWindow? Host => Window.GetWindow(this) as MainWindow;
 
+    private void RefreshHint()
+    {
+        RemoteHint.SetResourceReference(TextBlock.TextProperty, "Remote_Hint");
+        if (!GitEnvironment.IsAvailable)
+            RemoteHint.Text = Loc.T("Remote_NoGitHint");
+    }
+
     public void RefreshData()
     {
         if (!Git.IsOpen) return;
+        RefreshHint();
         RemoteList.ItemsSource = Git.Remotes();
         Anim.StaggerItems(RemoteList, 24, 8);
         if (RemoteList.SelectedItem is null && RemoteList.Items.Count > 0)
@@ -28,10 +35,10 @@ public partial class RemoteView : UserControl
 
     private void Add_Click(object sender, RoutedEventArgs e)
     {
-        var nameDlg = new PromptWindow("添加远程", "远程名称", "origin") { Owner = Window.GetWindow(this) };
+        var nameDlg = new PromptWindow(Loc.T("Remote_AddTitle"), Loc.T("Remote_NamePrompt"), "origin") { Owner = Window.GetWindow(this) };
         if (nameDlg.ShowDialog() != true) return;
 
-        var urlDlg = new PromptWindow("添加远程", $"远程 {nameDlg.Value} 的地址（HTTPS 或 SSH）")
+        var urlDlg = new PromptWindow(Loc.T("Remote_AddTitle"), Loc.F("Remote_UrlPrompt", nameDlg.Value))
             { Owner = Window.GetWindow(this) };
         if (urlDlg.ShowDialog() != true) return;
 
@@ -39,7 +46,7 @@ public partial class RemoteView : UserControl
         {
             Git.AddRemote(nameDlg.Value, urlDlg.Value);
             RefreshData();
-            Host?.SetStatus($"已添加远程 {nameDlg.Value}");
+            Host?.SetStatus(Loc.F("Remote_Added", nameDlg.Value));
         }
         catch (Exception ex) { Ui.ShowError(ex); }
     }
@@ -48,16 +55,16 @@ public partial class RemoteView : UserControl
     {
         if (RemoteList.SelectedItem is not RemoteItem item)
         {
-            Ui.Info("请先选择要删除的远程");
+            Ui.Info(Loc.T("Remote_SelectRemove"));
             return;
         }
-        if (!Ui.Confirm($"删除远程 “{item.Name}”？（不会删除服务器上的仓库）")) return;
+        if (!Ui.Confirm(Loc.F("Remote_RemoveConfirm", item.Name))) return;
 
         try
         {
             Git.RemoveRemote(item.Name);
             RefreshData();
-            Host?.SetStatus("已删除远程 " + item.Name);
+            Host?.SetStatus(Loc.F("Remote_Removed", item.Name));
         }
         catch (Exception ex) { Ui.ShowError(ex); }
     }
@@ -66,20 +73,20 @@ public partial class RemoteView : UserControl
     {
         if (RemoteList.SelectedItem is not RemoteItem item)
         {
-            Ui.Info("请先选择要获取的远程");
+            Ui.Info(Loc.T("Remote_SelectFetch"));
             return;
         }
 
-        _ = Host?.RunBackgroundAsync($"正在获取 {item.Name}…", () =>
+        _ = Host?.RunBackgroundAsync(Loc.F("Remote_Fetching", item.Name), () =>
         {
             Git.Fetch(item.Name);
-            return $"已获取 {item.Name} 的最新引用";
+            return Loc.F("Remote_Fetched", item.Name);
         }, RefreshData);
     }
 
     private void Pull_Click(object sender, RoutedEventArgs e) =>
-        _ = Host?.RunBackgroundAsync("正在 pull…", () => Git.Pull(), RefreshData);
+        _ = Host?.RunBackgroundAsync(Loc.T("Remote_Pulling"), () => Git.Pull(), RefreshData);
 
     private void Push_Click(object sender, RoutedEventArgs e) =>
-        _ = Host?.RunBackgroundAsync("正在 push…", () => Git.Push(), RefreshData);
+        _ = Host?.RunBackgroundAsync(Loc.T("Remote_Pushing"), () => Git.Push(), RefreshData);
 }

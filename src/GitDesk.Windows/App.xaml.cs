@@ -11,6 +11,10 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // 先应用界面语言：后续的自测日志、安装向导、截图都使用同一套资源。
+        var settings = AppSettings.Current;
+        Loc.Apply(settings.Language);
+
         // 命令行自测：GitDesk.Windows.exe --selftest <只读仓库路径> <输出文件>
         // 用最小仓库把服务层跑一遍，避免 GUI 手动点。
         if (e.Args.Length >= 1 && e.Args[0] == "--selftest")

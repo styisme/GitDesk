@@ -9,21 +9,21 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock Text="历史" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
+            <TextBlock Text="{DynamicResource Log_Title}" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
             <TextBlock x:Name="CountText" HorizontalAlignment="Right" VerticalAlignment="Center"
                        Style="{StaticResource TinyText}"/>
         </Grid>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
             <Grid Width="260">
-                <TextBox x:Name="FilterBox" ToolTip="按提交信息、作者或 SHA 过滤"
+                <TextBox x:Name="FilterBox" ToolTip="{DynamicResource Log_FilterTooltip}"
                          TextChanged="FilterBox_TextChanged"/>
-                <TextBlock x:Name="FilterHint" Text="搜索提交信息 / 作者 / SHA"
+                <TextBlock x:Name="FilterHint" Text="{DynamicResource Log_FilterHint}"
                            IsHitTestVisible="False" Margin="11,0" VerticalAlignment="Center"
                            Style="{StaticResource TinyText}" Foreground="#9A9A9A"/>
             </Grid>
-            <Button Content="刷新" Click="Refresh_Click" Style="{StaticResource BaseButton}" Margin="8,0,8,0"/>
-            <Button x:Name="CherryPickButton" Content="拣选此提交" Click="CherryPick_Click"
+            <Button Content="{DynamicResource Common_Refresh}" Click="Refresh_Click" Style="{StaticResource BaseButton}" Margin="8,0,8,0"/>
+            <Button x:Name="CherryPickButton" Content="{DynamicResource Log_CherryPick}" Click="CherryPick_Click"
                     Style="{StaticResource BaseButton}" IsEnabled="False" Margin="0"/>
         </StackPanel>
 
@@ -70,7 +70,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock x:Name="FilesHeader" Grid.Row="0" Text="改动文件" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock x:Name="FilesHeader" Grid.Row="0" Text="{DynamicResource Log_ChangesHeader}" Style="{StaticResource SectionTitle}"/>
                     <ListBox x:Name="FilesList" Grid.Row="1" Style="{StaticResource ListCardBox}"
                              MaxHeight="176" VerticalAlignment="Top"
                              SelectionChanged="FilesList_SelectionChanged">
@@ -96,10 +96,10 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="提交差异" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Grid.Row="0" Text="{DynamicResource Log_DiffHeader}" Style="{StaticResource SectionTitle}"/>
                     <Grid Grid.Row="1">
                         <RichTextBox x:Name="PatchBox" Style="{StaticResource DiffCard}"/>
-                        <TextBlock x:Name="PatchHint" Text="选择一个文件查看它的补丁"
+                        <TextBlock x:Name="PatchHint" Text="{DynamicResource Log_PatchHint}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                    IsHitTestVisible="False" Style="{StaticResource TinyText}"/>
                     </Grid>

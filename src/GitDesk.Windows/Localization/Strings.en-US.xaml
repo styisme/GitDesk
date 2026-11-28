@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <!-- Common -->
+  <sys:String x:Key="Common_Open">Open</sys:String>
+  <sys:String x:Key="Common_Clone">Clone</sys:String>
+  <sys:String x:Key="Common_Refresh">Refresh</sys:String>
+  <sys:String x:Key="Common_Cancel">Cancel</sys:String>
+  <sys:String x:Key="Common_Save">Save</sys:String>
+  <sys:String x:Key="Common_OK">OK</sys:String>
+  <sys:String x:Key="Common_Close">Close</sys:String>
+  <sys:String x:Key="Common_Delete">Delete</sys:String>
+  <sys:String x:Key="Common_Browse">Browse…</sys:String>
+  <sys:String x:Key="Common_InstallGit">Install Git…</sys:String>
+  <sys:String x:Key="Common_Settings">Settings</sys:String>
+
+  <!-- Main window -->
+  <sys:String x:Key="Main_NoRepo">No repository opened</sys:String>
+  <sys:String x:Key="Main_ManageRepos">Repositories</sys:String>
+  <sys:String x:Key="Main_NewRepo">New repository</sys:String>
+  <sys:String x:Key="Main_RepoSection">Repository</sys:String>
+  <sys:String x:Key="Main_RefreshPage">Refresh page</sys:String>
+  <sys:String x:Key="Main_CloseRepo">Close repository</sys:String>
+  <sys:String x:Key="Nav_Changes">Changes</sys:String>
+  <sys:String x:Key="Nav_History">History</sys:String>
+  <sys:String x:Key="Nav_Branches">Branches</sys:String>
+  <sys:String x:Key="Nav_Remotes">Remotes</sys:String>
+  <sys:String x:Key="Main_WelcomeSub">A native Windows Git client built on LibGit2Sharp, focused on local repositories and remote collaboration.</sys:String>
+  <sys:String x:Key="Main_OpenLocal">Open local repository</sys:String>
+  <sys:String x:Key="Main_CloneRemote">Clone remote repository</sys:String>
+  <sys:String x:Key="Main_InitRepo">Initialize repository</sys:String>
+  <sys:String x:Key="Main_Recent">Recent</sys:String>
+  <sys:String x:Key="Main_NoGitStatus">Git not found: SSH remotes and GitHub sign-in are hidden. Install Git in Settings.</sys:String>
+  <sys:String x:Key="Main_Detached">Detached HEAD</sys:String>
+  <sys:String x:Key="Main_NoUpstream">No upstream branch</sys:String>
+  <sys:String x:Key="Main_Synced">Up to date with upstream</sys:String>
+  <sys:String x:Key="Main_AheadBehind">Ahead {0} · Behind {1}</sys:String>
+  <sys:String x:Key="Main_ChooseRepoTitle">Choose a Git repository (folder containing .git)</sys:String>
+  <sys:String x:Key="Main_NotRepoInit">"{0}" is not a Git repository. Initialize a new repository here?</sys:String>
+  <sys:String x:Key="Main_InitializeTitle">Choose a folder to initialize</sys:String>
+  <sys:String x:Key="Main_Opened">Opened {0}</sys:String>
+  <sys:String x:Key="Main_Initialized">Initialized {0}</sys:String>
+  <sys:String x:Key="Main_Cloned">Cloned {0}</sys:String>
+  <sys:String x:Key="Main_Closed">Repository closed</sys:String>
+  <sys:String x:Key="Main_Refreshed">Refreshed</sys:String>
+  <sys:String x:Key="Main_SettingsSaved">Settings updated</sys:String>
+  <sys:String x:Key="Main_RecentMissingSuffix">  (folder not found)</sys:String>
+  <sys:String x:Key="Main_RecentEmpty">(No recent repositories yet)</sys:String>
+
+  <!-- Changes -->
+  <sys:String x:Key="Status_Title">Changes</sys:String>
+  <sys:String x:Key="Status_StageAll">Stage all</sys:String>
+  <sys:String x:Key="Status_UnstageAll">Unstage all</sys:String>
+  <sys:String x:Key="Status_DiscardSelected">Discard selected</sys:String>
+  <sys:String x:Key="Status_StagedHeader">Staged ({0})</sys:String>
+  <sys:String x:Key="Status_UnstagedHeader">Unstaged ({0})</sys:String>
+  <sys:String x:Key="Status_StagedEmpty">Nothing staged</sys:String>
+  <sys:String x:Key="Status_UnstagedEmpty">Working tree clean</sys:String>
+  <sys:String x:Key="Status_DiffTitle">Diff</sys:String>
+  <sys:String x:Key="Status_DiffHint">Select a file on the left to view its diff</sys:String>
+  <sys:String x:Key="Status_CommitMessage">Commit message</sys:String>
+  <sys:String x:Key="Status_Commit">Commit</sys:String>
+  <sys:String x:Key="Status_CommitPush">Commit and push</sys:String>
+  <sys:String x:Key="Status_CleanHint">Working tree clean — nothing to commit</sys:String>
+  <sys:String x:Key="Status_CountHint">Changes: {0} · double-click a file to stage or unstage</sys:String>
+  <sys:String x:Key="Status_StagedSuffix"> · staged</sys:String>
+  <sys:String x:Key="Status_WorkSuffix"> · working tree</sys:String>
+  <sys:String x:Key="Status_SelectDiscard">Select files to discard on the left first</sys:String>
+  <sys:String x:Key="Status_DiscardConfirm">Discard changes in {0} file(s)? This cannot be undone.</sys:String>
+  <sys:String x:Key="Status_NoStage">No files to stage</sys:String>
+  <sys:String x:Key="Status_NoUnstage">No files to unstage</sys:String>
+
+  <!-- History -->
+  <sys:String x:Key="Log_Title">History</sys:String>
+  <sys:String x:Key="Log_FilterTooltip">Filter by message, author, or SHA</sys:String>
+  <sys:String x:Key="Log_FilterHint">Search message / author / SHA</sys:String>
+  <sys:String x:Key="Log_CherryPick">Cherry-pick this commit</sys:String>
+  <sys:String x:Key="Log_Count">{0} commits</sys:String>
+  <sys:String x:Key="Log_ChangesHeader">Changed files</sys:String>
+  <sys:String x:Key="Log_ChangesHeaderCount">Changed files ({0})</sys:String>
+  <sys:String x:Key="Log_DiffHeader">Commit diff</sys:String>
+  <sys:String x:Key="Log_PatchHint">Select a file to view its patch</sys:String>
+  <sys:String x:Key="Log_Meta">Commit {0} · {1} · {2} · parent {3}</sys:String>
+  <sys:String x:Key="Log_NoPatch">(Binary file or metadata-only change; no text patch)</sys:String>
+  <sys:String x:Key="Log_CherryConfirm">Cherry-pick commit {0} onto the current branch?</sys:String>
+  <sys:String x:Key="Log_CherryBusy">Cherry-picking…</sys:String>
+
+  <!-- Branches -->
+  <sys:String x:Key="Branch_Title">Branches</sys:String>
+  <sys:String x:Key="Branch_New">New branch</sys:String>
+  <sys:String x:Key="Branch_Checkout">Checkout selected</sys:String>
+  <sys:String x:Key="Branch_Merge">Merge into current</sys:String>
+  <sys:String x:Key="Branch_LocalHeader">Local branches ({0})</sys:String>
+  <sys:String x:Key="Branch_RemoteHeader">Remote branches ({0}) — double-click to checkout</sys:String>
+  <sys:String x:Key="Branch_Current">current</sys:String>
+  <sys:String x:Key="Branch_Upstream">upstream</sys:String>
+  <sys:String x:Key="Branch_NewTitle">New branch</sys:String>
+  <sys:String x:Key="Branch_NewPrompt">Branch name (from current HEAD)</sys:String>
+  <sys:String x:Key="Branch_Created">Created branch {0}</sys:String>
+  <sys:String x:Key="Branch_SelectToCheckout">Select a branch first</sys:String>
+  <sys:String x:Key="Branch_Switched">Switched to {0}</sys:String>
+  <sys:String x:Key="Branch_SelectToDelete">Select a local branch to delete</sys:String>
+  <sys:String x:Key="Branch_DeleteConfirm">Delete local branch "{0}"?</sys:String>
+  <sys:String x:Key="Branch_Deleted">Deleted branch {0}</sys:String>
+  <sys:String x:Key="Branch_SelectToMerge">Select a branch to merge</sys:String>
+  <sys:String x:Key="Branch_MergeConfirm">Merge "{0}" into the current branch {1}?</sys:String>
+  <sys:String x:Key="Branch_Merging">Merging {0}…</sys:String>
+
+  <!-- Remotes -->
+  <sys:String x:Key="Remote_Title">Remotes</sys:String>
+  <sys:String x:Key="Remote_Add">Add remote</sys:String>
+  <sys:String x:Key="Remote_Remove">Remove remote</sys:String>
+  <sys:String x:Key="Remote_Fetch">Fetch</sys:String>
+  <sys:String x:Key="Remote_Pull">Pull (merge)</sys:String>
+  <sys:String x:Key="Remote_Push">Push</sys:String>
+  <sys:String x:Key="Remote_Hint">Tip: configure HTTPS credentials and SSH keys in Settings. Pull and push use the current branch and its upstream (origin/branch).</sys:String>
+  <sys:String x:Key="Remote_NoGitHint">Tip: Git was not found, so SSH remotes (git@…) are unavailable. Use HTTPS or install Git in Settings.</sys:String>
+  <sys:String x:Key="Remote_AddTitle">Add remote</sys:String>
+  <sys:String x:Key="Remote_NamePrompt">Remote name</sys:String>
+  <sys:String x:Key="Remote_UrlPrompt">URL for remote {0} (HTTPS or SSH)</sys:String>
+  <sys:String x:Key="Remote_Added">Added remote {0}</sys:String>
+  <sys:String x:Key="Remote_SelectRemove">Select a remote to remove</sys:String>
+  <sys:String x:Key="Remote_RemoveConfirm">Remove remote "{0}"? (The repository on the server is not deleted.)</sys:String>
+  <sys:String x:Key="Remote_Removed">Removed remote {0}</sys:String>
+  <sys:String x:Key="Remote_SelectFetch">Select a remote to fetch</sys:String>
+  <sys:String x:Key="Remote_Fetching">Fetching {0}…</sys:String>
+  <sys:String x:Key="Remote_Fetched">Fetched latest refs from {0}</sys:String>
+  <sys:String x:Key="Remote_Pulling">Pulling…</sys:String>
+  <sys:String x:Key="Remote_Pushing">Pushing…</sys:String>
+
+  <!-- Settings -->
+  <sys:String x:Key="Settings_Title">Settings</sys:String>
+  <sys:String x:Key="Settings_Subtitle">Commit identity, HTTPS and SSH credentials</sys:String>
+  <sys:String x:Key="Settings_Language">Language</sys:String>
+  <sys:String x:Key="Settings_LanguageHint">Follow the system language automatically, or choose one manually. Applies after saving.</sys:String>
+  <sys:String x:Key="Settings_LangAuto">Automatic (system)</sys:String>
+  <sys:String x:Key="Settings_LangZh">简体中文</sys:String>
+  <sys:String x:Key="Settings_LangEn">English</sys:String>
+  <sys:String x:Key="Settings_GitMissingTitle">Git not detected</sys:String>
+  <sys:String x:Key="Settings_GitMissingDesc">SSH keys and GitHub sign-in are hidden. Local commits and HTTPS remain available.</sys:String>
+  <sys:String x:Key="Settings_InstallGit">Install Git…</sys:String>
+  <sys:String x:Key="Settings_Identity">Commit identity</sys:String>
+  <sys:String x:Key="Settings_Name">Name</sys:String>
+  <sys:String x:Key="Settings_Email">Email</sys:String>
+  <sys:String x:Key="Settings_Https">HTTPS credentials</sys:String>
+  <sys:String x:Key="Settings_Username">Username</sys:String>
+  <sys:String x:Key="Settings_Token">Password / Personal Access Token</sys:String>
+  <sys:String x:Key="Settings_GitHub">GitHub account</sys:String>
+  <sys:String x:Key="Settings_GitHubLogin">Sign in with GitHub…</sys:String>
+  <sys:String x:Key="Settings_GitHubHint">Opens browser authorization and fills in the username and token below.</sys:String>
+  <sys:String x:Key="Settings_Ssh">SSH private key (for git@ URLs)</sys:String>
+  <sys:String x:Key="Settings_Pick">Choose…</sys:String>
+  <sys:String x:Key="Settings_PubKey">Public key path (optional)</sys:String>
+  <sys:String x:Key="Settings_Passphrase">Key passphrase (optional)</sys:String>
+  <sys:String x:Key="Settings_ConfigPath">Configuration is stored in %APPDATA%\GitDesk\settings.json.</sys:String>
+  <sys:String x:Key="Settings_LoginOpening">Opening the browser; complete authorization there…</sys:String>
+  <sys:String x:Key="Settings_LoggedIn">Signed in as {0}. The token has been filled in; remember to save.</sys:String>
+  <sys:String x:Key="Settings_LoginFailed">Sign-in failed: {0}</sys:String>
+  <sys:String x:Key="Settings_PickSshTitle">Choose SSH private key (e.g. id_rsa)</sys:String>
+
+  <!-- Repositories -->
+  <sys:String x:Key="Repos_Title">Repositories</sys:String>
+  <sys:String x:Key="Repos_Subtitle">Select multiple repositories to update (fetch + pull) or delete.</sys:String>
+  <sys:String x:Key="Repos_Add">Add repository</sys:String>
+  <sys:String x:Key="Repos_Scan">Scan folder</sys:String>
+  <sys:String x:Key="Repos_Update">Update selected</sys:String>
+  <sys:String x:Key="Repos_Remove">Remove from list</sys:String>
+  <sys:String x:Key="Repos_Delete">Delete repository</sys:String>
+  <sys:String x:Key="Repos_SelectAll">Select all</sys:String>
+  <sys:String x:Key="Repos_ColRepo">Repository</sys:String>
+  <sys:String x:Key="Repos_ColPath">Path</sys:String>
+  <sys:String x:Key="Repos_ColBranch">Branch</sys:String>
+  <sys:String x:Key="Repos_ColStatus">Status</sys:String>
+  <sys:String x:Key="Repos_Empty">No repositories yet. Use Add repository or Scan folder to get started.</sys:String>
+  <sys:String x:Key="Repos_Count">Selected: {0} / {1} total</sys:String>
+  <sys:String x:Key="Repos_DetailMissing">Folder not found</sys:String>
+  <sys:String x:Key="Repos_StatusMissing">Folder missing</sys:String>
+  <sys:String x:Key="Repos_Detached">Detached HEAD</sys:String>
+  <sys:String x:Key="Repos_Dirty">Changes {0} · ahead {1} / behind {2}</sys:String>
+  <sys:String x:Key="Repos_Clean">Clean · ahead {0} / behind {1}</sys:String>
+  <sys:String x:Key="Repos_Ready">Ready</sys:String>
+  <sys:String x:Key="Repos_ReadFailed">Read failed</sys:String>
+  <sys:String x:Key="Repos_OpenFailed">Cannot open: {0}</sys:String>
+  <sys:String x:Key="Repos_SelectUpdate">Select repositories to update first.</sys:String>
+  <sys:String x:Key="Repos_UpdateTitle">Update selected</sys:String>
+  <sys:String x:Key="Repos_Updating">Updating {0}/{1}: {2}</sys:String>
+  <sys:String x:Key="Repos_UpdateDone">Update finished: {0} succeeded, {1} failed.</sys:String>
+  <sys:String x:Key="Repos_NoRemote">No remote configured</sys:String>
+  <sys:String x:Key="Repos_FetchedDetached">Fetched (detached HEAD; not pulled)</sys:String>
+  <sys:String x:Key="Repos_FetchedNoUpstream">Fetched ({0} has no upstream)</sys:String>
+  <sys:String x:Key="Repos_DirtyFetch">Uncommitted changes; fetched only</sys:String>
+  <sys:String x:Key="Repos_UpToDate">Already up to date</sys:String>
+  <sys:String x:Key="Repos_Updated">Updated</sys:String>
+  <sys:String x:Key="Repos_Failed">Failed: {0}</sys:String>
+  <sys:String x:Key="Repos_BranchAheadBehind">ahead {0} / behind {1}</sys:String>
+  <sys:String x:Key="Repos_NoUpstreamOrDetached">Fetched (no upstream or detached HEAD)</sys:String>
+  <sys:String x:Key="Repos_ChooseTitle">Choose a Git repository folder (must contain .git)</sys:String>
+  <sys:String x:Key="Repos_NotRepo">This folder is not a Git repository (no .git found).</sys:String>
+  <sys:String x:Key="Repos_AddTitle">Add repository</sys:String>
+  <sys:String x:Key="Repos_ScanTitle">Choose a root folder to scan for Git repositories</sys:String>
+  <sys:String x:Key="Repos_Scanning">Scanning…</sys:String>
+  <sys:String x:Key="Repos_ScanDone">Scan complete: found {0} repositories, added {1}.</sys:String>
+  <sys:String x:Key="Repos_SelectRemove">Select repositories to remove from the list.</sys:String>
+  <sys:String x:Key="Repos_Removed">Removed {0} repositories from the list (files on disk are untouched).</sys:String>
+  <sys:String x:Key="Repos_SelectDelete">Select repositories to delete.</sys:String>
+  <sys:String x:Key="Repos_DeleteOpen">"{0}" is open in the main window and cannot be deleted. Close it there first.</sys:String>
+  <sys:String x:Key="Repos_DeleteMore">… and {0} more</sys:String>
+  <sys:String x:Key="Repos_DeleteConfirm">Permanently delete the entire folders of these {0} repositories (including .git and all uncommitted changes)? This cannot be undone:&#10;&#10;{1}&#10;&#10;Continue?</sys:String>
+  <sys:String x:Key="Repos_Deleted">Delete finished: {0} succeeded, {1} failed.</sys:String>
+  <sys:String x:Key="Repos_DeleteFailed">Delete failed: {0}</sys:String>
+  <sys:String x:Key="Repos_OpenTitle">Open repository</sys:String>
+  <sys:String x:Key="Repos_DirMissing">The folder no longer exists.</sys:String>
+  <sys:String x:Key="Repos_BusyClose">A batch operation is still running. Wait for it to finish before closing.</sys:String>
+
+  <!-- Clone -->
+  <sys:String x:Key="Clone_Title">Clone repository</sys:String>
+  <sys:String x:Key="Clone_Url">Remote repository URL</sys:String>
+  <sys:String x:Key="Clone_Target">Clone to folder</sys:String>
+  <sys:String x:Key="Clone_NoGit">Git is not installed, so SSH URLs cannot be cloned. Use HTTPS or install Git in Settings.</sys:String>
+  <sys:String x:Key="Clone_Start">Clone</sys:String>
+  <sys:String x:Key="Clone_SelectDir">Choose an empty target folder</sys:String>
+  <sys:String x:Key="Clone_InvalidUrl">Enter a valid repository URL (https://… or git@host:path.git)</sys:String>
+  <sys:String x:Key="Clone_DirRequired">Choose a target folder</sys:String>
+  <sys:String x:Key="Clone_SshNoGit">SSH URLs require Git for Windows. Use HTTPS or install Git in Settings.</sys:String>
+  <sys:String x:Key="Clone_Done">Clone complete</sys:String>
+  <sys:String x:Key="Clone_Failed">Clone failed</sys:String>
+
+  <!-- Git setup -->
+  <sys:String x:Key="GitSetup_Title">Install Git</sys:String>
+  <sys:String x:Key="GitSetup_FirstHeading">Git is not installed</sys:String>
+  <sys:String x:Key="GitSetup_InstallHeading">Install Git</sys:String>
+  <sys:String x:Key="GitSetup_FirstSub">First-run check</sys:String>
+  <sys:String x:Key="GitSetup_InstallSub">Required for SSH and GitHub sign-in</sys:String>
+  <sys:String x:Key="GitSetup_FirstBody">GitDesk includes LibGit2, so local commits, history, branches and HTTPS work out of the box. SSH URLs (git@…) and GitHub sign-in require Git for Windows.&#10;&#10;Install it now? You may see one UAC prompt; no other manual steps are needed.</sys:String>
+  <sys:String x:Key="GitSetup_InstallBody">SSH URLs (git@…) and GitHub sign-in require Git for Windows.&#10;&#10;Install it now? You may see one UAC prompt; no other manual steps are needed.</sys:String>
+  <sys:String x:Key="GitSetup_Later">Not now</sys:String>
+  <sys:String x:Key="GitSetup_Install">Install Git</sys:String>
+  <sys:String x:Key="GitSetup_Available">Git is ready</sys:String>
+  <sys:String x:Key="GitSetup_AvailableDetail">No installation needed; all features are available.</sys:String>
+  <sys:String x:Key="GitSetup_NoGitDetail">Local repositories and HTTPS remotes still work. Git-related features appear after installation.</sys:String>
+  <sys:String x:Key="GitSetup_Installing">Installing…</sys:String>
+  <sys:String x:Key="GitSetup_DoNotClose">Do not close this window. If prompted, approve the UAC dialog.</sys:String>
+  <sys:String x:Key="GitSetup_StartLog">Installing Git for Windows</sys:String>
+  <sys:String x:Key="GitSetup_Complete">Installation complete</sys:String>
+  <sys:String x:Key="GitSetup_CompleteDetail">Installation complete: {0}. Git-related features are now available.</sys:String>
+  <sys:String x:Key="GitSetup_NotComplete">Installation did not finish</sys:String>
+  <sys:String x:Key="GitSetup_Error">Installation failed</sys:String>
+  <sys:String x:Key="GitSetup_Retry">Retry installation</sys:String>
+  <sys:String x:Key="GitSetup_Done">Done</sys:String>
+
+  <!-- Prompt -->
+  <sys:String x:Key="Prompt_Title">Input</sys:String>
+  <sys:String x:Key="Prompt_Empty">Cannot be empty</sys:String>
+
+  <!-- Service messages -->
+  <sys:String x:Key="Git_NoRepo">No repository is open</sys:String>
+  <sys:String x:Key="Git_CloneUrlRequired">Enter a repository URL</sys:String>
+  <sys:String x:Key="Git_CloneDirRequired">Choose a target folder</sys:String>
+  <sys:String x:Key="Git_TargetNotEmpty">Target folder is not empty: {0}</sys:String>
+  <sys:String x:Key="Git_ReceiveObjects">Received objects {0}/{1}</sys:String>
+  <sys:String x:Key="Git_CloneFailed">Clone failed: {0}</sys:String>
+  <sys:String x:Key="Git_NoFiles">No files selected</sys:String>
+  <sys:String x:Key="Git_StageFailed">Stage failed: {0}</sys:String>
+  <sys:String x:Key="Git_UnstageFailed">Unstage failed: {0}</sys:String>
+  <sys:String x:Key="Git_DiscardFailed">Discard failed: {0}</sys:String>
+  <sys:String x:Key="Git_UnbornDiff">(No commits yet; staged content will be written on the first commit.)</sys:String>
+  <sys:String x:Key="Git_NoTextDiff">(No text diff; the file may be binary or the change is metadata-only.)</sys:String>
+  <sys:String x:Key="Git_DiffError">(Cannot generate diff: {0})</sys:String>
+  <sys:String x:Key="Git_FileMissing">(File does not exist)</sys:String>
+  <sys:String x:Key="Git_ReadFileError">(Cannot read file: {0})</sys:String>
+  <sys:String x:Key="Git_CommitMessageRequired">Commit message cannot be empty</sys:String>
+  <sys:String x:Key="Git_StagingEmpty">Nothing is staged; stage files before committing</sys:String>
+  <sys:String x:Key="Git_MergeInProgress">The repository is in the middle of a merge or cherry-pick; resolve conflicts first</sys:String>
+  <sys:String x:Key="Git_CommitFailed">Commit failed: {0}</sys:String>
+  <sys:String x:Key="Git_ReadCommitFailed">Cannot read commit: {0}</sys:String>
+  <sys:String x:Key="Git_CommitNotFound">Commit not found</sys:String>
+  <sys:String x:Key="Git_RootCommit">(root commit)</sys:String>
+  <sys:String x:Key="Git_BranchNameRequired">Branch name cannot be empty</sys:String>
+  <sys:String x:Key="Git_BranchExists">Branch already exists: {0}</sys:String>
+  <sys:String x:Key="Git_NoCommitBranch">The current branch has no commits yet; cannot create a branch</sys:String>
+  <sys:String x:Key="Git_CreateBranchFailed">Create branch failed: {0}</sys:String>
+  <sys:String x:Key="Git_BranchNotFound">Branch not found: {0}</sys:String>
+  <sys:String x:Key="Git_CheckoutConflict">Local changes conflict with the target branch; commit or stash them first: {0}</sys:String>
+  <sys:String x:Key="Git_CheckoutFailed">Checkout failed: {0}</sys:String>
+  <sys:String x:Key="Git_DeleteCurrentBranch">Cannot delete the current branch</sys:String>
+  <sys:String x:Key="Git_DeleteBranchFailed">Delete branch failed: {0}</sys:String>
+  <sys:String x:Key="Git_AlreadyUpToDate">Already up to date; no merge needed</sys:String>
+  <sys:String x:Key="Git_FastForward">Fast-forward merge completed</sys:String>
+  <sys:String x:Key="Git_MergeCreated">Merge completed (created a merge commit)</sys:String>
+  <sys:String x:Key="Git_MergeConflicts">Conflicts detected; resolve them on the Changes page before committing</sys:String>
+  <sys:String x:Key="Git_MergeFailed">Merge failed: {0}</sys:String>
+  <sys:String x:Key="Git_CherryConflict">Cherry-pick produced conflicts; resolve them manually</sys:String>
+  <sys:String x:Key="Git_CherryDone">Cherry-pick completed {0}</sys:String>
+  <sys:String x:Key="Git_CherryFailed">Cherry-pick failed: {0}</sys:String>
+  <sys:String x:Key="Git_RemoteRequired">Remote name and URL are required</sys:String>
+  <sys:String x:Key="Git_AddRemoteFailed">Add remote failed: {0}</sys:String>
+  <sys:String x:Key="Git_RemoteNotFound">Remote not found: {0}</sys:String>
+  <sys:String x:Key="Git_RemoveRemoteFailed">Remove remote failed: {0}</sys:String>
+  <sys:String x:Key="Git_PullNoUpstream">The current branch has no upstream; cannot pull</sys:String>
+  <sys:String x:Key="Git_PushNoUpstream">The current branch has no upstream; cannot push</sys:String>
+  <sys:String x:Key="Git_PullSystem">Pull completed via system Git</sys:String>
+  <sys:String x:Key="Git_PullUpToDate">Already up to date</sys:String>
+  <sys:String x:Key="Git_PullFastForward">Fast-forward update completed</sys:String>
+  <sys:String x:Key="Git_PullMerged">Merge completed (created a merge commit)</sys:String>
+  <sys:String x:Key="Git_PullConflicts">Conflicts detected; resolve them on the Changes page</sys:String>
+  <sys:String x:Key="Git_PullFailed">Pull failed: {0}</sys:String>
+  <sys:String x:Key="Git_PushSystem">Push completed via system Git</sys:String>
+  <sys:String x:Key="Git_PushedTo">Pushed to {0}</sys:String>
+  <sys:String x:Key="Git_PushFailed">Push failed: {0}</sys:String>
+  <sys:String x:Key="Git_FetchFailed">Fetch from {0} failed: {1}</sys:String>
+
+  <sys:String x:Key="Git_Status_Conflict">Conflict</sys:String>
+  <sys:String x:Key="Git_Status_Added">Added</sys:String>
+  <sys:String x:Key="Git_Status_Deleted">Deleted</sys:String>
+  <sys:String x:Key="Git_Status_DeletedWorkdir">Deleted</sys:String>
+  <sys:String x:Key="Git_Status_Renamed">Renamed</sys:String>
+  <sys:String x:Key="Git_Status_TypeChanged">Type changed</sys:String>
+  <sys:String x:Key="Git_Status_Modified">Modified</sys:String>
+  <sys:String x:Key="Git_Status_Untracked">Untracked</sys:String>
+
+  <sys:String x:Key="Git_Change_Added">Added</sys:String>
+  <sys:String x:Key="Git_Change_Deleted">Deleted</sys:String>
+  <sys:String x:Key="Git_Change_Modified">Modified</sys:String>
+  <sys:String x:Key="Git_Change_Renamed">Renamed</sys:String>
+  <sys:String x:Key="Git_Change_Copied">Copied</sys:String>
+  <sys:String x:Key="Git_Change_TypeChanged">Type changed</sys:String>
+  <sys:String x:Key="Git_Change_Conflicted">Conflicted</sys:String>
+
+  <sys:String x:Key="Git_EmptyBranch">(empty branch)</sys:String>
+  <sys:String x:Key="Git_DetachedSnapshot">(detached HEAD {0})</sys:String>
+  <sys:String x:Key="Git_SystemGitMissing">Git for Windows is required for SSH. Install Git in Settings or use HTTPS.</sys:String>
+  <sys:String x:Key="Git_Timeout">Git {0} timed out ({1}s)</sys:String>
+  <sys:String x:Key="Git_CommandFailed">git {0} failed: {1}</sys:String>
+
+  <sys:String x:Key="GitHub_NoGit">Git is not installed. GitHub sign-in requires Git for Windows; install Git in Settings first.</sys:String>
+  <sys:String x:Key="GitHub_NoGcm">Git Credential Manager was not found. Install Git for Windows with Git Credential Manager enabled.</sys:String>
+  <sys:String x:Key="GitHub_LoginIncomplete">GitHub sign-in did not complete. {0}</sys:String>
+  <sys:String x:Key="GitHub_CredentialMissing">Authorization completed, but the GitHub credential could not be read back. You can enter a Personal Access Token manually.</sys:String>
+  <sys:String x:Key="GitHub_Timeout">Timed out waiting for GitHub authorization. Try again.</sys:String>
+  <sys:String x:Key="GitHub_CannotStart">Cannot start {0}</sys:String>
+
+  <sys:String x:Key="Diff_Empty">(No diff to display)</sys:String>
+  <sys:String x:Key="Diff_TooLong">… diff too long; showing the first {0} of {1} lines</sys:String>
+
+  <sys:String x:Key="GitEnv_NotFound">Git not detected</sys:String>
+  <sys:String x:Key="GitEnv_NoCommand">Git command not found</sys:String>
+  <sys:String x:Key="GitEnv_UnknownVersion">Unknown version</sys:String>
+
+  <sys:String x:Key="Install_Checking">Checking installation options…</sys:String>
+  <sys:String x:Key="Install_UsingWinget">Installing Git.Git with winget (may prompt for UAC)…</sys:String>
+  <sys:String x:Key="Install_WingetFailed">winget returned {0}; Git is still unavailable. Falling back to the official installer.</sys:String>
+  <sys:String x:Key="Install_NoWinget">winget not found; using the official installer.</sys:String>
+  <sys:String x:Key="Install_DownloadFailed">Could not download the installer: {0}. Install Git for Windows manually ({1}) and restart the app.</sys:String>
+  <sys:String x:Key="Install_Starting">Starting the installer; approve the UAC prompt…</sys:String>
+  <sys:String x:Key="Install_Cancelled">Installation was cancelled or administrator permission was denied. Retry in Settings or install Git for Windows manually.</sys:String>
+  <sys:String x:Key="Install_NotFound">The installer exited with code {0}, but git.exe was not found. Restart the app and retry, or install Git manually.</sys:String>
+  <sys:String x:Key="Install_Querying">Looking up the latest git-for-windows release…</sys:String>
+  <sys:String x:Key="Install_Found">Found installer: {0}</sys:String>
+  <sys:String x:Key="Install_No64">No 64-bit installer found in the latest release</sys:String>
+  <sys:String x:Key="Install_Downloading">Downloading installer… {0}%</sys:String>
+  <sys:String x:Key="Install_Downloaded">Download complete; preparing to install.</sys:String>
+  <sys:String x:Key="Install_StartFailed">Could not start the installer: {0}</sys:String>
+  <sys:String x:Key="Install_Already">Git is already installed</sys:String>
+  <sys:String x:Key="Install_WingetSuccess">Git installed via winget</sys:String>
+  <sys:String x:Key="Install_Success">Git installed</sys:String>
+  <sys:String x:Key="Install_Result">{0}: {1}</sys:String>
+
+  <!-- Supplementary status strings -->
+  <sys:String x:Key="Status_Discarded">Changes discarded</sys:String>
+  <sys:String x:Key="Status_CommitSuccess">Committed {0}</sys:String>
+  <sys:String x:Key="Status_Pushing">Pushing…</sys:String>
+  <sys:String x:Key="Repos_UpdatingState">Updating…</sys:String>
+  <sys:String x:Key="GitSetup_Close">Close</sys:String>
+  <sys:String x:Key="Git_Upstream">upstream</sys:String>
+
+</ResourceDictionary>

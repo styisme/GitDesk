@@ -40,7 +40,7 @@ public partial class LogView : UserControl
         _loading = true;
         CommitList.ItemsSource = list;
         Anim.StaggerItems(CommitList, 20, 10);
-        CountText.Text = $"共 {list.Count} 条提交";
+        CountText.Text = Loc.F("Log_Count", list.Count);
         if (previous.Length > 0)
         {
             var restore = list.FirstOrDefault(c => c.Sha == previous);
@@ -68,7 +68,7 @@ public partial class LogView : UserControl
         CherryPickButton.IsEnabled = false;
         MessageText.Text = "";
         MetaText.Text = "";
-        FilesHeader.Text = "改动文件";
+        FilesHeader.Text = Loc.T("Log_ChangesHeader");
         FilesList.ItemsSource = null;
         DiffRenderer.Fill(PatchBox, "");
         TogglePatchHint(true);
@@ -82,8 +82,8 @@ public partial class LogView : UserControl
         {
             _detail = Git.Detail(item.Sha);
             MessageText.Text = _detail.Message;
-            MetaText.Text = $"{_detail.Sha[..8]} · {_detail.Author} · {_detail.When} · 父提交 {_detail.Parents}";
-            FilesHeader.Text = $"改动文件 ({_detail.Files.Count})";
+            MetaText.Text = Loc.F("Log_Meta", _detail.Sha[..8], _detail.Author, _detail.When, _detail.Parents);
+            FilesHeader.Text = Loc.F("Log_ChangesHeaderCount", _detail.Files.Count);
             FilesList.ItemsSource = _detail.Files;
             Anim.StaggerItems(FilesList, 22, 8);
             if (_detail.Files.Count > 0) FilesList.SelectedIndex = 0;
@@ -119,7 +119,7 @@ public partial class LogView : UserControl
     {
         if (FilesList.SelectedItem is not FileChange file) return;
         var hasPatch = !string.IsNullOrWhiteSpace(file.Patch);
-        DiffRenderer.Fill(PatchBox, hasPatch ? file.Patch : "（二进制文件或仅属性变更，无文本补丁）");
+        DiffRenderer.Fill(PatchBox, hasPatch ? file.Patch : Loc.T("Log_NoPatch"));
         TogglePatchHint(!hasPatch);
         PatchBox.ScrollToHome();
         Anim.FadeIn(PatchBox, 170);
@@ -128,8 +128,8 @@ public partial class LogView : UserControl
     private void CherryPick_Click(object sender, RoutedEventArgs e)
     {
         if (_detail is null) return;
-        if (!Ui.Confirm($"把提交 {_detail.Sha[..8]} 拣选到当前分支？")) return;
+        if (!Ui.Confirm(Loc.F("Log_CherryConfirm", _detail.Sha[..8]))) return;
 
-        _ = Host?.RunBackgroundAsync("正在拣选…", () => Git.CherryPick(_detail.Sha), RefreshData);
+        _ = Host?.RunBackgroundAsync(Loc.T("Log_CherryBusy"), () => Git.CherryPick(_detail.Sha), RefreshData);
     }
 }

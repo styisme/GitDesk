@@ -25,27 +25,22 @@ public partial class GitSetupWindow : Window
         Anim.WindowIn(this);
         _firstRun = firstRun;
 
-        Heading.Text = firstRun ? "本机还没有 Git" : "安装 Git";
-        SubHeading.Text = firstRun ? "首次启动检查" : "用于 SSH 传输与 GitHub 一键登录";
+        Heading.Text = Loc.T(firstRun ? "GitSetup_FirstHeading" : "GitSetup_InstallHeading");
+        SubHeading.Text = Loc.T(firstRun ? "GitSetup_FirstSub" : "GitSetup_InstallSub");
 
-        BodyText.Text = firstRun
-            ? "GitDesk 内置 LibGit2，本地提交、历史、分支和 HTTPS 拉取推送都能直接使用；" +
-              "但 SSH 地址（git@…）和 GitHub 一键登录需要 Git for Windows。\n\n" +
-              "现在自动安装吗？安装过程可能弹出一次 UAC 授权，除此之外不需要手动操作。"
-            : "SSH 地址（git@…）和 GitHub 一键登录依赖 Git for Windows。\n\n" +
-              "现在自动安装吗？安装过程可能弹出一次 UAC 授权，除此之外不需要手动操作。";
+        BodyText.Text = Loc.T(firstRun ? "GitSetup_FirstBody" : "GitSetup_InstallBody");
 
-        if (!firstRun) SkipButton.Content = "关闭";
+        if (!firstRun) SkipButton.Content = Loc.T("GitSetup_Close");
 
         var info = GitEnvironment.RefreshAndPatchPath();
-        StateText.Text = info.Available ? "Git 已经可用" : info.Display;
+        StateText.Text = info.Available ? Loc.T("GitSetup_Available") : info.Display;
         DetailText.Text = info.Available
-            ? "无需安装，可直接使用全部功能。"
-            : "本地仓库与 HTTPS 远程不受影响，Git 相关入口会在安装后自动出现。";
+            ? Loc.T("GitSetup_AvailableDetail")
+            : Loc.T("GitSetup_NoGitDetail");
 
         if (info.Available)
         {
-            InstallButton.Content = "完成";
+            InstallButton.Content = Loc.T("GitSetup_Done");
             InstallButton.Click -= Install_Click;
             InstallButton.Click += (_, _) => Close();
             SkipButton.Visibility = Visibility.Collapsed;
@@ -65,12 +60,12 @@ public partial class GitSetupWindow : Window
         _installing = true;
         InstallButton.IsEnabled = false;
         SkipButton.IsEnabled = false;
-        SkipButton.Content = "暂不安装";
+        SkipButton.Content = Loc.T("GitSetup_Later");
         Bar.Visibility = Visibility.Visible;
         LogBox.Visibility = Visibility.Visible;
-        StateText.Text = "正在安装…";
-        DetailText.Text = "请不要关闭窗口；如需授权，请在 UAC 弹窗里点“是”。";
-        AppendLog("开始安装 Git for Windows");
+        StateText.Text = Loc.T("GitSetup_Installing");
+        DetailText.Text = Loc.T("GitSetup_DoNotClose");
+        AppendLog(Loc.T("GitSetup_StartLog"));
 
         try
         {
@@ -83,19 +78,19 @@ public partial class GitSetupWindow : Window
             if (result.Ok)
             {
                 _installed = true;
-                StateText.Text = "安装完成";
-                DetailText.Text = result.Message + "，Git 相关入口已启用。";
+                StateText.Text = Loc.T("GitSetup_Complete");
+                DetailText.Text = Loc.F("GitSetup_CompleteDetail", result.Message);
                 Bar.Visibility = Visibility.Collapsed;
-                InstallButton.Content = "完成";
+                InstallButton.Content = Loc.T("GitSetup_Done");
                 InstallButton.IsEnabled = true;
                 SkipButton.Visibility = Visibility.Collapsed;
             }
             else
             {
-                StateText.Text = "安装没有完成";
+                StateText.Text = Loc.T("GitSetup_NotComplete");
                 DetailText.Text = result.Message;
                 Bar.Visibility = Visibility.Collapsed;
-                InstallButton.Content = "重试安装";
+                InstallButton.Content = Loc.T("GitSetup_Retry");
                 InstallButton.IsEnabled = true;
                 SkipButton.IsEnabled = true;
                 AppendLog(result.Message);
@@ -103,10 +98,10 @@ public partial class GitSetupWindow : Window
         }
         catch (Exception ex)
         {
-            StateText.Text = "安装失败";
+            StateText.Text = Loc.T("GitSetup_Error");
             DetailText.Text = ex.Message;
             Bar.Visibility = Visibility.Collapsed;
-            InstallButton.Content = "重试安装";
+            InstallButton.Content = Loc.T("GitSetup_Retry");
             InstallButton.IsEnabled = true;
             SkipButton.IsEnabled = true;
             AppendLog(ex.Message);

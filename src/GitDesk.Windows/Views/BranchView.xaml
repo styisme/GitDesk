@@ -11,17 +11,17 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="分支" Style="{StaticResource PageTitle}" Margin="0,0,0,10"/>
+        <TextBlock Grid.Row="0" Text="{DynamicResource Branch_Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,10"/>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-            <Button Content="新建分支" Click="CreateBranch_Click" Style="{StaticResource BaseButton}"/>
-            <Button Content="切换到选中分支" Click="Checkout_Click" Style="{StaticResource PrimaryButton}"/>
-            <Button Content="合并到当前分支" Click="Merge_Click" Style="{StaticResource BaseButton}"/>
-            <Button Content="删除" Click="Delete_Click" Style="{StaticResource DangerButton}"/>
-            <Button Content="刷新" Click="Refresh_Click" Style="{StaticResource BaseButton}" Margin="0"/>
+            <Button Content="{DynamicResource Branch_New}" Click="CreateBranch_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Branch_Checkout}" Click="Checkout_Click" Style="{StaticResource PrimaryButton}"/>
+            <Button Content="{DynamicResource Branch_Merge}" Click="Merge_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Common_Delete}" Click="Delete_Click" Style="{StaticResource DangerButton}"/>
+            <Button Content="{DynamicResource Common_Refresh}" Click="Refresh_Click" Style="{StaticResource BaseButton}" Margin="0"/>
         </StackPanel>
 
-        <TextBlock Grid.Row="2" x:Name="LocalHeader" Text="本地分支" Style="{StaticResource SectionTitle}"/>
+        <TextBlock Grid.Row="2" x:Name="LocalHeader" Text="{DynamicResource Branch_LocalHeader}" Style="{StaticResource SectionTitle}"/>
 
         <ListView Grid.Row="3" x:Name="LocalList" Style="{StaticResource ListCard}" SelectionMode="Single"
                   MaxHeight="240" VerticalAlignment="Top"
@@ -38,7 +38,7 @@
                                 <TextBlock Text="{Binding FriendlyName}" FontFamily="{StaticResource UiFontSemibold}"/>
                                 <Border Style="{StaticResource Badge}" Background="{StaticResource AccentSoftBrush}"
                                         Margin="8,0,0,0">
-                                    <TextBlock Text="当前" FontSize="10" Foreground="{StaticResource AccentBrush}"/>
+                                    <TextBlock Text="{DynamicResource Branch_Current}" FontSize="10" Foreground="{StaticResource AccentBrush}"/>
                                 </Border>
                             </StackPanel>
                             <TextBlock FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,3,0,0">
@@ -55,7 +55,7 @@
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
-                                <Run Text="上游 "/><Run Text="{Binding Upstream}"/>
+                                <Run Text="{DynamicResource Branch_Upstream}"/><Run Text=" "/><Run Text="{Binding Upstream}"/>
                             </TextBlock>
                         </StackPanel>
                         <TextBlock Grid.Column="1" Text="{Binding TipSha}" Style="{StaticResource TinyText}"
@@ -65,7 +65,7 @@
             </ListView.ItemTemplate>
         </ListView>
 
-        <TextBlock Grid.Row="4" x:Name="RemoteHeader" Text="远程分支（双击检出为本地分支）"
+        <TextBlock Grid.Row="4" x:Name="RemoteHeader" Text="{DynamicResource Branch_RemoteHeader}"
                    Style="{StaticResource SectionTitle}" Margin="0,12,0,6"/>
 
         <ListView Grid.Row="5" x:Name="RemoteList" Style="{StaticResource ListCard}" SelectionMode="Single"

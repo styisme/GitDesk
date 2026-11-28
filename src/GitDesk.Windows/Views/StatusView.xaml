@@ -10,16 +10,16 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock Text="变更" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
+            <TextBlock Text="{DynamicResource Status_Title}" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
             <TextBlock x:Name="HintText" HorizontalAlignment="Right" VerticalAlignment="Center"
                        Style="{StaticResource TinyText}"/>
         </Grid>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-            <Button Content="全部暂存" Click="StageAll_Click" Style="{StaticResource BaseButton}"/>
-            <Button Content="全部取消暂存" Click="UnstageAll_Click" Style="{StaticResource BaseButton}"/>
-            <Button Content="丢弃选中改动" Click="Discard_Click" Style="{StaticResource DangerButton}"/>
-            <Button Content="刷新" Click="Refresh_Click" Style="{StaticResource BaseButton}" Margin="0"/>
+            <Button Content="{DynamicResource Status_StageAll}" Click="StageAll_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Status_UnstageAll}" Click="UnstageAll_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Status_DiscardSelected}" Click="Discard_Click" Style="{StaticResource DangerButton}"/>
+            <Button Content="{DynamicResource Common_Refresh}" Click="Refresh_Click" Style="{StaticResource BaseButton}" Margin="0"/>
         </StackPanel>
 
         <Grid Grid.Row="2" Margin="0,0,0,10">
@@ -36,7 +36,7 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock x:Name="StagedHeader" Grid.Row="0" Text="已暂存 (0)" Style="{StaticResource SectionTitle}"/>
+                <TextBlock x:Name="StagedHeader" Grid.Row="0" Text="{DynamicResource Status_StagedHeader}" Style="{StaticResource SectionTitle}"/>
                 <Grid Grid.Row="1">
                     <ListView x:Name="StagedList" Style="{StaticResource ListCard}" SelectionMode="Extended"
                               SelectionChanged="StagedList_SelectionChanged" MouseDoubleClick="StagedList_DoubleClick">
@@ -51,12 +51,12 @@
                             </DataTemplate>
                         </ListView.ItemTemplate>
                     </ListView>
-                    <TextBlock x:Name="StagedEmptyHint" Text="暂存区为空"
+                    <TextBlock x:Name="StagedEmptyHint" Text="{DynamicResource Status_StagedEmpty}"
                                HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                                Style="{StaticResource TinyText}"/>
                 </Grid>
 
-                <TextBlock x:Name="UnstagedHeader" Grid.Row="2" Text="未暂存 (0)" Style="{StaticResource SectionTitle}"
+                <TextBlock x:Name="UnstagedHeader" Grid.Row="2" Text="{DynamicResource Status_UnstagedHeader}" Style="{StaticResource SectionTitle}"
                            Margin="0,12,0,6"/>
                 <Grid Grid.Row="3">
                     <ListView x:Name="UnstagedList" Style="{StaticResource ListCard}" SelectionMode="Extended"
@@ -72,7 +72,7 @@
                             </DataTemplate>
                         </ListView.ItemTemplate>
                     </ListView>
-                    <TextBlock x:Name="UnstagedEmptyHint" Text="工作区干净"
+                    <TextBlock x:Name="UnstagedEmptyHint" Text="{DynamicResource Status_UnstagedEmpty}"
                                HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                                Style="{StaticResource TinyText}"/>
                 </Grid>
@@ -83,10 +83,10 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <TextBlock x:Name="DiffHeader" Grid.Row="0" Text="差异" Style="{StaticResource SectionTitle}"/>
+                <TextBlock x:Name="DiffHeader" Grid.Row="0" Text="{DynamicResource Status_DiffTitle}" Style="{StaticResource SectionTitle}"/>
                 <Grid Grid.Row="1">
                     <RichTextBox x:Name="DiffBox" Style="{StaticResource DiffCard}"/>
-                    <TextBlock x:Name="DiffHint" Text="在左侧选择一个文件查看差异"
+                    <TextBlock x:Name="DiffHint" Text="{DynamicResource Status_DiffHint}"
                                HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                                Style="{StaticResource TinyText}"/>
                 </Grid>
@@ -105,15 +105,15 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="提交信息" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Grid.Row="0" Text="{DynamicResource Status_CommitMessage}" Style="{StaticResource SectionTitle}"/>
                     <TextBox x:Name="CommitMessage" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap"
                              VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
                 </Grid>
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Width="112">
-                    <Button Content="提交" Click="Commit_Click" Style="{StaticResource PrimaryButton}"
+                    <Button Content="{DynamicResource Status_Commit}" Click="Commit_Click" Style="{StaticResource PrimaryButton}"
                             HorizontalAlignment="Stretch" Margin="0,0,0,8" Padding="0,7"/>
-                    <Button Content="提交并推送" Click="CommitAndPush_Click" Style="{StaticResource BaseButton}"
+                    <Button Content="{DynamicResource Status_CommitPush}" Click="CommitAndPush_Click" Style="{StaticResource BaseButton}"
                             HorizontalAlignment="Stretch" Margin="0" Padding="0,7"/>
                 </StackPanel>
             </Grid>

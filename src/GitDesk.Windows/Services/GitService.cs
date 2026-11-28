@@ -45,7 +45,7 @@ public sealed class GitService
 
     public static GitService Current { get; } = new();
 
-    public Repository Repo => _repo ?? throw new GitException("还没有打开任何仓库");
+    public Repository Repo => _repo ?? throw new GitException(Loc.T("Git_NoRepo"));
     public bool IsOpen => _repo is not null;
     public string? RepoPath { get; private set; }
 
@@ -88,10 +88,10 @@ public sealed class GitService
     /// <summary>克隆远程仓库；progress 用来把对象进度回传给界面。</summary>
     public string Clone(string url, string targetDir, IProgress<string>? progress = null, IProgress<double>? percent = null)
     {
-        if (string.IsNullOrWhiteSpace(url)) throw new GitException("请填写远程仓库地址");
-        if (string.IsNullOrWhiteSpace(targetDir)) throw new GitException("请选择克隆到哪个目录");
+        if (string.IsNullOrWhiteSpace(url)) throw new GitException(Loc.T("Git_CloneUrlRequired"));
+        if (string.IsNullOrWhiteSpace(targetDir)) throw new GitException(Loc.T("Git_CloneDirRequired"));
         if (Directory.Exists(targetDir) && Directory.EnumerateFileSystemEntries(targetDir).Any())
-            throw new GitException($"目标目录非空：{targetDir}");
+            throw new GitException(Loc.F("Git_TargetNotEmpty", targetDir));
 
         if (GitCli.LooksSsh(url))
         {
@@ -110,14 +110,14 @@ public sealed class GitService
             {
                 if (tp.TotalObjects > 0)
                     percent?.Report(tp.ReceivedObjects * 100.0 / tp.TotalObjects);
-                progress?.Report($"已接收对象 {tp.ReceivedObjects}/{tp.TotalObjects}");
+                progress?.Report(Loc.F("Git_ReceiveObjects", tp.ReceivedObjects, tp.TotalObjects));
                 return true;
             };
             Repository.Clone(url, targetDir, options);
         }
         catch (LibGit2SharpException ex)
         {
-            throw new GitException("克隆失败：" + ex.Message, ex);
+            throw new GitException(Loc.F("Git_CloneFailed", ex.Message), ex);
         }
 
         Open(targetDir);
@@ -167,43 +167,43 @@ public sealed class GitService
 
     private static string MapFileStatus(FileStatus s, bool index)
     {
-        if (s.HasFlag(FileStatus.Conflicted)) return "冲突";
+        if (s.HasFlag(FileStatus.Conflicted)) return Loc.T("Git_Status_Conflict");
         if (index)
         {
-            if (s.HasFlag(FileStatus.NewInIndex)) return "新增";
-            if (s.HasFlag(FileStatus.DeletedFromIndex)) return "删除";
-            if (s.HasFlag(FileStatus.RenamedInIndex)) return "重命名";
-            if (s.HasFlag(FileStatus.TypeChangeInIndex)) return "类型变更";
-            return "修改";
+            if (s.HasFlag(FileStatus.NewInIndex)) return Loc.T("Git_Status_Added");
+            if (s.HasFlag(FileStatus.DeletedFromIndex)) return Loc.T("Git_Status_Deleted");
+            if (s.HasFlag(FileStatus.RenamedInIndex)) return Loc.T("Git_Status_Renamed");
+            if (s.HasFlag(FileStatus.TypeChangeInIndex)) return Loc.T("Git_Status_TypeChanged");
+            return Loc.T("Git_Status_Modified");
         }
-        if (s.HasFlag(FileStatus.NewInWorkdir)) return "未跟踪";
-        if (s.HasFlag(FileStatus.DeletedFromWorkdir)) return "已删除";
-        if (s.HasFlag(FileStatus.RenamedInWorkdir)) return "重命名";
-        if (s.HasFlag(FileStatus.TypeChangeInWorkdir)) return "类型变更";
-        return "修改";
+        if (s.HasFlag(FileStatus.NewInWorkdir)) return Loc.T("Git_Status_Untracked");
+        if (s.HasFlag(FileStatus.DeletedFromWorkdir)) return Loc.T("Git_Status_DeletedWorkdir");
+        if (s.HasFlag(FileStatus.RenamedInWorkdir)) return Loc.T("Git_Status_Renamed");
+        if (s.HasFlag(FileStatus.TypeChangeInWorkdir)) return Loc.T("Git_Status_TypeChanged");
+        return Loc.T("Git_Status_Modified");
     }
 
     public void Stage(IEnumerable<string> paths)
     {
         var list = paths.ToList();
-        if (list.Count == 0) throw new GitException("没有选中任何文件");
+        if (list.Count == 0) throw new GitException(Loc.T("Git_NoFiles"));
         try { Commands.Stage(Repo, list); }
-        catch (LibGit2SharpException ex) { throw new GitException("暂存失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_StageFailed", ex.Message), ex); }
     }
 
     public void Unstage(IEnumerable<string> paths)
     {
         var list = paths.ToList();
-        if (list.Count == 0) throw new GitException("没有选中任何文件");
+        if (list.Count == 0) throw new GitException(Loc.T("Git_NoFiles"));
         try { Commands.Unstage(Repo, list); }
-        catch (LibGit2SharpException ex) { throw new GitException("取消暂存失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_UnstageFailed", ex.Message), ex); }
     }
 
     /// <summary>丢弃改动：已跟踪文件回到 HEAD 版本，未跟踪文件直接删除。</summary>
     public void Discard(IEnumerable<ChangeItem> items)
     {
         var list = items.ToList();
-        if (list.Count == 0) throw new GitException("没有选中任何文件");
+        if (list.Count == 0) throw new GitException(Loc.T("Git_NoFiles"));
         try
         {
             var tracked = list.Where(i => !i.Untracked).Select(i => i.Path).ToList();
@@ -216,7 +216,7 @@ public sealed class GitService
                 if (File.Exists(full)) File.Delete(full);
             }
         }
-        catch (LibGit2SharpException ex) { throw new GitException("丢弃改动失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_DiscardFailed", ex.Message), ex); }
     }
 
     // ── 差异 ───────────────────────────────────────────────
@@ -232,55 +232,55 @@ public sealed class GitService
                 return ReadUntrackedAsDiff(path);
 
             if (staged && HeadTree is null)
-                return "（该仓库还没有提交，暂存内容将在首次提交时写出）";
+                return Loc.T("Git_UnbornDiff");
 
             Patch patch = staged
                 ? Repo.Diff.Compare<Patch>(HeadTree, DiffTargets.Index, new[] { path })
                 : Repo.Diff.Compare<Patch>(new[] { path });
 
             var text = string.Join("\n", patch.Select(p => p.Patch));
-            return string.IsNullOrEmpty(text) ? "（无文本差异，可能是二进制文件或仅属性变更）" : text;
+            return string.IsNullOrEmpty(text) ? Loc.T("Git_NoTextDiff") : text;
         }
         catch (Exception ex)
         {
-            return $"（无法生成差异：{ex.Message}）";
+            return Loc.F("Git_DiffError", ex.Message);
         }
     }
 
     private string ReadUntrackedAsDiff(string path)
     {
         var full = Path.Combine(RepoPath!, path.Replace('/', '\\'));
-        if (!File.Exists(full)) return "（文件不存在）";
+        if (!File.Exists(full)) return Loc.T("Git_FileMissing");
         try
         {
             var lines = File.ReadLines(full).Take(300).Select(l => "+" + l).ToList();
             return $"--- /dev/null\n+++ b/{path}\n" + string.Join("\n", lines);
         }
-        catch (Exception ex) { return $"（无法读取文件：{ex.Message}）"; }
+        catch (Exception ex) { return Loc.F("Git_ReadFileError", ex.Message); }
     }
 
     // ── 提交 ───────────────────────────────────────────────
 
     public string Commit(string message)
     {
-        if (string.IsNullOrWhiteSpace(message)) throw new GitException("提交信息不能为空");
+        if (string.IsNullOrWhiteSpace(message)) throw new GitException(Loc.T("Git_CommitMessageRequired"));
 
         var (name, email) = AppSettings.Current.EffectiveSignature();
         var sig = new Signature(name, email, DateTimeOffset.Now);
 
         var status = Repo.RetrieveStatus(new StatusOptions { IncludeUntracked = true });
         if (!status.Any(e => HasIndexFlag(e.State)))
-            throw new GitException("暂存区是空的，请先暂存要提交的文件");
+            throw new GitException(Loc.T("Git_StagingEmpty"));
 
         if (Repo.Info.CurrentOperation != CurrentOperation.None)
-            throw new GitException("仓库正处于合并/拣选等中间状态，请先处理冲突");
+            throw new GitException(Loc.T("Git_MergeInProgress"));
 
         try
         {
             var commit = Repo.Commit(message, sig, sig, new CommitOptions());
             return commit.Sha;
         }
-        catch (LibGit2SharpException ex) { throw new GitException("提交失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_CommitFailed", ex.Message), ex); }
     }
 
     // ── 历史 ───────────────────────────────────────────────
@@ -334,8 +334,8 @@ public sealed class GitService
     {
         Commit? c;
         try { c = Repo.Lookup<Commit>(sha); }
-        catch (Exception ex) { throw new GitException("读取提交失败：" + ex.Message, ex); }
-        if (c is null) throw new GitException("找不到该提交");
+        catch (Exception ex) { throw new GitException(Loc.F("Git_ReadCommitFailed", ex.Message), ex); }
+        if (c is null) throw new GitException(Loc.T("Git_CommitNotFound"));
 
         var files = new List<FileChange>();
         Patch patch;
@@ -356,7 +356,7 @@ public sealed class GitService
             files.Add(new FileChange(p.Path, MapChangeKind(p.Status), p.LinesAdded, p.LinesDeleted, p.Patch));
         }
 
-        var parents = c.Parents.Any() ? string.Join(" ", c.Parents.Select(p => p.Sha[..Math.Min(8, p.Sha.Length)])) : "（根提交）";
+        var parents = c.Parents.Any() ? string.Join(" ", c.Parents.Select(p => p.Sha[..Math.Min(8, p.Sha.Length)])) : Loc.T("Git_RootCommit");
         return new CommitDetail(
             c.Sha,
             c.Message.TrimEnd(),
@@ -368,13 +368,13 @@ public sealed class GitService
 
     private static string MapChangeKind(ChangeKind kind) => kind switch
     {
-        ChangeKind.Added => "新增",
-        ChangeKind.Deleted => "删除",
-        ChangeKind.Modified => "修改",
-        ChangeKind.Renamed => "重命名",
-        ChangeKind.Copied => "复制",
-        ChangeKind.TypeChanged => "类型变更",
-        ChangeKind.Conflicted => "冲突",
+        ChangeKind.Added => Loc.T("Git_Change_Added"),
+        ChangeKind.Deleted => Loc.T("Git_Change_Deleted"),
+        ChangeKind.Modified => Loc.T("Git_Change_Modified"),
+        ChangeKind.Renamed => Loc.T("Git_Change_Renamed"),
+        ChangeKind.Copied => Loc.T("Git_Change_Copied"),
+        ChangeKind.TypeChanged => Loc.T("Git_Change_TypeChanged"),
+        ChangeKind.Conflicted => Loc.T("Git_Change_Conflicted"),
         _ => kind.ToString()
     };
 
@@ -389,7 +389,7 @@ public sealed class GitService
             list.Add(new BranchItem(
                 b.FriendlyName,
                 tip is null ? "-" : tip.Sha[..Math.Min(8, tip.Sha.Length)],
-                tip is null ? "（空分支）" : FirstLine(tip.MessageShort),
+                tip is null ? Loc.T("Git_EmptyBranch") : FirstLine(tip.MessageShort),
                 b.IsRemote,
                 b.IsCurrentRepositoryHead,
                 b.TrackedBranch?.FriendlyName ?? ""));
@@ -402,16 +402,16 @@ public sealed class GitService
 
     public void CreateBranch(string name)
     {
-        if (string.IsNullOrWhiteSpace(name)) throw new GitException("分支名不能为空");
-        if (Repo.Branches[name] is not null) throw new GitException($"分支已存在：{name}");
-        var tip = Repo.Head.Tip ?? throw new GitException("当前分支还没有提交，无法创建新分支");
+        if (string.IsNullOrWhiteSpace(name)) throw new GitException(Loc.T("Git_BranchNameRequired"));
+        if (Repo.Branches[name] is not null) throw new GitException(Loc.F("Git_BranchExists", name));
+        var tip = Repo.Head.Tip ?? throw new GitException(Loc.T("Git_NoCommitBranch"));
         try { Repo.Branches.Add(name, tip); }
-        catch (LibGit2SharpException ex) { throw new GitException("创建分支失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_CreateBranchFailed", ex.Message), ex); }
     }
 
     public string Checkout(string friendlyName)
     {
-        var branch = Repo.Branches[friendlyName] ?? throw new GitException($"找不到分支：{friendlyName}");
+        var branch = Repo.Branches[friendlyName] ?? throw new GitException(Loc.F("Git_BranchNotFound", friendlyName));
 
         try
         {
@@ -439,25 +439,25 @@ public sealed class GitService
         }
         catch (CheckoutConflictException ex)
         {
-            throw new GitException("本地改动与目标分支冲突，请先提交或暂存改动：" + ex.Message, ex);
+            throw new GitException(Loc.F("Git_CheckoutConflict", ex.Message), ex);
         }
-        catch (LibGit2SharpException ex) { throw new GitException("切换分支失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_CheckoutFailed", ex.Message), ex); }
     }
 
     public void DeleteBranch(string friendlyName)
     {
-        var branch = Repo.Branches[friendlyName] ?? throw new GitException($"找不到分支：{friendlyName}");
-        if (branch.IsCurrentRepositoryHead) throw new GitException("不能删除当前分支");
+        var branch = Repo.Branches[friendlyName] ?? throw new GitException(Loc.F("Git_BranchNotFound", friendlyName));
+        if (branch.IsCurrentRepositoryHead) throw new GitException(Loc.T("Git_DeleteCurrentBranch"));
         try
         {
             Repo.Branches.Remove(branch);
         }
-        catch (LibGit2SharpException ex) { throw new GitException("删除分支失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_DeleteBranchFailed", ex.Message), ex); }
     }
 
     public string Merge(string friendlyName)
     {
-        var branch = Repo.Branches[friendlyName] ?? throw new GitException($"找不到分支：{friendlyName}");
+        var branch = Repo.Branches[friendlyName] ?? throw new GitException(Loc.F("Git_BranchNotFound", friendlyName));
         var (name, email) = AppSettings.Current.EffectiveSignature();
         var sig = new Signature(name, email, DateTimeOffset.Now);
         try
@@ -469,28 +469,28 @@ public sealed class GitService
             });
             return result.Status switch
             {
-                MergeStatus.UpToDate => "已经是最新，无需合并",
-                MergeStatus.FastForward => "快进合并完成",
-                MergeStatus.NonFastForward => "合并完成（产生了合并提交）",
-                MergeStatus.Conflicts => "存在冲突，请在“变更”页解决后提交",
+                MergeStatus.UpToDate => Loc.T("Git_AlreadyUpToDate"),
+                MergeStatus.FastForward => Loc.T("Git_FastForward"),
+                MergeStatus.NonFastForward => Loc.T("Git_MergeCreated"),
+                MergeStatus.Conflicts => Loc.T("Git_MergeConflicts"),
                 _ => result.Status.ToString()
             };
         }
-        catch (LibGit2SharpException ex) { throw new GitException("合并失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_MergeFailed", ex.Message), ex); }
     }
 
     public string CherryPick(string sha)
     {
-        var commit = Repo.Lookup<Commit>(sha) ?? throw new GitException("找不到该提交");
+        var commit = Repo.Lookup<Commit>(sha) ?? throw new GitException(Loc.T("Git_CommitNotFound"));
         var (name, email) = AppSettings.Current.EffectiveSignature();
         try
         {
             var result = Repo.CherryPick(commit, new Signature(name, email, DateTimeOffset.Now));
             return result.Status == CherryPickStatus.Conflicts
-                ? "拣选产生冲突，请手动解决"
-                : $"拣选完成 {result.Commit?.Sha[..8]}";
+                ? Loc.T("Git_CherryConflict")
+                : Loc.F("Git_CherryDone", result.Commit?.Sha[..8]);
         }
-        catch (LibGit2SharpException ex) { throw new GitException("拣选失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_CherryFailed", ex.Message), ex); }
     }
 
     // ── 远程 ───────────────────────────────────────────────
@@ -506,21 +506,21 @@ public sealed class GitService
     public void AddRemote(string name, string url)
     {
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(url))
-            throw new GitException("远程名称和地址都必须填写");
+            throw new GitException(Loc.T("Git_RemoteRequired"));
         try { Repo.Network.Remotes.Add(name, url); }
-        catch (LibGit2SharpException ex) { throw new GitException("添加远程失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_AddRemoteFailed", ex.Message), ex); }
     }
 
     public void RemoveRemote(string name)
     {
-        var remote = Repo.Network.Remotes[name] ?? throw new GitException($"找不到远程：{name}");
+        var remote = Repo.Network.Remotes[name] ?? throw new GitException(Loc.F("Git_RemoteNotFound", name));
         try { Repo.Network.Remotes.Remove(remote.Name); }
-        catch (LibGit2SharpException ex) { throw new GitException("删除远程失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_RemoveRemoteFailed", ex.Message), ex); }
     }
 
     public void Fetch(string remoteName, IProgress<string>? progress = null)
     {
-        var remote = Repo.Network.Remotes[remoteName] ?? throw new GitException($"找不到远程：{remoteName}");
+        var remote = Repo.Network.Remotes[remoteName] ?? throw new GitException(Loc.F("Git_RemoteNotFound", remoteName));
 
         if (GitCli.LooksSsh(remote.Url))
         {
@@ -543,13 +543,13 @@ public sealed class GitService
                     }
                 });
         }
-        catch (LibGit2SharpException ex) { throw new GitException($"拉取远程 {remoteName} 失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_FetchFailed", remoteName, ex.Message), ex); }
     }
 
     public string Pull()
     {
         var head = Repo.Head;
-        if (!head.IsTracking) throw new GitException("当前分支没有设置上游分支，无法 pull");
+        if (!head.IsTracking) throw new GitException(Loc.T("Git_PullNoUpstream"));
 
         // SSH 远程交给系统 git，libgit2 的托管层没有 SSH 私钥凭据
         var trackingRemote = head.TrackedBranch?.RemoteName;
@@ -557,7 +557,7 @@ public sealed class GitService
             GitCli.LooksSsh(remote.Url))
         {
             GitCli.Run(RepoPath, new[] { "pull" }, line => { });
-            return "已通过系统 git 完成 pull";
+            return Loc.T("Git_PullSystem");
         }
 
         var (name, email) = AppSettings.Current.EffectiveSignature();
@@ -571,35 +571,35 @@ public sealed class GitService
             });
             return result.Status switch
             {
-                MergeStatus.UpToDate => "已经是最新",
-                MergeStatus.FastForward => "快进更新完成",
-                MergeStatus.NonFastForward => "合并完成（产生了合并提交）",
-                MergeStatus.Conflicts => "存在冲突，请在“变更”页解决",
+                MergeStatus.UpToDate => Loc.T("Git_PullUpToDate"),
+                MergeStatus.FastForward => Loc.T("Git_PullFastForward"),
+                MergeStatus.NonFastForward => Loc.T("Git_PullMerged"),
+                MergeStatus.Conflicts => Loc.T("Git_PullConflicts"),
                 _ => result.Status.ToString()
             };
         }
-        catch (LibGit2SharpException ex) { throw new GitException("pull 失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_PullFailed", ex.Message), ex); }
     }
 
     public string Push()
     {
         var head = Repo.Head;
-        if (!head.IsTracking) throw new GitException("当前分支没有设置上游分支，无法 push");
+        if (!head.IsTracking) throw new GitException(Loc.T("Git_PushNoUpstream"));
 
         var trackingRemote = head.TrackedBranch?.RemoteName;
         if (trackingRemote is not null && Repo.Network.Remotes[trackingRemote] is { } remote &&
             GitCli.LooksSsh(remote.Url))
         {
             GitCli.Run(RepoPath, new[] { "push" }, line => { });
-            return "已通过系统 git 完成 push";
+            return Loc.T("Git_PushSystem");
         }
 
         try
         {
             Repo.Network.Push(head, new PushOptions { CredentialsProvider = CredentialFactory.Provider() });
-            return $"已推送到 {head.TrackedBranch?.FriendlyName ?? "上游"}";
+            return Loc.F("Git_PushedTo", head.TrackedBranch?.FriendlyName ?? Loc.T("Git_Upstream"));
         }
-        catch (LibGit2SharpException ex) { throw new GitException("push 失败：" + ex.Message, ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_PushFailed", ex.Message), ex); }
     }
 
     // ── 状态栏快照 ─────────────────────────────────────────
@@ -611,7 +611,7 @@ public sealed class GitService
         var behind = head.TrackingDetails.BehindBy ?? 0;
         var detached = Repo.Info.IsHeadDetached;
         var hasUpstream = !detached && head.TrackedBranch is not null;
-        var name = detached ? $"（游离 HEAD {head.Tip?.Sha[..Math.Min(8, head.Tip?.Sha.Length ?? 0)]}）" : head.FriendlyName;
+        var name = detached ? Loc.F("Git_DetachedSnapshot", head.Tip?.Sha[..Math.Min(8, head.Tip?.Sha.Length ?? 0)]) : head.FriendlyName;
         return new RepoSnapshot(RepoPath ?? "", name, ahead, behind, detached, hasUpstream);
     }
 }

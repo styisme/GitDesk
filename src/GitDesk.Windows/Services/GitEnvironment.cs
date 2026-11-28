@@ -17,7 +17,7 @@ public sealed class GitInfo
 
     public string Display => Available
         ? $"Git {Version}{(string.IsNullOrWhiteSpace(Path) ? "" : " · " + Path)}"
-        : Reason ?? "未检测到 Git";
+        : Reason ?? Loc.T("GitEnv_NotFound");
 }
 
 public static class GitEnvironment
@@ -57,14 +57,14 @@ public static class GitEnvironment
         // 仅供界面预览/截图：模拟“系统里没有 Git”，不影响真实安装。
         // 用法：set GITDESK_NO_GIT=1 后启动应用。
         if (Environment.GetEnvironmentVariable("GITDESK_NO_GIT") == "1")
-            return new GitInfo { Available = false, Reason = "未检测到 Git" };
+            return new GitInfo { Available = false, Reason = Loc.T("GitEnv_NotFound") };
 
         var exe = FindExecutable();
         if (exe is null)
-            return new GitInfo { Available = false, Reason = "未检测到 Git 命令" };
+            return new GitInfo { Available = false, Reason = Loc.T("GitEnv_NoCommand") };
 
         var version = ReadVersion(exe);
-        return new GitInfo { Available = true, Path = exe, Version = version ?? "未知版本" };
+        return new GitInfo { Available = true, Path = exe, Version = version ?? Loc.T("GitEnv_UnknownVersion") };
     }
 
     private static string? FindExecutable()

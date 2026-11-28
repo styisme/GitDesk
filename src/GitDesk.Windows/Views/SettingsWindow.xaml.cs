@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using GitDesk.Windows.Services;
 using Microsoft.Win32;
 
@@ -10,8 +11,17 @@ public partial class SettingsWindow : Window
     public SettingsWindow()
     {
         InitializeComponent();
+        // 小屏（例如 1280×720）上内容高于工作区时，限制窗口高度并交给 ScrollViewer 滚动，
+        // 否则底部的“保存 / 取消”会被屏幕裁掉。
+        MaxHeight = Math.Max(480, SystemParameters.WorkArea.Height - 24);
         Anim.WindowIn(this);
         var s = AppSettings.Current;
+        var language = string.IsNullOrWhiteSpace(s.Language) ? Loc.Auto : s.Language;
+        foreach (var item in LanguageBox.Items.OfType<ComboBoxItem>())
+            if (string.Equals(item.Tag as string, language, StringComparison.OrdinalIgnoreCase))
+                LanguageBox.SelectedItem = item;
+        if (LanguageBox.SelectedItem is null) LanguageBox.SelectedIndex = 0;
+
         NameBox.Text = s.AuthorName;
         EmailBox.Text = s.AuthorEmail;
         UserBox.Text = s.Username;
@@ -44,24 +54,24 @@ public partial class SettingsWindow : Window
 
     private void PickSshKey_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFileDialog { Title = "选择 SSH 私钥（如 id_rsa）" };
+        var dlg = new OpenFileDialog { Title = Loc.T("Settings_PickSshTitle") };
         if (dlg.ShowDialog(this) == true) SshKeyBox.Text = dlg.FileName;
     }
 
     private async void GitHubLogin_Click(object sender, RoutedEventArgs e)
     {
         GitHubLoginButton.IsEnabled = false;
-        GitHubLoginHint.Text = "正在打开浏览器，请在授权页完成确认…";
+        GitHubLoginHint.Text = Loc.T("Settings_LoginOpening");
         try
         {
             var result = await Task.Run(GitHubLogin.SignIn);
             UserBox.Text = result.User;
             TokenBox.Password = result.Token;
-            GitHubLoginHint.Text = $"已登录：{result.User}，token 已自动填入，记得点保存。";
+            GitHubLoginHint.Text = Loc.F("Settings_LoggedIn", result.User);
         }
         catch (Exception ex)
         {
-            GitHubLoginHint.Text = ex is GitException ? ex.Message : "登录失败：" + ex.Message;
+            GitHubLoginHint.Text = ex is GitException ? ex.Message : Loc.F("Settings_LoginFailed", ex.Message);
         }
         finally
         {
@@ -79,7 +89,11 @@ public partial class SettingsWindow : Window
         s.SshPrivateKeyPath = SshKeyBox.Text.Trim();
         s.SshPublicKeyPath = SshPubBox.Text.Trim();
         s.SshPassphrase = SshPassBox.Password;
+        var language = (LanguageBox.SelectedItem as ComboBoxItem)?.Tag as string ?? Loc.Auto;
+        var languageChanged = !string.Equals(s.Language, language, StringComparison.OrdinalIgnoreCase);
+        s.Language = language;
         s.Save();
+        if (languageChanged) Loc.Apply(language);
         DialogResult = true;
     }
 

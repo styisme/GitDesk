@@ -1,32 +1,32 @@
 <Window x:Class="GitDesk.Windows.Views.CloneWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="克隆远程仓库" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        Title="{DynamicResource Clone_Title}" Width="560" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{StaticResource BgBrush}">
     <StackPanel Margin="20">
-        <TextBlock Text="远程仓库地址" Style="{StaticResource SectionTitle}"/>
+        <TextBlock Text="{DynamicResource Clone_Url}" Style="{StaticResource SectionTitle}"/>
         <TextBox x:Name="UrlBox" Text="https://github.com/"/>
         <TextBlock x:Name="SshHint" Style="{StaticResource TinyText}" TextWrapping="Wrap" Margin="0,6,0,0"
                    Visibility="Collapsed"
-                   Text="未安装 Git：SSH 地址（git@…）暂时无法克隆，请改用 HTTPS，或在“设置”里安装 Git。"/>
+                   Text="{DynamicResource Clone_NoGit}"/>
 
-        <TextBlock Text="克隆到目录" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
+        <TextBlock Text="{DynamicResource Clone_Target}" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBox x:Name="TargetBox" Grid.Column="0"/>
-            <Button Grid.Column="1" Content="浏览…" Click="Browse_Click" Style="{StaticResource BaseButton}" Margin="8,0,0,0"/>
+            <Button Grid.Column="1" Content="{DynamicResource Common_Browse}" Click="Browse_Click" Style="{StaticResource BaseButton}" Margin="8,0,0,0"/>
         </Grid>
 
         <TextBlock x:Name="ProgressText" Style="{StaticResource MutedText}" Margin="0,14,0,6" Text=""/>
         <ProgressBar x:Name="CloneBar" Height="6" Minimum="0" Maximum="100" Visibility="Collapsed"/>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-            <Button Content="取消" Click="Cancel_Click" Style="{StaticResource BaseButton}" IsCancel="True" Margin="0,0,8,0"/>
-            <Button x:Name="CloneButton" Content="开始克隆" Click="Clone_Click" Style="{StaticResource PrimaryButton}"
+            <Button Content="{DynamicResource Common_Cancel}" Click="Cancel_Click" Style="{StaticResource BaseButton}" IsCancel="True" Margin="0,0,8,0"/>
+            <Button x:Name="CloneButton" Content="{DynamicResource Clone_Start}" Click="Clone_Click" Style="{StaticResource PrimaryButton}"
                     Padding="20,8"/>
         </StackPanel>
     </StackPanel>

@@ -15,16 +15,16 @@ public static class GitHubLogin
     public static (string User, string Token) SignIn()
     {
         if (!GitEnvironment.IsAvailable)
-            throw new GitException("没有安装 Git。GitHub 一键登录依赖 Git for Windows，请先在“设置”里安装 Git。");
+            throw new GitException(Loc.T("GitHub_NoGit"));
 
         if (!HasCredentialManager())
-            throw new GitException("没有找到 Git Credential Manager。请安装 Git for Windows 并勾选 Git Credential Manager。");
+            throw new GitException(Loc.T("GitHub_NoGcm"));
 
         // --browser 让 GCM 打开 GitHub 授权页；--force 允许切换账号
         var git = GitEnvironment.Executable;
         var (code, output) = Run(git, new[] { "credential-manager", "github", "login", "--browser", "--force" }, null, 240);
         if (code != 0)
-            throw new GitException("GitHub 登录没有完成" + (string.IsNullOrWhiteSpace(output) ? "。" : "：" + Tail(output)));
+            throw new GitException(Loc.F("GitHub_LoginIncomplete", string.IsNullOrWhiteSpace(output) ? "" : Tail(output)));
 
         // 登录成功后凭据已写入 Windows 凭据管理器，用 git credential fill 读回来
         var stdin = $"protocol=https\nhost={Host}\n\n";
@@ -32,7 +32,7 @@ public static class GitHubLogin
         var user = Extract(fillOut, "username");
         var token = Extract(fillOut, "password");
         if (fillCode != 0 || string.IsNullOrEmpty(user) || string.IsNullOrEmpty(token))
-            throw new GitException("授权完成，但没能读回 GitHub 凭据。可以改用 Personal Access Token 手工填写。");
+            throw new GitException(Loc.T("GitHub_CredentialMissing"));
 
         return (user, token);
     }
@@ -79,7 +79,7 @@ public static class GitHubLogin
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
 
-        using var p = Process.Start(psi) ?? throw new GitException($"无法启动 {exe}");
+        using var p = Process.Start(psi) ?? throw new GitException(Loc.F("GitHub_CannotStart", exe));
         var stdout = new System.Text.StringBuilder();
         var stderr = new System.Text.StringBuilder();
         p.OutputDataReceived += (_, e) => { if (e.Data is not null) stdout.AppendLine(e.Data); };
@@ -96,7 +96,7 @@ public static class GitHubLogin
         if (!p.WaitForExit(timeoutSeconds * 1000))
         {
             try { p.Kill(true); } catch { }
-            throw new GitException("等待 GitHub 授权超时，请重试。");
+            throw new GitException(Loc.T("GitHub_Timeout"));
         }
         p.WaitForExit(); // 让异步输出读完
 

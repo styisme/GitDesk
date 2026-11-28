@@ -48,8 +48,8 @@ public partial class ReposWindow : Window
         if (!Directory.Exists(row.Path))
         {
             row.Branch = "—";
-            row.Detail = "目录已不存在";
-            row.Status = "目录不存在";
+            row.Detail = Loc.T("Repos_DetailMissing");
+            row.Status = Loc.T("Repos_StatusMissing");
             return;
         }
 
@@ -57,20 +57,20 @@ public partial class ReposWindow : Window
         {
             using var repo = new Repository(row.Path);
             var head = repo.Head;
-            row.Branch = repo.Info.IsHeadDetached ? "游离 HEAD" : (head.FriendlyName ?? "—");
+            row.Branch = repo.Info.IsHeadDetached ? Loc.T("Repos_Detached") : (head.FriendlyName ?? "—");
             var dirty = CountDirty(repo);
             var ahead = head.TrackingDetails.AheadBy ?? 0;
             var behind = head.TrackingDetails.BehindBy ?? 0;
             row.Detail = dirty > 0
-                ? $"{dirty} 项改动 · 领先 {ahead} / 落后 {behind}"
-                : $"工作区干净 · 领先 {ahead} / 落后 {behind}";
-            row.Status = "就绪";
+                ? Loc.F("Repos_Dirty", dirty, ahead, behind)
+                : Loc.F("Repos_Clean", ahead, behind);
+            row.Status = Loc.T("Repos_Ready");
         }
         catch (Exception ex)
         {
             row.Branch = "—";
-            row.Detail = "读取失败";
-            row.Status = "无法打开：" + ex.Message;
+            row.Detail = Loc.T("Repos_ReadFailed");
+            row.Status = Loc.F("Repos_OpenFailed", ex.Message);
         }
     }
 
@@ -89,7 +89,7 @@ public partial class ReposWindow : Window
         var selected = _rows.Where(r => r.IsChecked).ToList();
         if (selected.Count == 0)
         {
-            MessageBox.Show(this, "先勾选要更新的仓库。", "批量更新",
+            MessageBox.Show(this, Loc.T("Repos_SelectUpdate"), Loc.T("Repos_UpdateTitle"),
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -100,8 +100,8 @@ public partial class ReposWindow : Window
         for (var i = 0; i < selected.Count; i++)
         {
             var row = selected[i];
-            row.Status = "更新中…";
-            SummaryText.Text = $"正在更新 {i + 1}/{selected.Count}：{row.Name}";
+            row.Status = Loc.T("Repos_UpdatingState");
+            SummaryText.Text = Loc.F("Repos_Updating", i + 1, selected.Count, row.Name);
 
             var result = await Task.Run(() => UpdateOne(row.Path));
             row.Branch = result.Branch;
@@ -110,7 +110,7 @@ public partial class ReposWindow : Window
             if (result.Ok) ok++; else failed++;
         }
         SetBusy(false);
-        SummaryText.Text = $"批量更新完成：成功 {ok} 个，失败 {failed} 个。";
+        SummaryText.Text = Loc.F("Repos_UpdateDone", ok, failed);
     }
 
     private static UpdateResult UpdateOne(string path)
@@ -121,7 +121,7 @@ public partial class ReposWindow : Window
             var fetchOptions = new FetchOptions { CredentialsProvider = CredentialFactory.Provider() };
             var remotes = repo.Network.Remotes.ToList();
             if (remotes.Count == 0)
-                return new UpdateResult(false, "没有配置远程", "—", "—");
+                return new UpdateResult(false, Loc.T("Repos_NoRemote"), "—", "—");
 
             // SSH 远程走系统 git（libgit2 托管层没有 SSH 私钥凭据），和主窗口保持一致
             if (remotes.Any(r => GitCli.LooksSsh(r.Url)))
@@ -134,26 +134,26 @@ public partial class ReposWindow : Window
             if (repo.Info.IsHeadDetached || head.Tip is null)
             {
                 var (a0, b0) = AheadBehind(head);
-                return new UpdateResult(true, "已 fetch（游离 HEAD，未 pull）", head.FriendlyName ?? "游离 HEAD",
-                    $"领先 {a0} / 落后 {b0}");
+                return new UpdateResult(true, Loc.T("Repos_FetchedDetached"), head.FriendlyName ?? Loc.T("Repos_Detached"),
+                    Loc.F("Repos_BranchAheadBehind", a0, b0));
             }
 
             var branch = head.FriendlyName;
             if (!head.IsTracking)
             {
                 var (a1, b1) = AheadBehind(head);
-                return new UpdateResult(true, $"已 fetch（{branch} 无上游）", branch, $"领先 {a1} / 落后 {b1}");
+                return new UpdateResult(true, Loc.F("Repos_FetchedNoUpstream", branch), branch, Loc.F("Repos_BranchAheadBehind", a1, b1));
             }
 
             var dirty = CountDirty(repo);
             var (ahead, behind) = AheadBehind(head);
             if (dirty > 0)
-                return new UpdateResult(true, "有未提交改动，仅 fetch", branch,
-                    $"{dirty} 项改动 · 领先 {ahead} / 落后 {behind}");
+                return new UpdateResult(true, Loc.T("Repos_DirtyFetch"), branch,
+                    Loc.F("Repos_Dirty", dirty, ahead, behind));
 
             if (behind == 0)
-                return new UpdateResult(true, "已是最新", branch,
-                    $"工作区干净 · 领先 {ahead} / 落后 {behind}");
+                return new UpdateResult(true, Loc.T("Repos_UpToDate"), branch,
+                    Loc.F("Repos_Clean", ahead, behind));
 
             var (name, email) = AppSettings.Current.EffectiveSignature();
             var signature = new Signature(name, email, DateTimeOffset.Now);
@@ -166,25 +166,25 @@ public partial class ReposWindow : Window
             var newHead = repo.Head;
             var (na, nb) = AheadBehind(newHead);
             var nd = CountDirty(repo);
-            return new UpdateResult(true, "已更新", newHead.FriendlyName ?? branch,
-                $"{(nd > 0 ? nd + " 项改动" : "工作区干净")} · 领先 {na} / 落后 {nb}");
+            return new UpdateResult(true, Loc.T("Repos_Updated"), newHead.FriendlyName ?? branch,
+                nd > 0 ? Loc.F("Repos_Dirty", nd, na, nb) : Loc.F("Repos_Clean", na, nb));
         }
         catch (Exception ex)
         {
-            return new UpdateResult(false, "失败：" + ex.Message, "—", "—");
+            return new UpdateResult(false, Loc.F("Repos_Failed", ex.Message), "—", "—");
         }
     }
 
     private static UpdateResult UpdateOneSsh(string path, Repository repo, List<Remote> remotes)
     {
         var head = repo.Head;
-        var branch = repo.Info.IsHeadDetached ? "游离 HEAD" : (head.FriendlyName ?? "—");
+        var branch = repo.Info.IsHeadDetached ? Loc.T("Repos_Detached") : (head.FriendlyName ?? "—");
 
         if (repo.Info.IsHeadDetached || head.Tip is null || !head.IsTracking)
         {
             GitCli.Run(path, new[] { "fetch", "--all", "--prune" }, null, 300);
             var (a, b) = AheadBehind(head);
-            return new UpdateResult(true, "已 fetch（无上游或游离 HEAD）", branch, $"领先 {a} / 落后 {b}");
+            return new UpdateResult(true, Loc.T("Repos_NoUpstreamOrDetached"), branch, Loc.F("Repos_BranchAheadBehind", a, b));
         }
 
         var dirty = CountDirty(repo);
@@ -192,13 +192,13 @@ public partial class ReposWindow : Window
         {
             GitCli.Run(path, new[] { "fetch", "--all", "--prune" }, null, 300);
             var (a, b) = AheadBehind(head);
-            return new UpdateResult(true, "有未提交改动，仅 fetch", branch,
-                $"{dirty} 项改动 · 领先 {a} / 落后 {b}");
+            return new UpdateResult(true, Loc.T("Repos_DirtyFetch"), branch,
+                Loc.F("Repos_Dirty", dirty, a, b));
         }
 
         GitCli.Run(path, new[] { "pull", "--ff-only" }, null, 300);
         var (na, nb) = AheadBehind(repo.Head);
-        return new UpdateResult(true, "已更新", repo.Head.FriendlyName ?? branch, $"工作区干净 · 领先 {na} / 落后 {nb}");
+        return new UpdateResult(true, Loc.T("Repos_Updated"), repo.Head.FriendlyName ?? branch, Loc.F("Repos_Clean", na, nb));
     }
 
     private static (int Ahead, int Behind) AheadBehind(Branch head)
@@ -211,13 +211,13 @@ public partial class ReposWindow : Window
 
     private void Add_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = "选择 Git 仓库目录（需包含 .git）" };
+        var dlg = new OpenFolderDialog { Title = Loc.T("Repos_ChooseTitle") };
         if (dlg.ShowDialog(this) != true) return;
 
         var path = Path.TrimEndingDirectorySeparator(dlg.FolderName);
         if (!GitService.IsRepository(path))
         {
-            MessageBox.Show(this, "这个目录不是 Git 仓库（没有找到 .git）。", "添加仓库",
+            MessageBox.Show(this, Loc.T("Repos_NotRepo"), Loc.T("Repos_AddTitle"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -226,17 +226,17 @@ public partial class ReposWindow : Window
 
     private async void Scan_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = "选择要扫描的根目录（会查找其下的 Git 仓库）" };
+        var dlg = new OpenFolderDialog { Title = Loc.T("Repos_ScanTitle") };
         if (dlg.ShowDialog(this) != true) return;
 
         SetBusy(true);
-        SummaryText.Text = "正在扫描…";
+        SummaryText.Text = Loc.T("Repos_Scanning");
         var found = await Task.Run(() => ScanRepos(dlg.FolderName, 4));
         var added = 0;
         foreach (var path in found) if (AddPath(path)) added++;
         SetBusy(false);
 
-        SummaryText.Text = $"扫描完成：发现 {found.Count} 个仓库，新增 {added} 个。";
+        SummaryText.Text = Loc.F("Repos_ScanDone", found.Count, added);
     }
 
     private static List<string> ScanRepos(string root, int maxDepth)
@@ -297,7 +297,7 @@ public partial class ReposWindow : Window
         var selected = _rows.Where(r => r.IsChecked).ToList();
         if (selected.Count == 0)
         {
-            MessageBox.Show(this, "先勾选要移出列表的仓库。", "移出列表",
+            MessageBox.Show(this, Loc.T("Repos_SelectRemove"), Loc.T("Repos_Remove"),
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -308,7 +308,7 @@ public partial class ReposWindow : Window
             _rows.Remove(row);
         }
         UpdateSummary();
-        SummaryText.Text = $"已从列表移出 {selected.Count} 个仓库（磁盘文件未改动）。";
+        SummaryText.Text = Loc.F("Repos_Removed", selected.Count);
     }
 
     private void Delete_Click(object sender, RoutedEventArgs e)
@@ -316,7 +316,7 @@ public partial class ReposWindow : Window
         var selected = _rows.Where(r => r.IsChecked).ToList();
         if (selected.Count == 0)
         {
-            MessageBox.Show(this, "先勾选要删除的仓库。", "删除本地仓库",
+            MessageBox.Show(this, Loc.T("Repos_SelectDelete"), Loc.T("Repos_Delete"),
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -326,17 +326,17 @@ public partial class ReposWindow : Window
             openPath is not null && string.Equals(r.Path, openPath, StringComparison.OrdinalIgnoreCase));
         if (openRow is not null)
         {
-            MessageBox.Show(this, $"「{openRow.Name}」正在主窗口打开，不能删除。请先在主窗口关闭这个仓库，再回来删除。",
-                "删除本地仓库", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Loc.F("Repos_DeleteOpen", openRow.Name),
+                Loc.T("Repos_Delete"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         var names = string.Join("\n", selected.Take(6).Select(r => "· " + r.Path));
-        if (selected.Count > 6) names += $"\n… 还有 {selected.Count - 6} 个";
+        if (selected.Count > 6) names += "\n" + Loc.F("Repos_DeleteMore", selected.Count - 6);
 
         var confirm = MessageBox.Show(this,
-            $"将永久删除以下 {selected.Count} 个仓库的整个目录（包括 .git 和所有未提交的改动），无法恢复：\n\n{names}\n\n确定继续？",
-            "删除本地仓库", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+            Loc.F("Repos_DeleteConfirm", selected.Count, names),
+            Loc.T("Repos_Delete"), MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
         if (confirm != MessageBoxResult.Yes) return;
 
         var deleted = 0;
@@ -352,12 +352,12 @@ public partial class ReposWindow : Window
             }
             catch (Exception ex)
             {
-                row.Status = "删除失败：" + ex.Message;
+                row.Status = Loc.F("Repos_DeleteFailed", ex.Message);
                 failed++;
             }
         }
         UpdateSummary();
-        SummaryText.Text = $"删除完成：成功 {deleted} 个，失败 {failed} 个。";
+        SummaryText.Text = Loc.F("Repos_Deleted", deleted, failed);
     }
 
     /// <summary>清掉只读属性后递归删除，避免 .git 里的只读对象导致删除失败。</summary>
@@ -381,7 +381,7 @@ public partial class ReposWindow : Window
         if (RepoList.SelectedItem is not RepoRow row) return;
         if (!Directory.Exists(row.Path))
         {
-            MessageBox.Show(this, "目录已不存在。", "打开仓库", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Loc.T("Repos_DirMissing"), Loc.T("Repos_OpenTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         if (Owner is MainWindow main)
@@ -402,7 +402,7 @@ public partial class ReposWindow : Window
     private void UpdateSummary()
     {
         var selected = _rows.Count(r => r.IsChecked);
-        CountText.Text = $"已选 {selected} / 共 {_rows.Count}";
+        CountText.Text = Loc.F("Repos_Count", selected, _rows.Count);
         EmptyHint.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         AllCheck.IsChecked = _rows.Count > 0 && selected == _rows.Count;
     }
@@ -423,7 +423,7 @@ public partial class ReposWindow : Window
         if (_busy)
         {
             e.Cancel = true;
-            MessageBox.Show(this, "批量操作还在进行，请等它完成再关闭。", "仓库管理",
+            MessageBox.Show(this, Loc.T("Repos_BusyClose"), Loc.T("Repos_Title"),
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
         base.OnClosing(e);
@@ -438,7 +438,7 @@ public sealed class RepoRow : INotifyPropertyChanged
     private bool _isChecked;
     private string _branch = "—";
     private string _detail = "—";
-    private string _status = "就绪";
+    private string _status = Loc.T("Repos_Ready");
 
     public RepoRow(string path)
     {

@@ -23,7 +23,7 @@ public partial class PromptWindow : Window
     {
         if (string.IsNullOrWhiteSpace(Value))
         {
-            MessageBox.Show(this, "不能为空", "GitDesk", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, Loc.T("Prompt_Empty"), "GitDesk", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         DialogResult = true;

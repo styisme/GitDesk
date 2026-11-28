@@ -31,31 +31,32 @@ public partial class StatusView : UserControl
         UnstagedList.ItemsSource = _unstaged;
         Anim.StaggerItems(StagedList, 24, 8);
         Anim.StaggerItems(UnstagedList, 24, 8);
-        StagedHeader.Text = $"已暂存 ({_staged.Count})";
-        UnstagedHeader.Text = $"未暂存 ({_unstaged.Count})";
+        StagedHeader.Text = Loc.F("Status_StagedHeader", _staged.Count);
+        UnstagedHeader.Text = Loc.F("Status_UnstagedHeader", _unstaged.Count);
 
         var total = _staged.Count + _unstaged.Count;
         HintText.Text = total == 0
-            ? "工作区干净，没有需要提交的改动"
-            : $"共 {total} 项改动 · 双击文件可快速暂存/取消暂存";
+            ? Loc.T("Status_CleanHint")
+            : Loc.F("Status_CountHint", total);
         StagedEmptyHint.Visibility = _staged.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         UnstagedEmptyHint.Visibility = _unstaged.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         DiffHint.Visibility = Visibility.Visible;
-        DiffHeader.Text = "差异";
-        DiffRenderer.Fill(DiffBox, "", emptyText: null);
+        DiffHeader.Text = Loc.T("Status_DiffTitle");
+        DiffRenderer.Fill(DiffBox, "", emptyText: "");
     }
 
     private void LoadDiff(ChangeItem? item, bool staged)
     {
         if (item is null)
         {
-            DiffRenderer.Fill(DiffBox, "", emptyText: null);
+            DiffRenderer.Fill(DiffBox, "", emptyText: "");
             DiffHint.Visibility = Visibility.Visible;
-            DiffHeader.Text = "差异";
+            DiffHeader.Text = Loc.T("Status_DiffTitle");
             return;
         }
         DiffHint.Visibility = Visibility.Collapsed;
-        DiffHeader.Text = $"{item.Path}  ({item.StatusLabel}{(staged ? " · 暂存区" : " · 工作区")})";
+        var suffix = staged ? Loc.T("Status_StagedSuffix") : Loc.T("Status_WorkSuffix");
+        DiffHeader.Text = $"{item.Path}  ({item.StatusLabel}{suffix})";
         DiffRenderer.Fill(DiffBox, Git.DiffForPath(item.Path, staged, item.Untracked));
         DiffBox.ScrollToHome();
         Anim.FadeIn(DiffBox, 170);
@@ -112,16 +113,16 @@ public partial class StatusView : UserControl
             .ToList();
         if (selected.Count == 0)
         {
-            Ui.Info("请先在左侧选中要丢弃的文件");
+            Ui.Info(Loc.T("Status_SelectDiscard"));
             return;
         }
-        if (!Ui.Confirm($"将丢弃 {selected.Count} 个文件的改动，且不可恢复，确定继续？")) return;
+        if (!Ui.Confirm(Loc.F("Status_DiscardConfirm", selected.Count))) return;
 
         try
         {
             Git.Discard(selected);
             RefreshData();
-            Host?.SetStatus("已丢弃改动");
+            Host?.SetStatus(Loc.T("Status_Discarded"));
         }
         catch (Exception ex) { Ui.ShowError(ex); }
     }
@@ -139,12 +140,12 @@ public partial class StatusView : UserControl
             var sha = Git.Commit(CommitMessage.Text);
             CommitMessage.Text = "";
             RefreshData();
-            Host?.SetStatus($"提交成功 {sha[..8]}");
+            Host?.SetStatus(Loc.F("Status_CommitSuccess", sha[..8]));
             Host?.UpdateShell();
 
             if (push)
             {
-                _ = Host?.RunBackgroundAsync("正在推送…", () => Git.Push(), () => RefreshData());
+                _ = Host?.RunBackgroundAsync(Loc.T("Status_Pushing"), () => Git.Push(), () => RefreshData());
             }
         }
         catch (Exception ex) { Ui.ShowError(ex); }
@@ -154,7 +155,7 @@ public partial class StatusView : UserControl
     {
         try
         {
-            if (!paths.Any()) { Ui.Info("没有可暂存的文件"); return; }
+            if (!paths.Any()) { Ui.Info(Loc.T("Status_NoStage")); return; }
             Git.Stage(paths);
             RefreshData();
         }
@@ -165,7 +166,7 @@ public partial class StatusView : UserControl
     {
         try
         {
-            if (!paths.Any()) { Ui.Info("没有可取消暂存的文件"); return; }
+            if (!paths.Any()) { Ui.Info(Loc.T("Status_NoUnstage")); return; }
             Git.Unstage(paths);
             RefreshData();
         }

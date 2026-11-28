@@ -16,6 +16,7 @@
 - HTTPS 用户名 / Token；「用 GitHub 登录…」借系统 GCM 走浏览器 OAuth，token 自动读回
 - 首次启动检查系统 Git，缺失时询问并自动安装（winget → 官方安装包）；拒绝后隐藏依赖 Git 的入口
 - 设置页式浅色 Fluent 外观：灰底白卡、细分隔线、导航胶囊；导航蓝色指示条滑动、列表行错峰淡入、diff 切换淡入
+- 中英双语界面：首次启动跟随系统语言，也可在「设置 → 语言」手动切换，保存后立即生效
 - 窗口入场、页面切换、状态栏与忙碌条淡入淡出，统一遵循系统「显示动画」开关
 
 ## 截图
@@ -41,7 +42,8 @@ src/GitDesk.Windows/
 │   ├── GitCli.cs              # SSH 地址：调用系统 git 子进程
 │   ├── GitEnvironment.cs      # 探测系统 Git（PATH + 常见安装位置）
 │   ├── GitInstaller.cs        # 自动安装：winget 优先，失败后下载官方安装包静默安装
-│   ├── AppSettings.cs         # 提交身份、HTTPS 凭据、SSH 密钥、仓库列表
+│   ├── AppSettings.cs         # 提交身份、HTTPS 凭据、SSH 密钥、界面语言、仓库列表
+│   ├── Loc.cs                 # 中英资源切换（auto / zh-CN / en-US）
 │   ├── GitHubLogin.cs         # 调起 GCM 浏览器授权并读回 token
 │   ├── SelfTest.cs            # 无界面链路自测
 │   ├── SnapshotMode.cs        # 离屏截图，用于视觉自检
@@ -59,6 +61,7 @@ src/GitDesk.Windows/
 │   ├── DiffRenderer.cs        # 行级 diff 上色
 │   └── Ui.cs                  # 统一提示
 ├── Assets/                    # app.ico / app-icon.png
+├── Localization/              # Strings.zh-CN.xaml / Strings.en-US.xaml
 └── Themes/Theme.xaml          # 浅色 Fluent 主题
 ```
 
@@ -83,7 +86,7 @@ dotnet run --project src\GitDesk.Windows
 dotnet run --project src\GitDesk.Windows -- --selftest "C:\path\to\some\repo" selftest.txt
 ```
 
-配置保存在 `%APPDATA%\GitDesk\settings.json`（提交身份、HTTPS 凭据、SSH 私钥路径、仓库列表）。
+配置保存在 `%APPDATA%\GitDesk\settings.json`（提交身份、HTTPS 凭据、SSH 私钥路径、界面语言、仓库列表）。
 
 ## 怎么用
 

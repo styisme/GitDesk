@@ -28,15 +28,15 @@ public static class GitInstaller
     public static async Task<InstallResult> InstallAsync(Action<string> log, CancellationToken ct = default)
     {
         if (GitEnvironment.IsAvailable)
-            return new InstallResult { Ok = true, Message = "Git 已经安装", GitVersion = GitEnvironment.Info.Version };
+            return new InstallResult { Ok = true, Message = Loc.T("Install_Already"), GitVersion = GitEnvironment.Info.Version };
 
-        log("正在检查安装方式…");
+        log(Loc.T("Install_Checking"));
 
         // ── 方案 A：winget ──
         var winget = FindWinget();
         if (winget is not null)
         {
-            log("使用 winget 安装 Git.Git（可能弹出一次 UAC）…");
+            log(Loc.T("Install_UsingWinget"));
             var exit = await RunAsync(winget,
                 new[]
                 {
@@ -48,13 +48,13 @@ public static class GitInstaller
 
             var afterWinget = GitEnvironment.RefreshAndPatchPath();
             if (afterWinget.Available)
-                return Success(afterWinget, "已通过 winget 安装 Git");
+                return Success(afterWinget, Loc.T("Install_WingetSuccess"));
 
-            log($"winget 返回 {exit}，Git 仍未就绪，改用官方安装包。");
+            log(Loc.F("Install_WingetFailed", exit));
         }
         else
         {
-            log("没有找到 winget，改用官方安装包。");
+            log(Loc.T("Install_NoWinget"));
         }
 
         // ── 方案 B：官方安装包 ──
@@ -68,12 +68,11 @@ public static class GitInstaller
             return new InstallResult
             {
                 Ok = false,
-                Message = "自动下载安装包失败：" + ex.Message +
-                          "。可以手动安装 Git for Windows（https://git-scm.com/download/win）后重启应用。"
+                Message = Loc.F("Install_DownloadFailed", ex.Message, "https://git-scm.com/download/win")
             };
         }
 
-        log("正在启动安装程序，请在 UAC 提示中允许…");
+        log(Loc.T("Install_Starting"));
         // 放到线程池：安装器可能运行几分钟，不能阻塞界面线程
         var installExit = await Task.Run(() =>
             RunElevated(installer, "/VERYSILENT /NORESTART /NOCANCEL /SP- /CLOSEAPPLICATIONS", log), ct);
@@ -82,25 +81,25 @@ public static class GitInstaller
             return new InstallResult
             {
                 Ok = false,
-                Message = "安装被取消或没有获得管理员权限。可以在设置里重试，或手动安装 Git for Windows。"
+                Message = Loc.T("Install_Cancelled")
             };
         }
 
         var afterInstall = GitEnvironment.RefreshAndPatchPath();
         if (afterInstall.Available)
-            return Success(afterInstall, "已安装 Git");
+            return Success(afterInstall, Loc.T("Install_Success"));
 
         return new InstallResult
         {
             Ok = false,
-            Message = $"安装程序退出码 {installExit}，但没有检测到 git.exe。可以重启应用后再试，或手动安装 Git for Windows。"
+            Message = Loc.F("Install_NotFound", installExit)
         };
     }
 
     private static InstallResult Success(GitInfo info, string prefix) => new()
     {
         Ok = true,
-        Message = $"{prefix}：{info.Version}",
+        Message = Loc.F("Install_Result", prefix, info.Version),
         GitVersion = info.Version
     };
 
@@ -125,7 +124,7 @@ public static class GitInstaller
         using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
         http.DefaultRequestHeaders.UserAgent.ParseAdd("GitDesk/0.3");
 
-        log("正在查询 git-for-windows 最新版本…");
+        log(Loc.T("Install_Querying"));
         var json = await http.GetStringAsync("https://api.github.com/repos/git-for-windows/git/releases/latest", ct);
         using var doc = JsonDocument.Parse(json);
         string? url = null;
@@ -135,11 +134,11 @@ public static class GitInstaller
             if (InstallerAsset.IsMatch(name))
             {
                 url = asset.GetProperty("browser_download_url").GetString();
-                log("找到安装包：" + name);
+                log(Loc.F("Install_Found", name));
                 break;
             }
         }
-        if (url is null) throw new InvalidOperationException("最新版本里没有找到 64 位安装包");
+        if (url is null) throw new InvalidOperationException(Loc.T("Install_No64"));
 
         var target = Path.Combine(Path.GetTempPath(), "gitdesk-git-installer.exe");
         using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
@@ -163,13 +162,13 @@ public static class GitInstaller
                     if (percent >= lastReported + 5)
                     {
                         lastReported = percent;
-                        log($"正在下载安装包… {percent}%");
+                        log(Loc.F("Install_Downloading", percent));
                     }
                 }
             }
         }
 
-        log("下载完成，准备安装。");
+        log(Loc.T("Install_Downloaded"));
         return target;
     }
 
@@ -191,7 +190,7 @@ public static class GitInstaller
         catch (Exception ex)
         {
             // 1223 = 用户在 UAC 里点了“否”
-            log("启动安装程序失败：" + ex.Message);
+            log(Loc.F("Install_StartFailed", ex.Message));
             return null;
         }
     }

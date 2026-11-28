@@ -24,8 +24,8 @@ public partial class BranchView : UserControl
         RemoteList.ItemsSource = all.Where(b => b.IsRemote).ToList();
         Anim.StaggerItems(LocalList, 24, 8);
         Anim.StaggerItems(RemoteList, 24, 8);
-        LocalHeader.Text = $"本地分支 ({(all.Count(b => !b.IsRemote))})";
-        RemoteHeader.Text = $"远程分支 ({all.Count(b => b.IsRemote)})，双击可检出为本地分支";
+        LocalHeader.Text = Loc.F("Branch_LocalHeader", all.Count(b => !b.IsRemote));
+        RemoteHeader.Text = Loc.F("Branch_RemoteHeader", all.Count(b => b.IsRemote));
     }
 
     private void Refresh_Click(object sender, RoutedEventArgs e)
@@ -36,14 +36,14 @@ public partial class BranchView : UserControl
 
     private void CreateBranch_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new PromptWindow("新建分支", "分支名（基于当前 HEAD）") { Owner = Window.GetWindow(this) };
+        var dlg = new PromptWindow(Loc.T("Branch_NewTitle"), Loc.T("Branch_NewPrompt")) { Owner = Window.GetWindow(this) };
         if (dlg.ShowDialog() != true) return;
 
         try
         {
             Git.CreateBranch(dlg.Value);
             RefreshData();
-            Host?.SetStatus("已创建分支 " + dlg.Value);
+            Host?.SetStatus(Loc.F("Branch_Created", dlg.Value));
         }
         catch (Exception ex) { Ui.ShowError(ex); }
     }
@@ -58,7 +58,7 @@ public partial class BranchView : UserControl
     {
         if (selected is not BranchItem item)
         {
-            Ui.Info("请先选择一个分支");
+            Ui.Info(Loc.T("Branch_SelectToCheckout"));
             return;
         }
 
@@ -67,7 +67,7 @@ public partial class BranchView : UserControl
             var name = Git.Checkout(item.FriendlyName);
             RefreshData();
             Host?.UpdateShell();
-            Host?.SetStatus($"已切换到 {name}");
+            Host?.SetStatus(Loc.F("Branch_Switched", name));
         }
         catch (Exception ex) { Ui.ShowError(ex); }
     }
@@ -76,16 +76,16 @@ public partial class BranchView : UserControl
     {
         if (LocalList.SelectedItem is not BranchItem item)
         {
-            Ui.Info("请先选择要删除的本地分支");
+            Ui.Info(Loc.T("Branch_SelectToDelete"));
             return;
         }
-        if (!Ui.Confirm($"删除本地分支 “{item.FriendlyName}”？")) return;
+        if (!Ui.Confirm(Loc.F("Branch_DeleteConfirm", item.FriendlyName))) return;
 
         try
         {
             Git.DeleteBranch(item.FriendlyName);
             RefreshData();
-            Host?.SetStatus("已删除分支 " + item.FriendlyName);
+            Host?.SetStatus(Loc.F("Branch_Deleted", item.FriendlyName));
         }
         catch (Exception ex) { Ui.ShowError(ex); }
     }
@@ -94,12 +94,12 @@ public partial class BranchView : UserControl
     {
         if (LocalList.SelectedItem is not BranchItem item)
         {
-            Ui.Info("请先选择要合并进来的分支");
+            Ui.Info(Loc.T("Branch_SelectToMerge"));
             return;
         }
-        if (!Ui.Confirm($"把 “{item.FriendlyName}” 合并到当前分支 {Git.CurrentBranchName}？")) return;
+        if (!Ui.Confirm(Loc.F("Branch_MergeConfirm", item.FriendlyName, Git.CurrentBranchName))) return;
 
-        _ = Host?.RunBackgroundAsync($"正在合并 {item.FriendlyName}…", () => Git.Merge(item.FriendlyName),
+        _ = Host?.RunBackgroundAsync(Loc.F("Branch_Merging", item.FriendlyName), () => Git.Merge(item.FriendlyName),
             () => { RefreshData(); Host?.UpdateShell(); });
     }
 }

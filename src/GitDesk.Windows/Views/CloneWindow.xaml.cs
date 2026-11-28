@@ -19,7 +19,7 @@ public partial class CloneWindow : Window
 
     private void Browse_Click(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = "选择克隆到的目录（空目录）" };
+        var dlg = new OpenFolderDialog { Title = Loc.T("Clone_SelectDir") };
         if (dlg.ShowDialog(this) == true) TargetBox.Text = dlg.FolderName;
     }
 
@@ -30,17 +30,17 @@ public partial class CloneWindow : Window
 
         if (string.IsNullOrWhiteSpace(url) || !url.Contains("://") && !url.Contains('@'))
         {
-            Ui.Info("请填写有效的远程仓库地址（https://… 或 git@host:path.git）");
+            Ui.Info(Loc.T("Clone_InvalidUrl"));
             return;
         }
         if (string.IsNullOrWhiteSpace(target))
         {
-            Ui.Info("请选择克隆到的目录");
+            Ui.Info(Loc.T("Clone_DirRequired"));
             return;
         }
         if (GitCli.LooksSsh(url) && !GitEnvironment.IsAvailable)
         {
-            Ui.Info("SSH 地址需要 Git for Windows。请改用 HTTPS 地址，或在“设置”里安装 Git。");
+            Ui.Info(Loc.T("Clone_SshNoGit"));
             return;
         }
 
@@ -51,12 +51,12 @@ public partial class CloneWindow : Window
         try
         {
             await Task.Run(() => GitService.Current.Clone(url, target, progress, percent));
-            ProgressText.Text = "克隆完成";
+            ProgressText.Text = Loc.T("Clone_Done");
             DialogResult = true;
         }
         catch (Exception ex)
         {
-            ProgressText.Text = "克隆失败";
+            ProgressText.Text = Loc.T("Clone_Failed");
             Ui.ShowError(ex);
         }
         finally

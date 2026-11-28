@@ -25,7 +25,7 @@ internal static class GitCli
     public static string Run(string? workDir, string[] args, Action<string>? onLine = null, int timeoutSeconds = 600)
     {
         if (!GitEnvironment.IsAvailable)
-            throw new GitException("需要 Git for Windows 才能进行 SSH 传输。请在“设置”里安装 Git，或改用 HTTPS 地址。");
+            throw new GitException(Loc.T("Git_SystemGitMissing"));
 
         var psi = new ProcessStartInfo(GitEnvironment.Executable)
         {
@@ -66,13 +66,13 @@ internal static class GitCli
         if (!p.WaitForExit(timeoutSeconds * 1000))
         {
             try { p.Kill(true); } catch { }
-            throw new GitException($"git {string.Join(" ", args)} 超时（{timeoutSeconds}s）");
+            throw new GitException(Loc.F("Git_Timeout", string.Join(" ", args), timeoutSeconds));
         }
         p.WaitForExit(); // 等待异步输出读完
 
         var text = output.ToString().Trim();
         if (p.ExitCode != 0)
-            throw new GitException($"git {args[0]} 失败：{LastLines(text, 4)}");
+            throw new GitException(Loc.F("Git_CommandFailed", args[0], LastLines(text, 4)));
 
         return LastLines(text, 2);
     }
