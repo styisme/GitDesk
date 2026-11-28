@@ -39,6 +39,8 @@ jobs:
             Write-Host "Release $tag not found, will build."
             "exists=false" >> $env:GITHUB_OUTPUT
           }
+          # gh release view 查不到时退出码为 1，这里显式清零，避免把本步骤判为失败
+          exit 0
 
       - name: Set up .NET 10
         if: steps.version.outputs.exists == 'false'
