@@ -53,7 +53,7 @@
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="150"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
@@ -91,7 +91,7 @@
                     </ListBox>
                 </Grid>
 
-                <Grid Grid.Row="2">
+                <Grid Grid.Row="2" MinHeight="110">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
