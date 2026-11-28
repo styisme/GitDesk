@@ -1,8 +1,25 @@
+**简体中文** | [English](README_EN.md)
+
 # GitDesk
+
+[![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
+[![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
+[![Version](https://img.shields.io/badge/version-0.3.0-512BD4)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
+[![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
 
 一个原生 Windows Git 客户端：**.NET 10 + WPF + LibGit2Sharp**，浅色 Fluent 界面，覆盖日常的仓库浏览、暂存提交、历史、分支与远程协作。
 
 底层 Git 能力由 libgit2（LibGit2Sharp 0.32）提供；HTTPS 走原生实现，SSH 地址交给系统 Git 完成。
+
+## AI 生成声明
+
+本项目由 AI 辅助开发。AI 参与代码、界面与文档的起草和迭代；需求定义、Windows 真机验证、安装包验收与发布决策由维护者负责。详细范围见 [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md)。
+
+## 版本
+
+当前版本 **0.3.0**。完整历史见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 功能
 
@@ -34,6 +51,9 @@
 
 ```
 GitDesk.slnx
+.github/workflows/
+├── windows-build.yml         # push / PR：编译、自测、出安装包 artifact
+└── windows-release.yml       # CHANGELOG 变更：打 tag、发 GitHub Release
 installer/
 ├── GitDesk.iss                # Inno Setup 6 安装脚本（中英双语、开始菜单/桌面快捷方式）
 ├── build.ps1                  # 一键发布 + 编译安装包
@@ -106,9 +126,15 @@ winget install --id JRSoftware.InnoSetup -e
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包。
+产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包；也可以用 `-Version 0.3.0` 显式覆盖版本号（CI 会从 CHANGELOG 读取后传入）。
 
 默认按当前用户安装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；安装向导里也可以选择「为所有用户安装」。卸载不会删除 `%APPDATA%\GitDesk\settings.json`，重装后身份和仓库列表还在。当前未做代码签名，首次运行安装包时 SmartScreen 可能提示「未知发布者」。
+
+### GitHub Actions 云编译
+
+- `windows-build.yml`：普通 push / PR 触发，windows-latest 上编译 Release、跑服务层自测、生成自包含安装包并上传 artifact，用来日常防回归
+- `windows-release.yml`：只在 `CHANGELOG.md` 变更或手动触发时运行；从 CHANGELOG 顶部提取版本号，若同名 tag 不存在，就编译安装包、打 tag 并创建 GitHub Release
+- 版本号不需要手改多个文件：工作流把版本号通过 `-Version` 传给发布和 Inno Setup 脚本
 
 ## 怎么用
 
@@ -141,6 +167,14 @@ Copy-Item "$out\*.png" .\docs\screenshots -Force
 3. **rebase**：libgit2 没有对应 API，未实现。
 4. **大仓库**：历史页一次读取 300 条提交，没有分页。
 5. **标签**：tag 只出现在历史的引用标签里，没有独立管理页。
+
+## 关联文档
+
+- [CHANGELOG.md](CHANGELOG.md) —— 版本记录，也是云编译读取版本号的唯一来源
+- [CONTRIBUTING.md](CONTRIBUTING.md) / [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) —— 贡献指南与提交规范
+- [docs/USER_GUIDE_zh.md](docs/USER_GUIDE_zh.md) / [docs/USER_GUIDE_en.md](docs/USER_GUIDE_en.md) —— 完整使用手册
+- [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) —— AI 参与范围与人工验收说明
+- [docs/DEVELOPMENT_CONSTRAINTS.md](docs/DEVELOPMENT_CONSTRAINTS.md) —— 开发环境、测试与已知技术约束
 
 ## 许可
 

@@ -1,0 +1,42 @@
+# Changelog
+
+本文件是 GitDesk 的版本记录，也是 GitHub Actions 发布流水线读取版本号的唯一来源。
+发布新版本时，把新的 `## [x.y.z]` 标题加在最上面；`windows-release.yml` 会读取第一个版本号，打同名 tag 并创建 Release。
+
+格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
+
+## [0.3.0] - 2026-11-29
+
+首个公开版本。
+
+### Added
+
+- 原生 Windows Git 客户端：`.NET 10 + WPF + LibGit2Sharp 0.32`，浅色 Win11 设置页式 Fluent 界面
+- 仓库：打开本地仓库、初始化、克隆（带进度），最近仓库列表
+- 变更页：已暂存 / 未暂存两栏、双击暂存或取消、丢弃改动、行级 diff 上色
+- 提交：提交说明、提交、提交并推送；提交身份可配置
+- 历史页：提交列表、详情、与父提交的单文件补丁、cherry-pick
+- 分支页：新建、切换、删除、合并，检出远程分支并自动建立上游
+- 远程页：添加 / 删除远程，fetch / pull / push，领先 / 落后统计
+- 多仓库管理：添加、扫描目录、批量 fetch + pull、移出列表、删除本地仓库
+- HTTPS 用户名 / Token；GitHub 浏览器 OAuth 登录，借系统 Git Credential Manager 读回 token
+- SSH 地址走系统 Git，支持私钥路径与口令；首次启动检测并自动安装 Git for Windows
+- 中英双语界面：首次启动跟随系统语言，设置页可切换，保存后立即生效，无需重启
+- 界面动效：窗口入场、导航指示条滑动、列表错峰淡入、diff 切换淡入，遵循系统动画开关
+- Inno Setup 安装包：中英双语安装界面、单用户/所有用户安装、开始菜单与可选桌面快捷方式、标准卸载
+- 一键安装包脚本 `installer/build.ps1`：自包含 `win-x64` 发布 + ISCC 编译
+- 开发辅助：`--selftest` 服务层自测、`--snapshot` 离屏截图视觉自检
+- GitHub Actions：日常构建、CHANGELOG 驱动的自动打 tag 与 Release
+
+### Changed
+
+- 项目从 MGit 更名为 GitDesk，许可证切换为 MIT
+- 设置页、历史页、分支页、远程页、仓库管理页布局按 Win11 设置页规范重做
+- 历史页右侧差异区保留最小高度，改动文件多时不再被挤成零高度
+
+### Fixed
+
+- 修复仓库列表状态列在英文界面下被截断的问题（`Working tree clean` 等长文案改为短文案，并裁剪多余语言资源）
+- 修复小屏（1280×720）下设置页底部保存按钮被屏幕裁掉的问题：设置页加入滚动容器
+
+[0.3.0]: https://github.com/styisme/GitDesk/releases/tag/v0.3.0

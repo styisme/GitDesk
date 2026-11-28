@@ -1,10 +1,11 @@
 ﻿# GitDesk 安装包一键构建脚本
-# 用法：powershell -ExecutionPolicy Bypass -File installer\build.ps1 [-SkipPublish] [-InnoCompiler <ISCC.exe>]
+# 用法：powershell -ExecutionPolicy Bypass -File installer\build.ps1 [-Version <版本>] [-SkipPublish] [-InnoCompiler <ISCC.exe>]
 # 产物：dist\GitDesk-<版本>-x64-setup.exe
 
 param(
     [string]$Configuration = "Release",
     [string]$Runtime = "win-x64",
+    [string]$Version = "",
     [string]$InnoCompiler = "",
     [switch]$SkipPublish
 )
@@ -21,14 +22,16 @@ $dotnet = "C:\dotnet\dotnet.exe"
 if (-not (Test-Path $dotnet)) { $dotnet = (Get-Command dotnet -ErrorAction SilentlyContinue).Source }
 if (-not $dotnet) { throw "找不到 dotnet，请先安装 .NET 10 SDK" }
 
-$version = ([regex]::Match((Get-Content $project -Raw), '<Version>([^<]+)</Version>')).Groups[1].Value
-if (-not $version) { throw "无法从 GitDesk.Windows.csproj 读取 <Version>" }
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    $Version = ([regex]::Match((Get-Content $project -Raw), '<Version>([^<]+)</Version>')).Groups[1].Value
+}
+if (-not $Version) { throw "无法确定版本号：请在 csproj 写 <Version>，或用 -Version 传入" }
 
 if (-not $SkipPublish) {
-    Write-Host "[1/3] 发布 GitDesk ($version, $Runtime, self-contained)…" -ForegroundColor Cyan
+    Write-Host "[1/3] 发布 GitDesk ($Version, $Runtime, self-contained)…" -ForegroundColor Cyan
     if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
     & $dotnet publish $project -c $Configuration -r $Runtime --self-contained true `
-        -p:DebugType=None -p:DebugSymbols=false -o $publishDir
+        -p:Version=$Version -p:DebugType=None -p:DebugSymbols=false -o $publishDir
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish 失败" }
 } else {
     Write-Host "[1/3] 跳过发布，使用已有 publish 目录" -ForegroundColor Yellow
@@ -54,7 +57,7 @@ if (-not $InnoCompiler -or -not (Test-Path $InnoCompiler)) {
 
 Write-Host "[3/3] 编译安装包…" -ForegroundColor Cyan
 New-Item -ItemType Directory -Force -Path $distDir | Out-Null
-& $InnoCompiler "/DMyAppVersion=$version" $issFile
+& $InnoCompiler "/DMyAppVersion=$Version" $issFile
 if ($LASTEXITCODE -ne 0) { throw "ISCC 编译失败" }
 
 $setup = Get-ChildItem $distDir -Filter "*-x64-setup.exe" |

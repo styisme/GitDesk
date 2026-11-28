@@ -1,0 +1,104 @@
+# GitDesk User Guide
+
+GitDesk is a native Windows Git client for everyday local repository work, commits, history browsing, and remote collaboration. The UI is a light Fluent design and supports Simplified Chinese and English.
+
+## Installation
+
+Use the installer from the Releases page:
+
+1. Download `GitDesk-<version>-x64-setup.exe`
+2. Run it and choose the installer language and install scope
+3. By default it installs per-user to `%LOCALAPPDATA%\Programs\GitDesk`, without UAC
+4. Launch from the Start menu or the optional desktop shortcut
+
+The installer is self-contained `win-x64`; .NET is not required on the target machine. Uninstalling keeps `%APPDATA%\GitDesk\settings.json`, so your commit identity, credentials, and repository list survive a reinstall.
+
+## First launch
+
+- GitDesk checks for system Git. If missing, it offers to install Git for Windows; the automatic path tries winget first, then the official installer
+- Choosing "Not now" hides SSH and GitHub sign-in entry points; local repositories and HTTPS remotes still work
+- The welcome page offers Recent repositories, Open, Clone, and Initialize
+
+## Open, clone, initialize
+
+### Open a local repository
+
+Click "Open local repository" and select a directory containing `.git`. GitDesk opens it and refreshes Changes, History, Branches, and Remotes.
+
+### Clone
+
+1. Click "Clone remote repository"
+2. Enter the HTTPS or SSH URL and a target directory
+3. For private repositories, configure username / token in Settings, or use "Sign in with GitHub..."
+4. Clone progress is shown; the repository opens when finished
+
+### Initialize
+
+Click "Initialize repository", choose an empty directory, and GitDesk runs `git init`.
+
+## Changes and commits
+
+The Changes page has staged and unstaged columns:
+
+- Double-click a file to stage or unstage it
+- Selecting a file shows a line-level diff on the right
+- "Discard changes" reverts that file in the working tree after confirmation
+- Enter a commit message at the bottom and click Commit; Commit and push also pushes the current branch
+
+Commit name and email are configured under Settings → Commit identity. If empty, Git's global configuration is used.
+
+## History
+
+- The left column lists the latest 300 commits
+- The right pane shows details, author, time, parents, and changed files
+- Click a changed file to view its diff against the parent
+- Use Cherry-pick to apply a commit to the current branch; resolve conflicts on the Changes page, then commit
+
+## Branches
+
+- Local branches show the current branch and upstream
+- Double-click a local branch to check it out; double-click a remote branch to create a local tracking branch
+- New branch, delete, and merge are available in the toolbar
+- The current branch cannot be deleted. Switching with uncommitted changes may be rejected by Git; commit or stash first
+
+## Remotes
+
+- The header shows ahead / behind counts against the upstream
+- Add and remove remotes
+- Fetch updates remote refs; Pull merges into the current branch; Push sends the current branch upstream
+- HTTPS uses libgit2; `git@` and `ssh://` URLs use system Git with the SSH key path and passphrase from Settings
+- Private repositories can use username + Personal Access Token, or GitHub browser sign-in from Settings
+
+## Multi-repository management
+
+The Repositories window can:
+
+- Add a repository or scan a directory for Git repositories
+- Select multiple repositories and batch update them (fetch + pull each)
+- "Remove from list" only removes the GitDesk record; it does not touch the directory
+- "Delete local repository" deletes the whole directory and requires a second confirmation
+
+## Settings
+
+- **Language**: Automatic (follow system) / Simplified Chinese / English; applies immediately after saving
+- **Commit identity**: name and email
+- **HTTPS credentials**: username and password / Personal Access Token
+- **GitHub account**: opens the system Git Credential Manager browser flow and fills username and token
+- **SSH private key**: key path, optional public key path, and passphrase
+- **Git status**: detected Git version and path; the setup wizard can be reopened if Git is missing
+
+Configuration lives in `%APPDATA%\GitDesk\settings.json`. Tokens are currently stored in plaintext there; use GitDesk on a personal machine and protect the file.
+
+## Troubleshooting
+
+**SSH failures?** Make sure Git for Windows is installed, the key path is correct, and the key is readable. GitDesk runs SSH through system Git and never writes the key into a repository.
+
+**Pull / merge conflicts?** GitDesk reports conflicts but never overwrites silently. Resolve the files on the Changes page with an external editor, then commit.
+
+**Rebase or tag management?** Not implemented as dedicated pages. Tags appear in the history ref labels; use an external Git tool for rebase.
+
+**Literal resource keys in the UI?** A localization key is missing. Add it to both `Strings.zh-CN.xaml` and `Strings.en-US.xaml`.
+
+## Feedback
+
+Open an issue at [GitHub Issues](https://github.com/styisme/GitDesk/issues) with your Windows version, Git version, reproduction steps, and relevant logs.
