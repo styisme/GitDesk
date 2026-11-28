@@ -41,12 +41,12 @@ Current version: **0.4.0**. History: [CHANGELOG.md](CHANGELOG.md).
 
 `--snapshot` offscreen rendering (not desktop screenshots):
 
-![Welcome](docs/screenshots/01-welcome.png)
-![Changes](docs/screenshots/02-status.png)
-![History](docs/screenshots/03-log.png)
-![Settings](docs/screenshots/06-settings.png)
-![Close prompt](docs/screenshots/09-close-choice.png)
-![Repositories](docs/screenshots/07-repos.png)
+![Welcome](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/01-welcome.png)
+![Changes](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/02-status.png)
+![History](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/03-log.png)
+![Settings](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/06-settings.png)
+![Close prompt](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/09-close-choice.png)
+![Repositories](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/07-repos.png)
 
 ## Build
 

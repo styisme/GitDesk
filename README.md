@@ -42,13 +42,13 @@
 
 `--snapshot` 离屏渲染（非桌面截屏）：
 
-![欢迎页](docs/screenshots/01-welcome.png)
-![变更页](docs/screenshots/02-status.png)
-![历史页](docs/screenshots/03-log.png)
-![设置页](docs/screenshots/06-settings.png)
-![关闭询问](docs/screenshots/09-close-choice.png)
-![仓库管理页](docs/screenshots/07-repos.png)
-![无 Git 时的安装引导](docs/screenshots/08-git-setup.png)
+![欢迎页](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/01-welcome.png)
+![变更页](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/02-status.png)
+![历史页](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/03-log.png)
+![设置页](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/06-settings.png)
+![关闭询问](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/09-close-choice.png)
+![仓库管理页](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/07-repos.png)
+![无 Git 时的安装引导](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/08-git-setup.png)
 
 ## 技术栈与结构
 
