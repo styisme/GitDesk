@@ -100,8 +100,13 @@ dotnet run --project src\GitDesk.Windows -- --selftest "C:\path\to\some\repo" se
 不需要桌面授权也能检查界面：`--snapshot <输出目录> [仓库路径]` 会把欢迎/变更/历史/分支/远程/设置/仓库管理页面依次离屏渲染成 PNG，并写 `snapshot.log`。没有 Git 时（或用 `GITDESK_NO_GIT=1` 模拟）还会额外生成 `08-git-setup.png`。
 
 ```powershell
-.\src\GitDesk.Windows\bin\Debug\net10.0-windows\GitDesk.Windows.exe --snapshot .\docs\screenshots .
+$out = "$env:TEMP\gitdesk-snapshots"
+Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
+.\src\GitDesk.Windows\bin\Debug\net10.0-windows\GitDesk.Windows.exe --snapshot $out .
+Copy-Item "$out\*.png" .\docs\screenshots -Force
 ```
+
+输出目录不要放在仓库内：截图程序会先清空目录，若正好瞄准 `docs/screenshots`，打开仓库时这些图片会先被当成「已删除」。
 
 ## 已知限制
 
