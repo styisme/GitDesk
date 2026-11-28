@@ -9,13 +9,13 @@
 
     <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
-            <RowDefinition Height="72"/>
+            <RowDefinition Height="64"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="32"/>
         </Grid.RowDefinitions>
 
         <!-- ── 顶栏 ── -->
-        <Grid Grid.Row="0" Margin="20,0,16,0">
+        <Grid Grid.Row="0" Margin="20,0,20,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -23,19 +23,21 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Image Source="Assets/app-icon.png" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
-                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="GitDesk" FontSize="15" FontFamily="{StaticResource UiFontSemibold}"/>
+                <Image Source="Assets/app-icon.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="GitDesk" FontSize="20" FontFamily="{StaticResource UiFontSemibold}"/>
                     <TextBlock x:Name="RepoPathText" Text="未打开仓库" Style="{StaticResource TinyText}"
-                               Margin="0,2,0,0" MaxWidth="520" TextTrimming="CharacterEllipsis"/>
+                               Margin="0,1,0,0" MaxWidth="520" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
             </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="28,0">
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="26,0">
+                <Border x:Name="BranchPill" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource CardBorderBrush}"
                         BorderThickness="1" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="⑂" FontSize="12" Foreground="{StaticResource AccentBrush}" Margin="0,0,6,0"/>
+                        <Path Data="M4,2 V11 M4,6 C4,8 6,9 8,9 H11 M11,9 V12"
+                              Width="12" Height="12" Stretch="Uniform" Stroke="{StaticResource AccentBrush}"
+                              StrokeThickness="1.3" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <TextBlock x:Name="BranchText" Text="—" FontSize="12"/>
                     </StackPanel>
                 </Border>
@@ -55,45 +57,87 @@
         <!-- ── 主体 ── -->
         <Grid Grid.Row="1" Margin="0,0,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="196"/>
+                <ColumnDefinition Width="216"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <DockPanel Grid.Column="0" Margin="8,4,0,8" LastChildFill="True">
-                <TextBlock DockPanel.Dock="Top" Text="仓库" Margin="18,8,16,6"
-                           FontSize="11" Foreground="{StaticResource TextTertiaryBrush}"/>
-                <StackPanel DockPanel.Dock="Bottom" Margin="10,8,10,6">
+            <DockPanel Grid.Column="0" Margin="8,4,0,10" LastChildFill="True">
+                <TextBlock DockPanel.Dock="Top" Text="仓库" Margin="18,6,16,8"
+                           FontSize="12" Foreground="{StaticResource TextTertiaryBrush}"/>
+                <StackPanel DockPanel.Dock="Bottom" Margin="10,8,10,4">
                     <Button x:Name="RefreshNavButton" Content="刷新当前页" Click="Refresh_Click" Style="{StaticResource GhostButton}"
-                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7" Margin="0,0,0,2"/>
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,7" Margin="0,0,0,2"/>
                     <Button x:Name="CloseNavButton" Content="关闭仓库" Click="CloseRepo_Click" Style="{StaticResource GhostButton}"
-                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7"/>
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="12,7"/>
                 </StackPanel>
-                <ListBox x:Name="NavList" Style="{StaticResource NavList}" SelectionChanged="Nav_SelectionChanged">
-                    <ListBoxItem x:Name="NavStatus" Tag="status">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="▤" Margin="0,0,10,0" Foreground="{StaticResource AccentBrush}"/>
-                            <TextBlock Text="变更"/>
-                        </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem x:Name="NavLog" Tag="log">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="◷" Margin="0,0,10,0" Foreground="{StaticResource AccentBrush}"/>
-                            <TextBlock Text="历史"/>
-                        </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem x:Name="NavBranch" Tag="branch">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="⑂" Margin="0,0,10,0" Foreground="{StaticResource AccentBrush}"/>
-                            <TextBlock Text="分支"/>
-                        </StackPanel>
-                    </ListBoxItem>
-                    <ListBoxItem x:Name="NavRemote" Tag="remote">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="☁" Margin="0,0,10,0" Foreground="{StaticResource AccentBrush}"/>
-                            <TextBlock Text="远程"/>
-                        </StackPanel>
-                    </ListBoxItem>
-                </ListBox>
+                <Grid x:Name="NavHost">
+                    <ListBox x:Name="NavList" Style="{StaticResource NavList}" SelectionChanged="Nav_SelectionChanged">
+                        <ListBoxItem x:Name="NavStatus" Tag="status">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Width="17" Height="17" Stretch="Uniform"
+                                      Data="M3.2,2.2 H9.6 L12.8,5.4 V13.8 H3.2 Z M9.6,2.2 V5.4 H12.8 M5.6,8.2 H10.2 M5.6,10.8 H8.6"
+                                      Stroke="{StaticResource AccentBrush}" StrokeThickness="1.35"
+                                      StrokeLineJoin="Round" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="变更" Margin="11,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </ListBoxItem>
+                        <ListBoxItem x:Name="NavLog" Tag="log">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Width="17" Height="17" Stretch="Uniform"
+                                      Data="M8,2.2 A5.8,5.8 0 1 1 7.95,2.2 M8,4.8 V8.2 L10.4,9.6"
+                                      Stroke="{StaticResource AccentBrush}" StrokeThickness="1.35"
+                                      StrokeLineJoin="Round" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="历史" Margin="11,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </ListBoxItem>
+                        <ListBoxItem x:Name="NavBranch" Tag="branch">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid Grid.Column="0" Width="17" Height="17" VerticalAlignment="Center">
+                                    <Path Data="M4.4,3 V11.5 M4.4,7 C4.4,9 6.2,10 8.2,10 H11 V13"
+                                          Stretch="Uniform" Stroke="{StaticResource AccentBrush}" StrokeThickness="1.3"
+                                          StrokeLineJoin="Round"/>
+                                    <Ellipse Width="3" Height="3" Fill="{StaticResource AccentBrush}"
+                                             HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2.9,1.5,0,0"/>
+                                    <Ellipse Width="3" Height="3" Fill="{StaticResource AccentBrush}"
+                                             HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="2.9,0,0,1.5"/>
+                                    <Ellipse Width="3" Height="3" Fill="{StaticResource AccentBrush}"
+                                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1.9,0.4"/>
+                                </Grid>
+                                <TextBlock Grid.Column="1" Text="分支" Margin="11,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </ListBoxItem>
+                        <ListBoxItem x:Name="NavRemote" Tag="remote">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Width="17" Height="17" Stretch="Uniform"
+                                      Data="M4.5,12 A2.7,2.7 0 0 1 4.5,6.6 A3.8,3.8 0 0 1 12,7.3 A2.5,2.5 0 0 1 11.9,12 Z"
+                                      Stroke="{StaticResource AccentBrush}" StrokeThickness="1.35"
+                                      StrokeLineJoin="Round" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="远程" Margin="11,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </ListBoxItem>
+                    </ListBox>
+                    <Canvas x:Name="NavIndicatorLayer" IsHitTestVisible="False" ClipToBounds="True">
+                        <Border x:Name="NavIndicator" Width="3" Height="0" Canvas.Left="2" Canvas.Top="0"
+                                Background="{StaticResource AccentBrush}" CornerRadius="2" Opacity="0"
+                                Visibility="Collapsed"/>
+                    </Canvas>
+                </Grid>
             </DockPanel>
 
             <Grid Grid.Column="1" Margin="8,0,16,8">

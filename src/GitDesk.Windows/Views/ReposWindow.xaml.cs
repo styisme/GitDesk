@@ -23,6 +23,7 @@ public partial class ReposWindow : Window
         Anim.WindowIn(this);
         RepoList.ItemsSource = _rows;
         LoadRows();
+        Anim.StaggerItems(RepoList, 22, 10);
     }
 
     private void LoadRows()

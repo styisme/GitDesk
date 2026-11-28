@@ -22,6 +22,8 @@ public partial class BranchView : UserControl
         var all = Git.Branches();
         LocalList.ItemsSource = all.Where(b => !b.IsRemote).ToList();
         RemoteList.ItemsSource = all.Where(b => b.IsRemote).ToList();
+        Anim.StaggerItems(LocalList, 24, 8);
+        Anim.StaggerItems(RemoteList, 24, 8);
         LocalHeader.Text = $"本地分支 ({(all.Count(b => !b.IsRemote))})";
         RemoteHeader.Text = $"远程分支 ({all.Count(b => b.IsRemote)})，双击可检出为本地分支";
     }

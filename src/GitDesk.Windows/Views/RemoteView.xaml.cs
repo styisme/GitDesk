@@ -21,6 +21,7 @@ public partial class RemoteView : UserControl
     {
         if (!Git.IsOpen) return;
         RemoteList.ItemsSource = Git.Remotes();
+        Anim.StaggerItems(RemoteList, 24, 8);
         if (RemoteList.SelectedItem is null && RemoteList.Items.Count > 0)
             RemoteList.SelectedIndex = 0;
     }

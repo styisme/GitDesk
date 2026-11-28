@@ -29,6 +29,8 @@ public partial class StatusView : UserControl
 
         StagedList.ItemsSource = _staged;
         UnstagedList.ItemsSource = _unstaged;
+        Anim.StaggerItems(StagedList, 24, 8);
+        Anim.StaggerItems(UnstagedList, 24, 8);
         StagedHeader.Text = $"已暂存 ({_staged.Count})";
         UnstagedHeader.Text = $"未暂存 ({_unstaged.Count})";
 
@@ -56,6 +58,7 @@ public partial class StatusView : UserControl
         DiffHeader.Text = $"{item.Path}  ({item.StatusLabel}{(staged ? " · 暂存区" : " · 工作区")})";
         DiffRenderer.Fill(DiffBox, Git.DiffForPath(item.Path, staged, item.Untracked));
         DiffBox.ScrollToHome();
+        Anim.FadeIn(DiffBox, 170);
     }
 
     private void StagedList_SelectionChanged(object sender, SelectionChangedEventArgs e)

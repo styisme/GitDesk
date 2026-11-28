@@ -2,11 +2,12 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace GitDesk.Windows.Services;
 
 /// <summary>
-/// 轻量动效：窗口淡入、页面切换的上浮淡入、状态文字闪入。
+/// 轻量动效：窗口淡入、页面切换的上浮淡入、列表错峰淡入、状态文字闪入。
 /// 全部遵循系统的“显示动画”开关（SystemParameters.ClientAreaAnimation），关掉动画时直接显示。
 /// </summary>
 public static class Anim
@@ -78,6 +79,56 @@ public static class Anim
             new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(160))) { EasingFunction = ease });
         move.BeginAnimation(TranslateTransform.YProperty,
             new DoubleAnimation(fromY, 0, Normal) { EasingFunction = ease });
+    }
+
+    /// <summary>列表首屏：可视行依次上浮淡入，最多动前 10 行，避免长列表拖沓。</summary>
+    public static void StaggerItems(ItemsControl list, int stepMilliseconds = 24, int maxItems = 10)
+    {
+        if (!Enabled || list is null || list.Items.Count == 0) return;
+
+        list.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            list.UpdateLayout();
+            var count = Math.Min(list.Items.Count, maxItems);
+            for (var i = 0; i < count; i++)
+            {
+                if (list.ItemContainerGenerator.ContainerFromIndex(i) is not FrameworkElement item) continue;
+
+                item.BeginAnimation(UIElement.OpacityProperty, null);
+                item.Opacity = 0;
+                var move = new TranslateTransform(0, 7);
+                item.RenderTransform = move;
+
+                var delay = TimeSpan.FromMilliseconds(i * stepMilliseconds);
+                var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+                var fade = new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(180)))
+                {
+                    BeginTime = delay,
+                    EasingFunction = ease,
+                    FillBehavior = FillBehavior.HoldEnd
+                };
+                var slide = new DoubleAnimation(7, 0, new Duration(TimeSpan.FromMilliseconds(200)))
+                {
+                    BeginTime = delay,
+                    EasingFunction = ease,
+                    FillBehavior = FillBehavior.HoldEnd
+                };
+
+                fade.Completed += (_, _) =>
+                {
+                    item.BeginAnimation(UIElement.OpacityProperty, null);
+                    item.Opacity = 1;
+                };
+                slide.Completed += (_, _) =>
+                {
+                    move.BeginAnimation(TranslateTransform.YProperty, null);
+                    item.RenderTransform = Transform.Identity;
+                };
+
+                item.BeginAnimation(UIElement.OpacityProperty, fade);
+                move.BeginAnimation(TranslateTransform.YProperty, slide);
+            }
+        }));
     }
 
     /// <summary>文字内容更新时轻微闪入，避免状态栏变化太生硬。</summary>

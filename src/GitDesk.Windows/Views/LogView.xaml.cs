@@ -39,6 +39,7 @@ public partial class LogView : UserControl
         var previous = _currentSha;
         _loading = true;
         CommitList.ItemsSource = list;
+        Anim.StaggerItems(CommitList, 20, 10);
         CountText.Text = $"共 {list.Count} 条提交";
         if (previous.Length > 0)
         {
@@ -84,6 +85,7 @@ public partial class LogView : UserControl
             MetaText.Text = $"{_detail.Sha[..8]} · {_detail.Author} · {_detail.When} · 父提交 {_detail.Parents}";
             FilesHeader.Text = $"改动文件 ({_detail.Files.Count})";
             FilesList.ItemsSource = _detail.Files;
+            Anim.StaggerItems(FilesList, 22, 8);
             if (_detail.Files.Count > 0) FilesList.SelectedIndex = 0;
             else
             {
@@ -120,6 +122,7 @@ public partial class LogView : UserControl
         DiffRenderer.Fill(PatchBox, hasPatch ? file.Patch : "（二进制文件或仅属性变更，无文本补丁）");
         TogglePatchHint(!hasPatch);
         PatchBox.ScrollToHome();
+        Anim.FadeIn(PatchBox, 170);
     }
 
     private void CherryPick_Click(object sender, RoutedEventArgs e)

@@ -4,7 +4,10 @@
         Title="设置" Width="520" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{StaticResource BgBrush}">
-    <StackPanel Margin="20">
+    <StackPanel Margin="24,18,24,20">
+        <TextBlock Text="设置" Style="{StaticResource PageTitle}"/>
+        <TextBlock Text="提交身份、HTTPS 与 SSH 凭据" Style="{StaticResource MutedText}"
+                   Margin="0,2,0,16"/>
         <Border x:Name="GitMissingCard" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,16"
                 Visibility="Collapsed">
             <Grid>

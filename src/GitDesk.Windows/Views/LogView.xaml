@@ -1,7 +1,7 @@
 <UserControl x:Class="GitDesk.Windows.Views.LogView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Margin="16,10,0,4">
+    <Grid Margin="24,20,0,8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -34,6 +34,7 @@
             </Grid.ColumnDefinitions>
 
             <ListView x:Name="CommitList" Grid.Column="0" Margin="0,0,12,0" Style="{StaticResource ListCard}"
+                      MaxHeight="560" VerticalAlignment="Top"
                       SelectionChanged="CommitList_SelectionChanged">
                 <ListView.ItemTemplate>
                     <DataTemplate>
@@ -52,7 +53,7 @@
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="176"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
@@ -71,6 +72,7 @@
                     </Grid.RowDefinitions>
                     <TextBlock x:Name="FilesHeader" Grid.Row="0" Text="改动文件" Style="{StaticResource SectionTitle}"/>
                     <ListBox x:Name="FilesList" Grid.Row="1" Style="{StaticResource ListCardBox}"
+                             MaxHeight="176" VerticalAlignment="Top"
                              SelectionChanged="FilesList_SelectionChanged">
                         <ListBox.ItemTemplate>
                             <DataTemplate>

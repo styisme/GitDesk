@@ -2,6 +2,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using GitDesk.Windows.Services;
 using GitDesk.Windows.Views;
 using Microsoft.Win32;
@@ -15,6 +17,8 @@ public partial class MainWindow : Window
     private readonly BranchView _branchView = new();
     private readonly RemoteView _remoteView = new();
     private bool _busy;
+    private double _navBarTop;
+    private double _navBarHeight;
 
     public MainWindow()
     {
@@ -25,6 +29,9 @@ public partial class MainWindow : Window
         UpdateShell();
         if (!GitEnvironment.IsAvailable)
             SetStatus("未安装 Git：SSH 远程与 GitHub 登录已隐藏，可在“设置”里安装");
+
+        Loaded += (_, _) => UpdateNavIndicator(false);
+        NavIndicatorLayer.SizeChanged += (_, _) => UpdateNavIndicator(false);
     }
 
     private static GitService Git => GitService.Current;
@@ -53,6 +60,7 @@ public partial class MainWindow : Window
         var open = Git.IsOpen;
         WelcomePanel.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
         PageHost.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        BranchPill.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         NavList.IsEnabled = open;
         NavList.Opacity = open ? 1.0 : 0.4;
         RefreshNavButton.IsEnabled = open;
@@ -78,7 +86,9 @@ public partial class MainWindow : Window
                 BranchText.Text = "—";
                 AheadBehindText.Text = "";
             }
+            if (NavList.SelectedIndex < 0) NavList.SelectedIndex = 0;
             ShowPage(CurrentPageTag());
+            UpdateNavIndicator(false);
         }
         else
         {
@@ -88,6 +98,7 @@ public partial class MainWindow : Window
             PageHost.Content = null;
             _shownPage = null;
             NavList.SelectedIndex = -1;
+            UpdateNavIndicator(false);
             RenderRecent();
         }
     }
@@ -135,8 +146,74 @@ public partial class MainWindow : Window
 
     private void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        UpdateNavIndicator(true);
         if (!IsLoaded || !Git.IsOpen) return;
         ShowPage(CurrentPageTag());
+    }
+
+    /// <summary>
+    /// 导航蓝条：单一覆盖层在选中项之间滑动，而不是让每个项各自显示/隐藏一条。
+    /// 用 Canvas.Top + Height 动画，跟随项位置与高度；首屏和截图模式直接落位。
+    /// </summary>
+    private void UpdateNavIndicator(bool animate)
+    {
+        if (NavIndicator is null) return;
+
+        if (NavList.SelectedItem is not ListBoxItem item)
+        {
+            if (NavIndicator.Opacity <= 0 && NavIndicator.Visibility != Visibility.Visible) return;
+            if (!Anim.Enabled)
+            {
+                NavIndicator.Opacity = 0;
+                NavIndicator.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                Anim.FadeOut(NavIndicator, () => NavIndicator.Visibility = Visibility.Collapsed, 120);
+            }
+            return;
+        }
+
+        if (NavList.ItemContainerGenerator.ContainerFromItem(item) is not ListBoxItem container ||
+            container.ActualHeight <= 0)
+        {
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => UpdateNavIndicator(animate)));
+            return;
+        }
+
+        var top = container.TransformToAncestor(NavHost)
+            .Transform(new Point(0, 0)).Y + 4;
+        var height = Math.Max(28, container.ActualHeight - 8);
+        var wasVisible = NavIndicator.Visibility == Visibility.Visible && NavIndicator.Opacity > 0.2;
+
+        NavIndicator.Visibility = Visibility.Visible;
+        if (!animate || !Anim.Enabled || !wasVisible)
+        {
+            NavIndicator.BeginAnimation(Canvas.TopProperty, null);
+            NavIndicator.BeginAnimation(FrameworkElement.HeightProperty, null);
+            Canvas.SetTop(NavIndicator, top);
+            NavIndicator.Height = height;
+            NavIndicator.Opacity = 1;
+            _navBarTop = top;
+            _navBarHeight = height;
+            return;
+        }
+
+        var fromTop = _navBarHeight > 0 ? _navBarTop : top;
+        var fromHeight = _navBarHeight > 0 ? _navBarHeight : height;
+        _navBarTop = top;
+        _navBarHeight = height;
+
+        // 先把基础值放到终点，再以 Stop 填充方式从旧位置补间，结束后自然落回终点。
+        Canvas.SetTop(NavIndicator, top);
+        NavIndicator.Height = height;
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var duration = new Duration(TimeSpan.FromMilliseconds(220));
+        NavIndicator.BeginAnimation(Canvas.TopProperty,
+            new DoubleAnimation(fromTop, top, duration) { EasingFunction = ease, FillBehavior = FillBehavior.Stop });
+        NavIndicator.BeginAnimation(FrameworkElement.HeightProperty,
+            new DoubleAnimation(fromHeight, height, duration) { EasingFunction = ease, FillBehavior = FillBehavior.Stop });
+        if (NavIndicator.Opacity < 1) Anim.FadeIn(NavIndicator, 140);
     }
 
     // ── 仓库入口 ──────────────────────────────────────────
