@@ -67,6 +67,7 @@ public sealed class GitService
             ? Path.TrimEndingDirectorySeparator(wd)
             : Path.TrimEndingDirectorySeparator(repo.Info.Path);
         AppSettings.Current.AddRecent(RepoPath);
+        AppSettings.Current.AddManaged(RepoPath);
     }
 
     public void Close()

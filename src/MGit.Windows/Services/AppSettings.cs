@@ -23,6 +23,9 @@ public sealed class AppSettings
 
     public List<string> RecentRepos { get; set; } = new();
 
+    /// <summary>仓库管理页维护的仓库集合（可批量更新/删除），与“最近打开”分开保存。</summary>
+    public List<string> ManagedRepos { get; set; } = new();
+
     private static AppSettings? _current;
     private static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MGit-Windows");
     private static string FilePath => Path.Combine(Dir, "settings.json");
@@ -76,6 +79,41 @@ public sealed class AppSettings
     {
         var removed = RecentRepos.RemoveAll(IsIgnorablePath);
         if (removed > 0) Save();
+    }
+
+    /// <summary>仓库管理：加入一个仓库路径（去重、跳过无效路径）。</summary>
+    public bool AddManaged(string path)
+    {
+        if (IsIgnorablePath(path)) return false;
+        if (ManagedRepos.Any(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase))) return false;
+        ManagedRepos.Add(path);
+        Save();
+        return true;
+    }
+
+    /// <summary>仓库管理：移出列表（不动磁盘文件）。</summary>
+    public void RemoveManaged(string path)
+    {
+        ManagedRepos.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+        RecentRepos.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+        Save();
+    }
+
+    /// <summary>仓库管理页第一次打开时，用“最近打开”补齐列表。</summary>
+    public void EnsureManagedFromRecent()
+    {
+        var added = false;
+        foreach (var p in RecentRepos.ToList())
+            if (AddManagedNoSave(p)) added = true;
+        if (added) Save();
+    }
+
+    private bool AddManagedNoSave(string path)
+    {
+        if (IsIgnorablePath(path)) return false;
+        if (ManagedRepos.Any(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase))) return false;
+        ManagedRepos.Add(path);
+        return true;
     }
 
     public void AddRecent(string path)

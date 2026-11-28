@@ -44,6 +44,7 @@
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="仓库管理" Click="ManageRepos_Click" Style="{StaticResource BaseButton}"/>
                 <Button Content="打开" Click="OpenRepo_Click" Style="{StaticResource BaseButton}"/>
                 <Button Content="克隆" Click="CloneRepo_Click" Style="{StaticResource BaseButton}"/>
                 <Button Content="新建仓库" Click="InitRepo_Click" Style="{StaticResource BaseButton}"/>

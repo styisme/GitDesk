@@ -63,6 +63,19 @@ public static class SnapshotMode
             Capture(settings, Path.Combine(outDir, "06-settings.png"));
             settings.Close();
 
+            // 仓库管理页
+            var repos = new Views.ReposWindow
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -4000,
+                Top = -4000,
+                ShowInTaskbar = false
+            };
+            repos.Show();
+            await Task.Delay(400);
+            Capture(repos, Path.Combine(outDir, "07-repos.png"));
+            repos.Close();
+
             File.WriteAllText(Path.Combine(outDir, "snapshot.log"),
                 $"ok {DateTime.Now:yyyy-MM-dd HH:mm:ss} repo={repo}");
             window.Close();

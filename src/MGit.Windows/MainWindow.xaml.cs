@@ -213,6 +213,12 @@ public partial class MainWindow : Window
         SetStatus("设置已更新");
     }
 
+    private void ManageRepos_Click(object sender, RoutedEventArgs e)
+    {
+        new ReposWindow { Owner = this }.ShowDialog();
+        RenderRecent();
+    }
+
     private void RenderRecent()
     {
         RecentList.ItemsSource = null;
