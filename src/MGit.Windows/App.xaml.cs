@@ -43,8 +43,39 @@ public partial class App : Application
             return;
         }
 
+        EnsureGitSetup();
+
         var window = new MainWindow();
         MainWindow = window;
         window.Show();
+    }
+
+    /// <summary>首次启动检查系统 Git：缺失时询问是否自动安装，用户拒绝后隐藏依赖 Git 的入口。</summary>
+    private static void EnsureGitSetup()
+    {
+        var settings = AppSettings.Current;
+        var info = GitEnvironment.RefreshAndPatchPath();
+
+        if (info.Available)
+        {
+            // 之前拒绝过、后来自己装了 Git：把状态改回来，入口自动恢复。
+            if (!settings.GitSetupAsked || settings.GitInstallDeclined)
+            {
+                settings.GitSetupAsked = true;
+                settings.GitInstallDeclined = false;
+                settings.Save();
+                GitEnvironment.RefreshAndPatchPath();
+            }
+            return;
+        }
+
+        if (settings.GitSetupAsked) return;
+
+        var dlg = new Views.GitSetupWindow(true);
+        dlg.ShowDialog();
+
+        settings.GitSetupAsked = true;
+        settings.GitInstallDeclined = !GitEnvironment.RefreshAndPatchPath().Available;
+        settings.Save();
     }
 }

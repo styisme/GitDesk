@@ -14,17 +14,21 @@ public static class GitHubLogin
     /// <summary>执行登录并返回 (用户名, token)。必须在后台线程调用（会等待用户在浏览器里完成授权）。</summary>
     public static (string User, string Token) SignIn()
     {
+        if (!GitEnvironment.IsAvailable)
+            throw new GitException("没有安装 Git。GitHub 一键登录依赖 Git for Windows，请先在“设置”里安装 Git。");
+
         if (!HasCredentialManager())
             throw new GitException("没有找到 Git Credential Manager。请安装 Git for Windows 并勾选 Git Credential Manager。");
 
         // --browser 让 GCM 打开 GitHub 授权页；--force 允许切换账号
-        var (code, output) = Run("git", new[] { "credential-manager", "github", "login", "--browser", "--force" }, null, 240);
+        var git = GitEnvironment.Executable;
+        var (code, output) = Run(git, new[] { "credential-manager", "github", "login", "--browser", "--force" }, null, 240);
         if (code != 0)
             throw new GitException("GitHub 登录没有完成" + (string.IsNullOrWhiteSpace(output) ? "。" : "：" + Tail(output)));
 
         // 登录成功后凭据已写入 Windows 凭据管理器，用 git credential fill 读回来
         var stdin = $"protocol=https\nhost={Host}\n\n";
-        var (fillCode, fillOut) = Run("git", new[] { "credential", "fill" }, stdin, 60);
+        var (fillCode, fillOut) = Run(git, new[] { "credential", "fill" }, stdin, 60);
         var user = Extract(fillOut, "username");
         var token = Extract(fillOut, "password");
         if (fillCode != 0 || string.IsNullOrEmpty(user) || string.IsNullOrEmpty(token))
@@ -35,9 +39,10 @@ public static class GitHubLogin
 
     private static bool HasCredentialManager()
     {
+        if (GitEnvironment.CredentialManagerPath() is not null) return true;
         try
         {
-            var (code, _) = Run("git", new[] { "credential-manager", "--version" }, null, 20);
+            var (code, _) = Run(GitEnvironment.Executable, new[] { "credential-manager", "--version" }, null, 20);
             return code == 0;
         }
         catch

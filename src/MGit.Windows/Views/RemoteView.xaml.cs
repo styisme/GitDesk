@@ -10,6 +10,8 @@ public partial class RemoteView : UserControl
     public RemoteView()
     {
         InitializeComponent();
+        if (!GitEnvironment.IsAvailable)
+            RemoteHint.Text = "提示：未检测到 Git，SSH 远程（git@…）暂不可用；请改用 HTTPS，或在“设置”里安装 Git。";
     }
 
     private static GitService Git => GitService.Current;

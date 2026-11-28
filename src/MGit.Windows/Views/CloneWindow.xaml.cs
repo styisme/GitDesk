@@ -12,6 +12,7 @@ public partial class CloneWindow : Window
     {
         InitializeComponent();
         Anim.WindowIn(this);
+        if (!GitEnvironment.IsAvailable) SshHint.Visibility = Visibility.Visible;
         UrlBox.Focus();
         UrlBox.CaretIndex = UrlBox.Text.Length;
     }
@@ -35,6 +36,11 @@ public partial class CloneWindow : Window
         if (string.IsNullOrWhiteSpace(target))
         {
             Ui.Info("请选择克隆到的目录");
+            return;
+        }
+        if (GitCli.LooksSsh(url) && !GitEnvironment.IsAvailable)
+        {
+            Ui.Info("SSH 地址需要 Git for Windows。请改用 HTTPS 地址，或在“设置”里安装 Git。");
             return;
         }
 

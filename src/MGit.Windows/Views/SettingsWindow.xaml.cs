@@ -19,6 +19,27 @@ public partial class SettingsWindow : Window
         SshKeyBox.Text = s.SshPrivateKeyPath;
         SshPubBox.Text = s.SshPublicKeyPath;
         SshPassBox.Password = s.SshPassphrase;
+        RefreshGitState();
+    }
+
+    /// <summary>没有 Git 时隐藏依赖它的入口；装好后自动恢复。</summary>
+    private void RefreshGitState()
+    {
+        var info = GitEnvironment.RefreshAndPatchPath();
+        GitMissingCard.Visibility = info.Available ? Visibility.Collapsed : Visibility.Visible;
+        GitReadyText.Visibility = info.Available ? Visibility.Visible : Visibility.Collapsed;
+        GitReadyText.Text = info.Display;
+        GitHubSection.Visibility = info.Available ? Visibility.Visible : Visibility.Collapsed;
+        SshSection.Visibility = info.Available ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void InstallGit_Click(object sender, RoutedEventArgs e)
+    {
+        new GitSetupWindow(false) { Owner = this }.ShowDialog();
+        RefreshGitState();
+        AppSettings.Current.GitSetupAsked = true;
+        AppSettings.Current.GitInstallDeclined = !GitEnvironment.IsAvailable;
+        AppSettings.Current.Save();
     }
 
     private void PickSshKey_Click(object sender, RoutedEventArgs e)

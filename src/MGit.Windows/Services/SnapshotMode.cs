@@ -76,6 +76,22 @@ public static class SnapshotMode
             Capture(repos, Path.Combine(outDir, "07-repos.png"));
             repos.Close();
 
+            // 没有 Git 时的安装引导（用 MGIT_NO_GIT=1 预览/截图）
+            if (!GitEnvironment.IsAvailable)
+            {
+                var setup = new Views.GitSetupWindow(true)
+                {
+                    WindowStartupLocation = WindowStartupLocation.Manual,
+                    Left = -4000,
+                    Top = -4000,
+                    ShowInTaskbar = false
+                };
+                setup.Show();
+                await Task.Delay(400);
+                Capture(setup, Path.Combine(outDir, "08-git-setup.png"));
+                setup.Close();
+            }
+
             File.WriteAllText(Path.Combine(outDir, "snapshot.log"),
                 $"ok {DateTime.Now:yyyy-MM-dd HH:mm:ss} repo={repo}");
             window.Close();

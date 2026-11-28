@@ -24,7 +24,10 @@ internal static class GitCli
 
     public static string Run(string? workDir, string[] args, Action<string>? onLine = null, int timeoutSeconds = 600)
     {
-        var psi = new ProcessStartInfo("git")
+        if (!GitEnvironment.IsAvailable)
+            throw new GitException("需要 Git for Windows 才能进行 SSH 传输。请在“设置”里安装 Git，或改用 HTTPS 地址。");
+
+        var psi = new ProcessStartInfo(GitEnvironment.Executable)
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,

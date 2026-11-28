@@ -23,6 +23,8 @@ public partial class MainWindow : Window
         RenderRecent();
         NavList.SelectedIndex = 0;
         UpdateShell();
+        if (!GitEnvironment.IsAvailable)
+            SetStatus("未安装 Git：SSH 远程与 GitHub 登录已隐藏，可在“设置”里安装");
     }
 
     private static GitService Git => GitService.Current;

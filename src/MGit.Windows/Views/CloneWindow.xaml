@@ -7,6 +7,9 @@
     <StackPanel Margin="20">
         <TextBlock Text="远程仓库地址" Style="{StaticResource SectionTitle}"/>
         <TextBox x:Name="UrlBox" Text="https://github.com/"/>
+        <TextBlock x:Name="SshHint" Style="{StaticResource TinyText}" TextWrapping="Wrap" Margin="0,6,0,0"
+                   Visibility="Collapsed"
+                   Text="未安装 Git：SSH 地址（git@…）暂时无法克隆，请改用 HTTPS，或在“设置”里安装 Git。"/>
 
         <TextBlock Text="克隆到目录" Style="{StaticResource SectionTitle}" Margin="0,14,0,6"/>
         <Grid>

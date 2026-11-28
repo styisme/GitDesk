@@ -26,6 +26,11 @@ public sealed class AppSettings
     /// <summary>仓库管理页维护的仓库集合（可批量更新/删除），与“最近打开”分开保存。</summary>
     public List<string> ManagedRepos { get; set; } = new();
 
+    /// <summary>是否已经询问过“要不要安装 Git”，避免每次启动都弹窗。</summary>
+    public bool GitSetupAsked { get; set; }
+    /// <summary>用户选择了暂不安装；只用于界面提示，实际能力仍以运行时探测为准。</summary>
+    public bool GitInstallDeclined { get; set; }
+
     private static AppSettings? _current;
     private static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MGit-Windows");
     private static string FilePath => Path.Combine(Dir, "settings.json");
