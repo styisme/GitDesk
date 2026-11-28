@@ -37,6 +37,12 @@ public partial class App : Application
             return;
         }
 
+        if (e.Args.Length >= 2 && e.Args[0] == "--snapshot")
+        {
+            Services.SnapshotMode.Run(e.Args[1], e.Args.Length >= 3 ? e.Args[2] : null);
+            return;
+        }
+
         var window = new MainWindow();
         MainWindow = window;
         window.Show();

@@ -26,6 +26,22 @@ public partial class MainWindow : Window
 
     private static GitService Git => GitService.Current;
 
+    /// <summary>供离屏渲染/脚本调用：直接打开并刷新。</summary>
+    public void OpenRepository(string path)
+    {
+        Git.Open(path);
+        SetStatus("已打开 " + Git.RepoPath);
+        UpdateShell();
+    }
+
+    /// <summary>供离屏渲染/脚本调用：切到指定页面。</summary>
+    public void SelectPage(string tag)
+    {
+        var item = NavList.Items.OfType<ListBoxItem>().FirstOrDefault(i => (i.Tag as string) == tag);
+        if (item is not null) NavList.SelectedItem = item;
+        ShowPage(tag);
+    }
+
     // ── 界面状态 ──────────────────────────────────────────
 
     /// <summary>仓库打开/关闭后整体刷新：欢迎页、顶栏、当前页。</summary>
@@ -35,6 +51,9 @@ public partial class MainWindow : Window
         WelcomePanel.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
         PageHost.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         NavList.IsEnabled = open;
+        NavList.Opacity = open ? 1.0 : 0.4;
+        RefreshNavButton.IsEnabled = open;
+        CloseNavButton.IsEnabled = open;
 
         if (open)
         {
@@ -45,7 +64,11 @@ public partial class MainWindow : Window
                 BranchText.Text = snap.Branch;
                 AheadBehindText.Text = snap.Detached
                     ? "游离 HEAD"
-                    : $"↑{snap.Ahead} ↓{snap.Behind}" + (snap.Ahead + snap.Behind == 0 ? "（与上游同步）" : "");
+                    : !snap.HasUpstream
+                        ? "无上游分支"
+                        : snap.Ahead + snap.Behind == 0
+                            ? "与上游同步"
+                            : $"领先 {snap.Ahead} · 落后 {snap.Behind}";
             }
             catch
             {
@@ -60,6 +83,7 @@ public partial class MainWindow : Window
             BranchText.Text = "—";
             AheadBehindText.Text = "";
             PageHost.Content = null;
+            NavList.SelectedIndex = -1;
             RenderRecent();
         }
     }

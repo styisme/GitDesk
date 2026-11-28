@@ -25,7 +25,7 @@ public sealed record BranchItem(string FriendlyName, string TipSha, string TipSu
 public sealed record RemoteItem(string Name, string Url, string PushUrl);
 
 /// <summary>仓库顶部的状态栏快照。</summary>
-public sealed record RepoSnapshot(string Path, string Branch, int Ahead, int Behind, bool Detached);
+public sealed record RepoSnapshot(string Path, string Branch, int Ahead, int Behind, bool Detached, bool HasUpstream);
 
 /// <summary>可预期的业务错误（用于给用户看友好提示，而不是抛原始 libgit2 报错）。</summary>
 public sealed class GitException : Exception
@@ -609,8 +609,9 @@ public sealed class GitService
         var ahead = head.TrackingDetails.AheadBy ?? 0;
         var behind = head.TrackingDetails.BehindBy ?? 0;
         var detached = Repo.Info.IsHeadDetached;
+        var hasUpstream = !detached && head.TrackedBranch is not null;
         var name = detached ? $"（游离 HEAD {head.Tip?.Sha[..Math.Min(8, head.Tip?.Sha.Length ?? 0)]}）" : head.FriendlyName;
-        return new RepoSnapshot(RepoPath ?? "", name, ahead, behind, detached);
+        return new RepoSnapshot(RepoPath ?? "", name, ahead, behind, detached, hasUpstream);
     }
 }
 

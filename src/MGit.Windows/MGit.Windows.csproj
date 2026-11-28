@@ -6,10 +6,20 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <AssemblyTitle>MGit for Windows</AssemblyTitle>
+    <Product>MGit for Windows</Product>
+    <Version>0.2.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="LibGit2Sharp" Version="0.32.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 图标同时作为 WPF 资源，供窗口标题栏 / 顶栏 Logo 使用 -->
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\app-icon.png" />
   </ItemGroup>
 
 </Project>

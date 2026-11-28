@@ -47,9 +47,55 @@ public partial class LogView : UserControl
         }
         if (CommitList.SelectedItem is null && list.Count > 0) CommitList.SelectedIndex = 0;
         _loading = false;
+
+        // 选中动作在 _loading 期间被跳过了，这里补一次详情加载，避免右侧空白
+        if (CommitList.SelectedItem is CommitItem current) ShowDetail(current);
+        else ClearDetail();
     }
 
-    private void FilterBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
+    private void FilterBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (FilterHint is not null)
+            FilterHint.Visibility = FilterBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ApplyFilter();
+    }
+
+    private void ClearDetail()
+    {
+        _detail = null;
+        _currentSha = "";
+        CherryPickButton.IsEnabled = false;
+        MessageText.Text = "";
+        MetaText.Text = "";
+        FilesHeader.Text = "改动文件";
+        FilesList.ItemsSource = null;
+        DiffRenderer.Fill(PatchBox, "");
+        TogglePatchHint(true);
+    }
+
+    private void ShowDetail(CommitItem item)
+    {
+        _currentSha = item.Sha;
+        CherryPickButton.IsEnabled = true;
+        try
+        {
+            _detail = Git.Detail(item.Sha);
+            MessageText.Text = _detail.Message;
+            MetaText.Text = $"{_detail.Sha[..8]} · {_detail.Author} · {_detail.When} · 父提交 {_detail.Parents}";
+            FilesHeader.Text = $"改动文件 ({_detail.Files.Count})";
+            FilesList.ItemsSource = _detail.Files;
+            if (_detail.Files.Count > 0) FilesList.SelectedIndex = 0;
+            else
+            {
+                DiffRenderer.Fill(PatchBox, "");
+                TogglePatchHint(true);
+            }
+        }
+        catch (Exception ex)
+        {
+            Ui.ShowError(ex);
+        }
+    }
 
     private void Refresh_Click(object sender, RoutedEventArgs e)
     {
@@ -60,35 +106,19 @@ public partial class LogView : UserControl
     private void CommitList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_loading) return;
-        if (CommitList.SelectedItem is not CommitItem item)
-        {
-            CherryPickButton.IsEnabled = false;
-            return;
-        }
-
-        _currentSha = item.Sha;
-        CherryPickButton.IsEnabled = true;
-        try
-        {
-            _detail = Git.Detail(item.Sha);
-            MessageText.Text = _detail.Message;
-            MetaText.Text = $"{_detail.Sha[..8]} · {_detail.Author} · {_detail.When} · 父提交 {_detail.Parents}";
-            FilesHeader.Text = $"改动文件 ({_detail.Files.Count})";
-            FilesList.ItemsSource = _detail.Files;
-            PatchBox.Text = _detail.Files.Count == 0 ? "（本次提交没有文件改动）" : "";
-        }
-        catch (Exception ex)
-        {
-            Ui.ShowError(ex);
-        }
+        if (CommitList.SelectedItem is CommitItem item) ShowDetail(item);
+        else ClearDetail();
     }
+
+    private void TogglePatchHint(bool show) =>
+        PatchHint.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 
     private void FilesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (FilesList.SelectedItem is not FileChange file) return;
-        PatchBox.Text = string.IsNullOrWhiteSpace(file.Patch)
-            ? "（二进制文件或仅属性变更，无文本补丁）"
-            : file.Patch;
+        var hasPatch = !string.IsNullOrWhiteSpace(file.Patch);
+        DiffRenderer.Fill(PatchBox, hasPatch ? file.Patch : "（二进制文件或仅属性变更，无文本补丁）");
+        TogglePatchHint(!hasPatch);
         PatchBox.ScrollToHome();
     }
 

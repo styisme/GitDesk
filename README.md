@@ -54,8 +54,11 @@ src/MGit.Windows/
 │   ├── CloneWindow            # 克隆对话框（进度）
 │   ├── SettingsWindow         # 设置
 │   ├── PromptWindow           # 通用单行输入
+│   ├── DiffRenderer.cs        # 行级 diff 上色（RichTextBox）
 │   └── Ui.cs                  # 统一错误提示
-└── Themes/Theme.xaml          # 深色主题（Material Dark 方向的 MGit 风格）
+├── Assets/                    # app.ico / app-icon.png（exe 与窗口图标）
+├── Services/SnapshotMode.cs   # --snapshot 离屏截图，用于视觉自检
+└── Themes/Theme.xaml          # 浅色 Fluent 主题（对齐 Win11 计算器观感）
 ```
 
 设计要点：
@@ -80,6 +83,29 @@ dotnet run --project src\MGit.Windows -- --selftest "C:\path\to\some\repo" selft
 ```
 
 配置保存在 `%APPDATA%\MGit-Windows\settings.json`（提交身份、HTTPS 凭据、SSH 私钥路径、最近仓库）。
+
+## 怎么用
+
+1. **打开仓库**：欢迎页点「打开本地仓库」，选一个含 `.git` 的目录（或子目录）；也可以从「最近打开」双击。
+2. **克隆**：点「克隆远程仓库」，填 HTTPS/SSH 地址与目标目录；HTTPS 私有库的 token 先在「设置」里填 Username / Password（token 当密码）。
+3. **看改动**：左栏「变更」分为已暂存 / 未暂存两栏，双击文件即可暂存或取消暂存；选中文件右侧显示行级 diff。
+4. **提交**：在底部「提交信息」写提交说明，点「提交」；「提交并推送」会一并推送当前分支及其上游。
+5. **历史 / 分支 / 远程**：历史页选中提交看详情与补丁，可「拣选此提交」；分支页可新建、切换、合并、删除、检出远程分支；远程页做 fetch / pull / push。
+6. **图标**：exe 图标由 `ApplicationIcon` 嵌入 `Assets/app.ico`，窗口和顶栏用 `app-icon.png`；重新编译后如果资源管理器还显示旧图标，是 Windows 图标缓存，重启资源管理器或换个目录即可看到。
+
+界面截图（`--snapshot` 离屏渲染，非桌面截屏）：
+
+![欢迎页](docs/screenshots/01-welcome.png)
+![变更页](docs/screenshots/02-status.png)
+![历史页](docs/screenshots/03-log.png)
+
+## 视觉自检
+
+不需要桌面授权也能检查界面：`--snapshot <输出目录> [仓库路径]` 会把欢迎/变更/历史/分支/远程五个页面依次离屏渲染成 PNG，并写 `snapshot.log`。
+
+```powershell
+.\src\MGit.Windows\bin\Debug\net10.0-windows\MGit.Windows.exe --snapshot .\docs\screenshots .
+```
 
 ## 已知限制
 

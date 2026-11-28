@@ -36,20 +36,25 @@ public partial class StatusView : UserControl
         HintText.Text = total == 0
             ? "工作区干净，没有需要提交的改动"
             : $"共 {total} 项改动 · 双击文件可快速暂存/取消暂存";
+        StagedEmptyHint.Visibility = _staged.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        UnstagedEmptyHint.Visibility = _unstaged.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        DiffHint.Visibility = Visibility.Visible;
         DiffHeader.Text = "差异";
-        DiffBox.Text = total == 0 ? "" : "在左侧选择一个文件查看差异";
+        DiffRenderer.Fill(DiffBox, "", emptyText: null);
     }
 
     private void LoadDiff(ChangeItem? item, bool staged)
     {
         if (item is null)
         {
-            DiffBox.Text = "在左侧选择一个文件查看差异";
+            DiffRenderer.Fill(DiffBox, "", emptyText: null);
+            DiffHint.Visibility = Visibility.Visible;
             DiffHeader.Text = "差异";
             return;
         }
+        DiffHint.Visibility = Visibility.Collapsed;
         DiffHeader.Text = $"{item.Path}  ({item.StatusLabel}{(staged ? " · 暂存区" : " · 工作区")})";
-        DiffBox.Text = Git.DiffForPath(item.Path, staged, item.Untracked);
+        DiffRenderer.Fill(DiffBox, Git.DiffForPath(item.Path, staged, item.Untracked));
         DiffBox.ScrollToHome();
     }
 
