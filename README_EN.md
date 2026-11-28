@@ -15,7 +15,7 @@ Git work is provided by libgit2 (LibGit2Sharp 0.32). HTTPS uses libgit2 directly
 
 ## AI disclosure
 
-This project is developed with AI assistance. AI helps draft and iterate code, UI, and documentation. Requirements, real Windows testing, installer acceptance, and release decisions are handled by the maintainer. See [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md).
+This project is developed with AI assistance. AI helps draft and iterate code, UI, and documentation. Requirements, real Windows testing, installer acceptance, and release decisions are handled by the maintainer. See [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) for scope; development rules are in [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md) (Chinese).
 
 Current version: **0.4.0**. History: [CHANGELOG.md](CHANGELOG.md).
 
@@ -96,6 +96,7 @@ The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults
 - [docs/USER_GUIDE_en.md](docs/USER_GUIDE_en.md) / [docs/USER_GUIDE_zh.md](docs/USER_GUIDE_zh.md)
 - [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) / [CONTRIBUTING.md](CONTRIBUTING.md)
 - [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md)
+- [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md)
 - [docs/DEVELOPMENT_CONSTRAINTS.md](docs/DEVELOPMENT_CONSTRAINTS.md)
 
 ## License

@@ -59,4 +59,4 @@ The installer is self-contained `win-x64` and does not require .NET on the targe
 
 ## AI involvement
 
-AI-assisted development is welcome, but the contributor is responsible: understand the change, run the tests, and make sure no token, private key, or local path is committed. See [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md).
+AI-assisted development is welcome, but the contributor is responsible: understand the change, run the tests, and make sure no token, private key, or local path is committed. See [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) for scope and [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md) for generation, review, and verification rules (Chinese).

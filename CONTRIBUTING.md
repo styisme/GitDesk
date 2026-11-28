@@ -61,4 +61,4 @@ pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 
 ## AI 参与
 
-本项目允许 AI 辅助开发，但提交者必须对代码负责：读懂改动、跑过自测、确认没有把 token、私钥或本机路径带进仓库。AI 参与范围见 [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md)。
+本项目允许 AI 辅助开发，但提交者必须对代码负责：读懂改动、跑过自测、确认没有把 token、私钥或本机路径带进仓库。AI 参与范围见 [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md)，生成、审阅和验证规则见 [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md)。

@@ -15,7 +15,7 @@
 
 ## AI 生成声明
 
-本项目由 AI 辅助开发。AI 参与代码、界面与文档的起草和迭代；需求定义、Windows 真机验证、安装包验收与发布决策由维护者负责。详细范围见 [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md)。
+本项目由 AI 辅助开发。AI 参与代码、界面与文档的起草和迭代；需求定义、Windows 真机验证、安装包验收与发布决策由维护者负责。详细范围见 [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md)，开发规则见 [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md)。
 
 ## 版本
 
@@ -179,6 +179,7 @@ Copy-Item "$out\*.png" .\docs\screenshots -Force
 - [CONTRIBUTING.md](CONTRIBUTING.md) / [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) —— 贡献指南与提交规范
 - [docs/USER_GUIDE_zh.md](docs/USER_GUIDE_zh.md) / [docs/USER_GUIDE_en.md](docs/USER_GUIDE_en.md) —— 完整使用手册
 - [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) —— AI 参与范围与人工验收说明
+- [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md) —— AI 生成、审阅、验证与披露规则
 - [docs/DEVELOPMENT_CONSTRAINTS.md](docs/DEVELOPMENT_CONSTRAINTS.md) —— 开发环境、测试与已知技术约束
 
 ## 许可
