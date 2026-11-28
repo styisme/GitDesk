@@ -1,0 +1,142 @@
+﻿<Window x:Class="MGit.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MGit for Windows" Height="820" Width="1260" MinHeight="600" MinWidth="980"
+        Background="{StaticResource BgBrush}" WindowStartupLocation="CenterScreen"
+        TextOptions.TextFormattingMode="Display">
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="64"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── 顶栏：仓库信息 + 全局操作 ── -->
+        <Border Grid.Row="0" Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+            <Grid Margin="16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource AccentDarkBrush}">
+                        <TextBlock Text="M" FontSize="19" FontWeight="Bold" Foreground="#F2FFF9"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="MGit for Windows" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="RepoPathText" Text="未打开仓库" Style="{StaticResource MutedText}"
+                                   MaxWidth="460" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0">
+                    <Border Background="#28313A" CornerRadius="11" Padding="10,3" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⑂" FontSize="13" Foreground="{StaticResource AccentBrush}" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="BranchText" Text="—" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="AheadBehindText" Text="" Style="{StaticResource MutedText}" Margin="10,0,0,0"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="打开" Click="OpenRepo_Click" Style="{StaticResource BaseButton}"/>
+                    <Button Content="克隆" Click="CloneRepo_Click" Style="{StaticResource BaseButton}"/>
+                    <Button Content="新建仓库" Click="InitRepo_Click" Style="{StaticResource BaseButton}"/>
+                    <Button Content="设置" Click="Settings_Click" Style="{StaticResource BaseButton}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ── 主体：左导航 + 页面 ── -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="182"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{StaticResource PanelBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+                <DockPanel LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Top" Text="仓库" Style="{StaticResource SectionTitle}" Margin="18,16,18,8"/>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="14,10,14,14">
+                        <Button Content="刷新当前页" Click="Refresh_Click" Style="{StaticResource BaseButton}" Margin="0,0,0,6"/>
+                        <Button Content="关闭仓库" Click="CloseRepo_Click" Style="{StaticResource BaseButton}" Margin="0"/>
+                    </StackPanel>
+                    <ListBox x:Name="NavList" Background="Transparent" BorderThickness="0"
+                             SelectionChanged="Nav_SelectionChanged" Margin="8,0">
+                        <ListBoxItem x:Name="NavStatus" Tag="status">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="◧" Margin="0,0,8,0" Foreground="{StaticResource AccentBrush}"/>
+                                <TextBlock Text="变更"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem x:Name="NavLog" Tag="log">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="◷" Margin="0,0,8,0" Foreground="{StaticResource AccentBrush}"/>
+                                <TextBlock Text="历史"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem x:Name="NavBranch" Tag="branch">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="⑂" Margin="0,0,8,0" Foreground="{StaticResource AccentBrush}"/>
+                                <TextBlock Text="分支"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem x:Name="NavRemote" Tag="remote">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="☁" Margin="0,0,8,0" Foreground="{StaticResource AccentBrush}"/>
+                                <TextBlock Text="远程"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <Grid Grid.Column="1" Margin="1,0,0,0">
+                <!-- 欢迎页：没有打开仓库时显示 -->
+                <Grid x:Name="WelcomePanel" Background="{StaticResource BgBrush}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="520">
+                        <Border Width="56" Height="56" CornerRadius="14" Background="{StaticResource AccentDarkBrush}"
+                                HorizontalAlignment="Center">
+                            <TextBlock Text="M" FontSize="30" FontWeight="Bold" Foreground="#F2FFF9"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="MGit for Windows" FontSize="24" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" Margin="0,16,0,4"/>
+                        <TextBlock Text="Android 版 MGit 的 .NET 移植：基于 LibGit2Sharp 的原生 Windows Git 客户端"
+                                   Style="{StaticResource MutedText}" FontSize="12"
+                                   HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+                            <Button Content="打开本地仓库" Click="OpenRepo_Click" Style="{StaticResource PrimaryButton}" Padding="16,8"/>
+                            <Button Content="克隆远程仓库" Click="CloneRepo_Click" Style="{StaticResource BaseButton}" Padding="16,8"/>
+                            <Button Content="初始化新仓库" Click="InitRepo_Click" Style="{StaticResource BaseButton}" Padding="16,8"/>
+                        </StackPanel>
+                        <TextBlock Text="最近打开" Style="{StaticResource SectionTitle}" Margin="0,28,0,8"/>
+                        <ListBox x:Name="RecentList" Height="180" MouseDoubleClick="RecentList_MouseDoubleClick"/>
+                    </StackPanel>
+                </Grid>
+
+                <ContentControl x:Name="PageHost" Visibility="Collapsed"/>
+            </Grid>
+        </Grid>
+
+        <!-- ── 底部状态条 ── -->
+        <Border Grid.Row="2" Background="{StaticResource PanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+            <Grid Margin="14,0">
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" Style="{StaticResource MutedText}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="BusyText" Style="{StaticResource MutedText}" Margin="0,0,8,0"/>
+                    <ProgressBar x:Name="BusyBar" Width="140" IsIndeterminate="True" Visibility="Collapsed"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,102 @@
+using System.Windows;
+using System.Windows.Controls;
+using MGit.Windows.Services;
+
+namespace MGit.Windows.Views;
+
+/// <summary>“历史”页：对应 MGit 的 LogFragment —— 提交列表 + 提交详情 + 单文件 diff。</summary>
+public partial class LogView : UserControl
+{
+    private List<CommitItem> _all = new();
+    private CommitDetail? _detail;
+    private string _currentSha = "";
+    private bool _loading;
+
+    public LogView()
+    {
+        InitializeComponent();
+    }
+
+    private static GitService Git => GitService.Current;
+    private MainWindow? Host => Window.GetWindow(this) as MainWindow;
+
+    public void RefreshData()
+    {
+        if (!Git.IsOpen) return;
+        _all = Git.Log(300);
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        var keyword = FilterBox.Text.Trim();
+        var list = keyword.Length == 0
+            ? _all
+            : _all.Where(c => c.Summary.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                              || c.Author.Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                              || c.Sha.StartsWith(keyword, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        var previous = _currentSha;
+        _loading = true;
+        CommitList.ItemsSource = list;
+        CountText.Text = $"共 {list.Count} 条提交";
+        if (previous.Length > 0)
+        {
+            var restore = list.FirstOrDefault(c => c.Sha == previous);
+            if (restore is not null) CommitList.SelectedItem = restore;
+        }
+        if (CommitList.SelectedItem is null && list.Count > 0) CommitList.SelectedIndex = 0;
+        _loading = false;
+    }
+
+    private void FilterBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
+
+    private void Refresh_Click(object sender, RoutedEventArgs e)
+    {
+        try { RefreshData(); Host?.UpdateShell(); }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
+
+    private void CommitList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        if (CommitList.SelectedItem is not CommitItem item)
+        {
+            CherryPickButton.IsEnabled = false;
+            return;
+        }
+
+        _currentSha = item.Sha;
+        CherryPickButton.IsEnabled = true;
+        try
+        {
+            _detail = Git.Detail(item.Sha);
+            MessageText.Text = _detail.Message;
+            MetaText.Text = $"{_detail.Sha[..8]} · {_detail.Author} · {_detail.When} · 父提交 {_detail.Parents}";
+            FilesHeader.Text = $"改动文件 ({_detail.Files.Count})";
+            FilesList.ItemsSource = _detail.Files;
+            PatchBox.Text = _detail.Files.Count == 0 ? "（本次提交没有文件改动）" : "";
+        }
+        catch (Exception ex)
+        {
+            Ui.ShowError(ex);
+        }
+    }
+
+    private void FilesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (FilesList.SelectedItem is not FileChange file) return;
+        PatchBox.Text = string.IsNullOrWhiteSpace(file.Patch)
+            ? "（二进制文件或仅属性变更，无文本补丁）"
+            : file.Patch;
+        PatchBox.ScrollToHome();
+    }
+
+    private void CherryPick_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detail is null) return;
+        if (!Ui.Confirm($"把提交 {_detail.Sha[..8]} 拣选到当前分支？")) return;
+
+        _ = Host?.RunBackgroundAsync("正在拣选…", () => Git.CherryPick(_detail.Sha), RefreshData);
+    }
+}

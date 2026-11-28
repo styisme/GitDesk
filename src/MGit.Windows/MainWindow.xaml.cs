@@ -1,0 +1,244 @@
+﻿using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using MGit.Windows.Services;
+using MGit.Windows.Views;
+using Microsoft.Win32;
+
+namespace MGit.Windows;
+
+public partial class MainWindow : Window
+{
+    private readonly StatusView _statusView = new();
+    private readonly LogView _logView = new();
+    private readonly BranchView _branchView = new();
+    private readonly RemoteView _remoteView = new();
+    private bool _busy;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        RenderRecent();
+        NavList.SelectedIndex = 0;
+        UpdateShell();
+    }
+
+    private static GitService Git => GitService.Current;
+
+    // ── 界面状态 ──────────────────────────────────────────
+
+    /// <summary>仓库打开/关闭后整体刷新：欢迎页、顶栏、当前页。</summary>
+    public void UpdateShell()
+    {
+        var open = Git.IsOpen;
+        WelcomePanel.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
+        PageHost.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        NavList.IsEnabled = open;
+
+        if (open)
+        {
+            RepoPathText.Text = Git.RepoPath;
+            try
+            {
+                var snap = Git.Snapshot();
+                BranchText.Text = snap.Branch;
+                AheadBehindText.Text = snap.Detached
+                    ? "游离 HEAD"
+                    : $"↑{snap.Ahead} ↓{snap.Behind}" + (snap.Ahead + snap.Behind == 0 ? "（与上游同步）" : "");
+            }
+            catch
+            {
+                BranchText.Text = "—";
+                AheadBehindText.Text = "";
+            }
+            ShowPage(CurrentPageTag());
+        }
+        else
+        {
+            RepoPathText.Text = "未打开仓库";
+            BranchText.Text = "—";
+            AheadBehindText.Text = "";
+            PageHost.Content = null;
+            RenderRecent();
+        }
+    }
+
+    private string CurrentPageTag() =>
+        (NavList.SelectedItem as ListBoxItem)?.Tag as string ?? "status";
+
+    private void ShowPage(string tag)
+    {
+        if (!Git.IsOpen) return;
+
+        var page = tag switch
+        {
+            "log" => (FrameworkElement)_logView,
+            "branch" => _branchView,
+            "remote" => _remoteView,
+            _ => _statusView
+        };
+
+        PageHost.Content = page;
+        try
+        {
+            switch (tag)
+            {
+                case "log": _logView.RefreshData(); break;
+                case "branch": _branchView.RefreshData(); break;
+                case "remote": _remoteView.RefreshData(); break;
+                default: _statusView.RefreshData(); break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Ui.ShowError(ex);
+        }
+    }
+
+    private void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || !Git.IsOpen) return;
+        ShowPage(CurrentPageTag());
+    }
+
+    // ── 仓库入口 ──────────────────────────────────────────
+
+    private void OpenRepo_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFolderDialog { Title = "选择 Git 仓库（包含 .git 的目录）" };
+        if (dlg.ShowDialog(this) != true) return;
+        OpenPath(dlg.FolderName);
+    }
+
+    private void OpenPath(string path)
+    {
+        try
+        {
+            if (!GitService.IsRepository(path))
+            {
+                var r = MessageBox.Show(this, $"“{path}” 不是一个 Git 仓库，是否在此初始化一个新仓库？",
+                    "MGit for Windows", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (r != MessageBoxResult.Yes) return;
+                Git.Init(path);
+            }
+            else
+            {
+                Git.Open(path);
+            }
+
+            SetStatus("已打开 " + Git.RepoPath);
+            UpdateShell();
+        }
+        catch (Exception ex)
+        {
+            Ui.ShowError(ex);
+        }
+    }
+
+    private void InitRepo_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFolderDialog { Title = "选择要初始化的目录" };
+        if (dlg.ShowDialog(this) != true) return;
+
+        try
+        {
+            Git.Init(dlg.FolderName);
+            SetStatus("已初始化 " + Git.RepoPath);
+            UpdateShell();
+        }
+        catch (Exception ex)
+        {
+            Ui.ShowError(ex);
+        }
+    }
+
+    private void CloneRepo_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new CloneWindow { Owner = this };
+        if (dlg.ShowDialog() == true)
+        {
+            SetStatus("已克隆 " + Git.RepoPath);
+            UpdateShell();
+        }
+    }
+
+    private void CloseRepo_Click(object sender, RoutedEventArgs e)
+    {
+        Git.Close();
+        SetStatus("已关闭仓库");
+        UpdateShell();
+    }
+
+    private void Refresh_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            UpdateShell();
+            SetStatus("已刷新");
+        }
+        catch (Exception ex)
+        {
+            Ui.ShowError(ex);
+        }
+    }
+
+    private void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        new SettingsWindow { Owner = this }.ShowDialog();
+        SetStatus("设置已更新");
+    }
+
+    private void RenderRecent()
+    {
+        RecentList.ItemsSource = null;
+        var items = AppSettings.Current.RecentRepos
+            .Where(p => !string.IsNullOrWhiteSpace(p))
+            .Select(p => Directory.Exists(p) ? p : p + "  （目录已不存在）")
+            .ToList();
+        RecentList.ItemsSource = items.Count > 0
+            ? items
+            : new List<string> { "（暂无记录，先打开或克隆一个仓库）" };
+    }
+
+    private void RecentList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (RecentList.SelectedItem is not string s) return;
+        var path = s.Replace("  （目录已不存在）", "");
+        if (Directory.Exists(path)) OpenPath(path);
+    }
+
+    // ── 后台任务与状态条 ──────────────────────────────────
+
+    /// <summary>把耗时操作丢到线程池，期间禁用界面并显示忙碌条。</summary>
+    public async Task RunBackgroundAsync(string busyText, Func<string> work, Action? onComplete = null)
+    {
+        SetBusy(true, busyText);
+        try
+        {
+            var msg = await Task.Run(work);
+            SetStatus(msg);
+            onComplete?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            Ui.ShowError(ex);
+        }
+        finally
+        {
+            SetBusy(false);
+            try { UpdateShell(); } catch { /* 仓库可能已被关闭 */ }
+        }
+    }
+
+    public void SetBusy(bool busy, string text = "")
+    {
+        _busy = busy;
+        RootGrid.IsEnabled = !busy;
+        BusyBar.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        BusyText.Text = busy ? text : "";
+        Cursor = busy ? Cursors.Wait : Cursors.Arrow;
+    }
+
+    public void SetStatus(string text) => StatusText.Text = text;
+}

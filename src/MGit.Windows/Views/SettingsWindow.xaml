@@ -1,0 +1,72 @@
+<Window x:Class="MGit.Windows.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="设置" Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BgBrush}">
+    <StackPanel Margin="20">
+        <TextBlock Text="提交身份（对应 MGit 的 committer 信息）" Style="{StaticResource SectionTitle}"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                <TextBlock Text="姓名" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+                <TextBox x:Name="NameBox"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                <TextBlock Text="邮箱" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+                <TextBox x:Name="EmailBox"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="HTTPS 凭据" Style="{StaticResource SectionTitle}" Margin="0,16,0,6"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                <TextBlock Text="用户名" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+                <TextBox x:Name="UserBox"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                <TextBlock Text="密码 / Personal Access Token" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+                <PasswordBox x:Name="TokenBox"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="SSH 私钥（地址为 git@ 时使用）" Style="{StaticResource SectionTitle}" Margin="0,16,0,6"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SshKeyBox" Grid.Column="0"/>
+            <Button Grid.Column="1" Content="选择…" Click="PickSshKey_Click" Style="{StaticResource BaseButton}" Margin="8,0,0,0"/>
+        </Grid>
+        <Grid Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                <TextBlock Text="公钥路径（可留空）" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+                <TextBox x:Name="SshPubBox"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                <TextBlock Text="私钥口令（可留空）" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+                <PasswordBox x:Name="SshPassBox"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Style="{StaticResource MutedText}" Margin="0,14,0,0" TextWrapping="Wrap"
+                   Text="配置保存在 %APPDATA%\MGit-Windows\settings.json。"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="取消" Click="Cancel_Click" Style="{StaticResource BaseButton}" IsCancel="True" Margin="0,0,8,0"/>
+            <Button Content="保存" Click="Save_Click" Style="{StaticResource PrimaryButton}" IsDefault="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
