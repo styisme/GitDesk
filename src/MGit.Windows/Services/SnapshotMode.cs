@@ -47,6 +47,22 @@ public static class SnapshotMode
                 }
             }
 
+            // 设置窗口（含 GitHub 登录入口）
+            var settings = new Views.SettingsWindow
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -4000,
+                Top = -4000,
+                ShowInTaskbar = false,
+                SizeToContent = SizeToContent.Manual,
+                Width = 640,
+                Height = 640
+            };
+            settings.Show();
+            await Task.Delay(250);
+            Capture(settings, Path.Combine(outDir, "06-settings.png"));
+            settings.Close();
+
             File.WriteAllText(Path.Combine(outDir, "snapshot.log"),
                 $"ok {DateTime.Now:yyyy-MM-dd HH:mm:ss} repo={repo}");
             window.Close();

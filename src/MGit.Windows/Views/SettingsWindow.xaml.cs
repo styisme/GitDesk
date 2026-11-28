@@ -26,6 +26,27 @@ public partial class SettingsWindow : Window
         if (dlg.ShowDialog(this) == true) SshKeyBox.Text = dlg.FileName;
     }
 
+    private async void GitHubLogin_Click(object sender, RoutedEventArgs e)
+    {
+        GitHubLoginButton.IsEnabled = false;
+        GitHubLoginHint.Text = "正在打开浏览器，请在授权页完成确认…";
+        try
+        {
+            var result = await Task.Run(GitHubLogin.SignIn);
+            UserBox.Text = result.User;
+            TokenBox.Password = result.Token;
+            GitHubLoginHint.Text = $"已登录：{result.User}，token 已自动填入，记得点保存。";
+        }
+        catch (Exception ex)
+        {
+            GitHubLoginHint.Text = ex is GitException ? ex.Message : "登录失败：" + ex.Message;
+        }
+        finally
+        {
+            GitHubLoginButton.IsEnabled = true;
+        }
+    }
+
     private void Save_Click(object sender, RoutedEventArgs e)
     {
         var s = AppSettings.Current;

@@ -27,7 +27,7 @@
 | 合并分支 | ✅ 快进 / 合并提交 / 冲突提示（冲突需在外部解决） |
 | `cherry-pick` | ✅ 历史页"拣选此提交" |
 | `rebase` | ⬜ libgit2 无 rebase API，未实现 |
-| HTTP/HTTPS + 用户名密码 / token | ✅ LibGit2Sharp 原生 |
+| HTTP/HTTPS + 用户名密码 / token | ✅ LibGit2Sharp 原生；设置里可「用 GitHub 登录…」借系统 GCM 走浏览器 OAuth，token 自动读回填入 |
 | SSH + 私钥 / 口令 | ⚠️ libgit2 托管层没有 SSH 私钥凭据，`git@`、`ssh://` 地址改由系统 `git` 完成（需本机装有 git） |
 | 远程管理、fetch / pull / push | ✅ |
 | 浏览文件、调用外部编辑器 | ⬜ 未实现 |
@@ -87,7 +87,7 @@ dotnet run --project src\MGit.Windows -- --selftest "C:\path\to\some\repo" selft
 ## 怎么用
 
 1. **打开仓库**：欢迎页点「打开本地仓库」，选一个含 `.git` 的目录（或子目录）；也可以从「最近打开」双击。
-2. **克隆**：点「克隆远程仓库」，填 HTTPS/SSH 地址与目标目录；HTTPS 私有库的 token 先在「设置」里填 Username / Password（token 当密码）。
+2. **克隆**：点「克隆远程仓库」，填 HTTPS/SSH 地址与目标目录。私有库在「设置」里点「用 GitHub 登录…」，会打开浏览器完成 GitHub 授权，用户名和 token 自动填好；也可以手工填 Personal Access Token。
 3. **看改动**：左栏「变更」分为已暂存 / 未暂存两栏，双击文件即可暂存或取消暂存；选中文件右侧显示行级 diff。
 4. **提交**：在底部「提交信息」写提交说明，点「提交」；「提交并推送」会一并推送当前分支及其上游。
 5. **历史 / 分支 / 远程**：历史页选中提交看详情与补丁，可「拣选此提交」；分支页可新建、切换、合并、删除、检出远程分支；远程页做 fetch / pull / push。
@@ -98,6 +98,7 @@ dotnet run --project src\MGit.Windows -- --selftest "C:\path\to\some\repo" selft
 ![欢迎页](docs/screenshots/01-welcome.png)
 ![变更页](docs/screenshots/02-status.png)
 ![历史页](docs/screenshots/03-log.png)
+![设置页（含 GitHub 登录）](docs/screenshots/06-settings.png)
 
 ## 视觉自检
 

@@ -37,6 +37,19 @@
             </StackPanel>
         </Grid>
 
+        <TextBlock Text="GitHub 账号" Style="{StaticResource SectionTitle}" Margin="0,16,0,6"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="GitHubLoginButton" Content="用 GitHub 登录…" Click="GitHubLogin_Click"
+                    Style="{StaticResource BaseButton}" Padding="14,7" VerticalAlignment="Top"/>
+            <TextBlock x:Name="GitHubLoginHint" Grid.Column="1" Style="{StaticResource MutedText}"
+                       Margin="12,8,0,0" TextWrapping="Wrap"
+                       Text="调起浏览器授权，成功后自动填入下面的用户名和 token。"/>
+        </Grid>
+
         <TextBlock Text="SSH 私钥（地址为 git@ 时使用）" Style="{StaticResource SectionTitle}" Margin="0,16,0,6"/>
         <Grid>
             <Grid.ColumnDefinitions>
