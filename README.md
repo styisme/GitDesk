@@ -34,6 +34,10 @@
 
 ```
 GitDesk.slnx
+installer/
+├── GitDesk.iss                # Inno Setup 6 安装脚本（中英双语、开始菜单/桌面快捷方式）
+├── build.ps1                  # 一键发布 + 编译安装包
+└── Languages/                 # 简体中文安装界面语言包
 src/GitDesk.Windows/
 ├── App.xaml(.cs)              # 启动、--selftest / --snapshot 入口
 ├── MainWindow.xaml(.cs)       # 顶栏（仓库/分支/领先落后）+ 左侧导航 + 状态条
@@ -87,6 +91,24 @@ dotnet run --project src\GitDesk.Windows -- --selftest "C:\path\to\some\repo" se
 ```
 
 配置保存在 `%APPDATA%\GitDesk\settings.json`（提交身份、HTTPS 凭据、SSH 私钥路径、界面语言、仓库列表）。
+
+## 制作安装包
+
+安装包使用 Inno Setup 6。先装编译器：
+
+```powershell
+winget install --id JRSoftware.InnoSetup -e
+```
+
+然后一条命令完成「Release 自包含发布 + 编译安装包」：
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File installer\build.ps1
+```
+
+产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包。
+
+默认按当前用户安装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；安装向导里也可以选择「为所有用户安装」。卸载不会删除 `%APPDATA%\GitDesk\settings.json`，重装后身份和仓库列表还在。当前未做代码签名，首次运行安装包时 SmartScreen 可能提示「未知发布者」。
 
 ## 怎么用
 
