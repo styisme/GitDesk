@@ -66,7 +66,7 @@ Current version: **0.8.0**, with a Windows installer published. See [CHANGELOG.m
 `--snapshot` offscreen rendering (not desktop screenshots). The GIF gives a quick tour; the grid below covers each page. Images use jsDelivr CDN so they do not depend on GitHub's raw host.
 
 <p align="center">
-  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/gitdesk-overview.gif?v=0.8.0" width="860" alt="GitDesk UI tour">
+  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/gitdesk-overview-0.8.0.gif" width="860" alt="GitDesk UI tour">
 </p>
 
 <table>

@@ -65,7 +65,7 @@
 `--snapshot` 离屏渲染（非桌面截屏）。先看界面巡览，再看各页面静态图；图片走 jsDelivr CDN，避免 GitHub raw 域名在部分网络不可达。
 
 <p align="center">
-  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/gitdesk-overview.gif?v=0.8.0" width="860" alt="GitDesk 界面巡览">
+  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/gitdesk-overview-0.8.0.gif" width="860" alt="GitDesk 界面巡览">
 </p>
 
 <table>
