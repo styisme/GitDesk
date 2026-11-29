@@ -86,7 +86,7 @@ If images still look broken, press `Ctrl+F5`. Opening a `blob/.../xxx.png` file 
 
 Requirements: Windows 10 (1809 or later recommended) or Windows 11, x64. The installer is self-contained; SSH URLs still require system Git.
 
-1. Download `GitDesk-0.4.0-x64-setup.exe` from [Releases](https://github.com/styisme/GitDesk/releases/latest).
+1. Download `GitDesk-<version>-x64-setup.exe` (currently `0.4.0`) from [Releases](https://github.com/styisme/GitDesk/releases/latest).
 2. Run it. The default is a per-user install under `%LOCALAPPDATA%\Programs\GitDesk` without UAC; the wizard also offers an all-users install.
 3. On first launch, GitDesk checks for system Git. Use “Install Git automatically” (winget first, then the official installer), or install Git for Windows yourself and restart.
 4. A Start menu shortcut is always created; desktop and taskbar shortcuts are optional. Windows 11 does not allow an installer to pin silently. If GitDesk is missing from the taskbar, right-click it in the Start menu and choose “Pin to taskbar”.
