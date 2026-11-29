@@ -1,7 +1,7 @@
 <Window x:Class="GitDesk.Windows.Views.CreateGitHubRepoWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="{DynamicResource GitHub_NewRepoTitle}" Width="560" Height="640"
+        Title="{DynamicResource GitHub_NewRepoTitle}" Width="560" Height="760"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanResize"
         Background="{DynamicResource BgBrush}">
     <Grid Margin="22,18,22,16">
@@ -44,6 +44,26 @@
                         <CheckBox x:Name="AutoInitCheck" Content="{DynamicResource GitHub_NewRepoAutoInit}"
                                   IsChecked="True" Margin="0,8,0,0"/>
 
+                        <TextBlock Text="{DynamicResource GitHub_NewRepoOrg}" Style="{StaticResource TinyText}"
+                                   Margin="0,12,0,4"/>
+                        <ComboBox x:Name="OrganizationCombo" Height="34"/>
+
+                        <TextBlock Text="{DynamicResource GitHub_NewRepoCloneTo}" Style="{StaticResource TinyText}"
+                                   Margin="0,10,0,4"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="CloneToBox" Height="34" VerticalContentAlignment="Center"
+                                     ToolTip="{DynamicResource GitHub_NewRepoCloneToHint}"/>
+                            <Button Grid.Column="1" Content="{DynamicResource GitHub_NewRepoBrowse}"
+                                    Click="Browse_Click" Style="{StaticResource BaseButton}" Padding="12,6"
+                                    Margin="8,0,0,0"/>
+                        </Grid>
+                        <TextBlock Text="{DynamicResource GitHub_NewRepoCloneToHint}" Style="{StaticResource TinyText}"
+                                   TextWrapping="Wrap" Margin="0,4,0,0"/>
+
                         <Grid Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -72,7 +92,10 @@
                             <Button Content="{DynamicResource GitHub_CopyCloneUrl}" Click="Copy_Click"
                                     Style="{StaticResource BaseButton}" Padding="12,6" Margin="0,0,8,0"/>
                             <Button Content="{DynamicResource GitHub_OpenRepoPage}" Click="OpenPage_Click"
-                                    Style="{StaticResource BaseButton}" Padding="12,6"/>
+                                    Style="{StaticResource BaseButton}" Padding="12,6" Margin="0,0,8,0"/>
+                            <Button x:Name="OpenLocalButton" Content="{DynamicResource GitHub_OpenInGitDesk}"
+                                    Click="OpenLocal_Click" Style="{StaticResource BaseButton}" Padding="12,6"
+                                    Visibility="Collapsed"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>

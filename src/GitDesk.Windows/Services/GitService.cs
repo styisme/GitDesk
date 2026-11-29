@@ -1359,6 +1359,14 @@ public sealed class GitService
         catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_RemoveRemoteFailed", ex.Message), ex); }
     }
 
+    /// <summary>重命名 GitHub 仓库后同步本地 origin 地址。</summary>
+    public void UpdateRemoteUrl(string name, string url)
+    {
+        var remote = Repo.Network.Remotes[name] ?? throw new GitException(Loc.F("Git_RemoteNotFound", name));
+        try { Repo.Network.Remotes.Update(remote.Name, r => r.Url = url); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_AddRemoteFailed", ex.Message), ex); }
+    }
+
     /// <summary>取默认远程（优先 origin），用于启动时自动 fetch。</summary>
     public string? DefaultRemoteName()
         => Repo.Network.Remotes["origin"]?.Name ?? Repo.Network.Remotes.FirstOrDefault()?.Name;

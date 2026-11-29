@@ -200,9 +200,75 @@ public partial class GitHubWindow : Window
         CreateReleaseButton.IsEnabled = canCall;
         CreateTagButton.IsEnabled = canCall;
         RefreshArtifactsButton.IsEnabled = canCall;
+        DeleteArtifactButton.IsEnabled = canCall && _selectedArtifact is not null;
         DownloadButton.IsEnabled = canCall && _selectedArtifact is { Expired: false };
         OpenReleaseButton.IsEnabled = !_loading && _selectedRelease is not null;
         OpenBrowserButton.IsEnabled = _repoRef is not null;
+    }
+
+    private void Manage_Click(object sender, RoutedEventArgs e) => OpenManageWindow();
+    private void Pulls_Click(object sender, RoutedEventArgs e) => OpenPullsWindow();
+    private void Releases_Click(object sender, RoutedEventArgs e) => OpenReleasesWindow();
+    private void Actions_Click(object sender, RoutedEventArgs e) => OpenActionsWindow();
+    private void Issues_Click(object sender, RoutedEventArgs e) => OpenIssuesWindow();
+    private void Account_Click(object sender, RoutedEventArgs e) => OpenAccountWindow();
+
+    private void OpenManageWindow()
+    {
+        if (_service is null || _repo is null) { Ui.Info(Loc.T("GitHub_SettingsRequiresRepo")); return; }
+        new GitHubManageWindow(_service, _repo) { Owner = this }.ShowDialog();
+        _ = LoadAllAsync();
+    }
+
+    private void OpenPullsWindow()
+    {
+        if (_service is null) { Ui.Info(Loc.T("GitHub_SettingsRequiresRepo")); return; }
+        new GitHubPullsWindow(_service) { Owner = this }.ShowDialog();
+    }
+
+    private void OpenReleasesWindow()
+    {
+        if (_service is null) { Ui.Info(Loc.T("GitHub_SettingsRequiresRepo")); return; }
+        new GitHubReleasesWindow(_service) { Owner = this }.ShowDialog();
+        _ = LoadAllAsync();
+    }
+
+    private void OpenActionsWindow()
+    {
+        if (_service is null) { Ui.Info(Loc.T("GitHub_SettingsRequiresRepo")); return; }
+        new GitHubActionsWindow(_service, _repo?.DefaultBranch ?? "") { Owner = this }.ShowDialog();
+        _ = LoadAllAsync();
+    }
+
+    private void OpenIssuesWindow()
+    {
+        if (_service is null) { Ui.Info(Loc.T("GitHub_SettingsRequiresRepo")); return; }
+        new GitHubIssuesWindow(_service) { Owner = this }.ShowDialog();
+    }
+
+    private void OpenAccountWindow()
+    {
+        if (_service is null) { Ui.Info(Loc.T("GitHub_SettingsRequiresRepo")); return; }
+        new GitHubAccountWindow(_service) { Owner = this }.ShowDialog();
+    }
+
+    private async void DeleteArtifact_Click(object sender, RoutedEventArgs e)
+    {
+        if (_service is null || _selectedArtifact is null) return;
+        if (!Ui.Confirm(Loc.F("GitHub_DeleteArtifactConfirm", _selectedArtifact.Name))) return;
+        var name = _selectedArtifact.Name;
+        try
+        {
+            await _service.DeleteArtifactAsync(_selectedArtifact.Id);
+            _artifacts = await _service.GetArtifactsAsync();
+            BindArtifacts();
+            StatusText.Text = Loc.F("GitHub_ArtifactDeleted", name);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = Loc.F("GitHub_LoadFailed", ex.Message);
+            Ui.ShowError(ex);
+        }
     }
 
     private void NewRepo_Click(object sender, RoutedEventArgs e)

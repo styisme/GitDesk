@@ -5,6 +5,24 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.9.0] - 2026-11-29
+
+把 GitHub 协作从“单页工具”扩展成一套可日常使用的仓库管理工作台：新建仓库后可直接克隆打开，Pull Request、Issues、Release / Tag、Actions、账号与仓库、组织与协作者都有独立窗口。
+
+### Added
+
+- 新建仓库闭环：创建时可选组织、选择本地父目录；创建成功后自动克隆并直接在 GitDesk 打开，克隆失败时保留远程仓库并说明原因
+- Pull Request 管理：按打开 / 关闭 / 全部筛选，查看正文与文件数 / 行数，支持 merge / squash / rebase 三种合并方式、关闭与重开、评论、添加标签、指定 reviewer、批准或请求修改，并可打开浏览器
+- Issues 管理：按状态筛选，创建 Issue（标题、正文、标签、里程碑、指派人），查看详情，关闭 / 重开、评论、添加标签、指派与设置里程碑
+- Release 与 Tag 管理：编辑 Release 标题 / 说明 / 草稿 / 预发布状态，发布草稿、删除 Release，上传 / 删除附件并查看下载次数；列出远程 Tag 并可删除
+- 仓库高级设置：编辑 Topics、默认分支、公开 / 私有、归档状态与仓库重命名；重命名会二次确认并尝试同步本地 origin；协作者可增删并选择权限，分支保护可一键开启 / 关闭
+- Actions 运行管理：查看运行记录与状态，重跑、取消、下载运行日志、打开运行页；列出声明的 workflow，并通过 `workflow_dispatch` 手动触发；可删除 Actions 产物
+- 账号与仓库：显示当前账号，列出 Token 可见的仓库，按名称 / 描述本地搜索，支持 Fork、Star / Unstar、Watch / Unwatch、打开仓库与新建仓库
+- GitHub API 扩展：仓库属性、协作者、分支保护、组织仓库、用户仓库、Fork、Star / Watch、PR 合并 / 评论 / 标签 / reviewer / review、Issue 与里程碑、Release 附件、远程 Tag、Actions 运行 / 日志 / 手动触发 / 产物删除；Actions 日志与 artifact 下载沿用 302 签名地址，不把 Token 带到第三方域名
+- 自测与截图：`--snapshot` 联网模式新增仓库高级设置、PR、Release、Actions、Issues、账号六个管理窗口截图
+
+[0.9.0]: https://github.com/styisme/GitDesk/releases/tag/v0.9.0
+
 ## [0.8.0] - 2026-11-29
 
 ### Added

@@ -47,6 +47,29 @@
 
                 <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12">
                     <StackPanel>
+                        <TextBlock Text="{DynamicResource GitHub_ManageTools}"
+                                   FontFamily="{StaticResource UiFontSemibold}" FontSize="13"/>
+                        <TextBlock Text="{DynamicResource GitHub_ManageToolsDesc}" Style="{StaticResource MutedText}"
+                                   TextWrapping="Wrap" Margin="0,4,0,10"/>
+                        <WrapPanel>
+                            <Button Content="{DynamicResource GitHub_ManageSettings}" Click="Manage_Click"
+                                    Style="{StaticResource BaseButton}" Padding="12,6" Margin="0,0,8,8"/>
+                            <Button Content="{DynamicResource GitHub_ManagePulls}" Click="Pulls_Click"
+                                    Style="{StaticResource BaseButton}" Padding="12,6" Margin="0,0,8,8"/>
+                            <Button Content="{DynamicResource GitHub_ManageReleases}" Click="Releases_Click"
+                                    Style="{StaticResource BaseButton}" Padding="12,6" Margin="0,0,8,8"/>
+                            <Button Content="{DynamicResource GitHub_ManageActions}" Click="Actions_Click"
+                                    Style="{StaticResource BaseButton}" Padding="12,6" Margin="0,0,8,8"/>
+                            <Button Content="{DynamicResource GitHub_ManageIssues}" Click="Issues_Click"
+                                    Style="{StaticResource BaseButton}" Padding="12,6" Margin="0,0,8,8"/>
+                            <Button Content="{DynamicResource GitHub_ManageAccount}" Click="Account_Click"
+                                    Style="{StaticResource BaseButton}" Padding="12,6" Margin="0,0,8,8"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12">
+                    <StackPanel>
                         <TextBlock Text="{DynamicResource GitHub_RepositorySettings}"
                                    FontFamily="{StaticResource UiFontSemibold}" FontSize="13"/>
                         <TextBlock Text="{DynamicResource GitHub_RepositorySettingsDesc}" Style="{StaticResource MutedText}"
@@ -198,6 +221,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource GitHub_Artifacts}"
@@ -208,7 +232,10 @@
                             <Button x:Name="RefreshArtifactsButton" Grid.Column="1"
                                     Content="{DynamicResource GitHub_RefreshArtifacts}" Click="RefreshArtifacts_Click"
                                     Style="{StaticResource BaseButton}" Padding="12,6" Margin="10,0,0,0"/>
-                            <Button x:Name="DownloadButton" Grid.Column="2" Content="{DynamicResource GitHub_Download}"
+                            <Button x:Name="DeleteArtifactButton" Grid.Column="2" Content="{DynamicResource GitHub_DeleteArtifact}"
+                                    Click="DeleteArtifact_Click" Style="{StaticResource BaseButton}" Padding="12,6"
+                                    Margin="8,0,0,0" IsEnabled="False"/>
+                            <Button x:Name="DownloadButton" Grid.Column="3" Content="{DynamicResource GitHub_Download}"
                                     Click="Download_Click" Style="{StaticResource PrimaryButton}" Padding="14,6"
                                     Margin="8,0,0,0" IsEnabled="False"/>
                         </Grid>

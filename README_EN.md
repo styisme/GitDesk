@@ -4,7 +4,7 @@
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
-[![Version](https://img.shields.io/badge/version-0.8.0-512BD4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.0-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
@@ -29,7 +29,7 @@ This project is developed with AI assistance. AI helps draft and iterate code, U
 
 ## Status
 
-Current version: **0.8.0**, with a Windows installer published. See [CHANGELOG.md](CHANGELOG.md) for history and [docs/ROADMAP.md](docs/ROADMAP.md) for directional next steps. The roadmap is not a release commitment.
+Current version: **0.9.0**, with a Windows installer published. See [CHANGELOG.md](CHANGELOG.md) for history and [docs/ROADMAP.md](docs/ROADMAP.md) for directional next steps. The roadmap is not a release commitment.
 
 ## Features
 
@@ -52,7 +52,10 @@ Current version: **0.8.0**, with a Windows installer published. See [CHANGELOG.m
 - HTTPS username / token; GitHub browser sign-in through Git Credential Manager
 - In-app proxy: system / no proxy / manual HTTP(S) proxy, applied to GitHub API, HTTPS clone/fetch/pull/push, update checks, Git downloads, system Git and GCM sign-in; supports proxy authentication and a connection test
 - GitHub collaboration: create pull requests, remote tags and releases, and download Actions artifacts in-app for the current repository's GitHub remote; reuses the token and proxy from Settings
-- GitHub repository management: create public / private repositories under the signed-in account (optionally initialized with a README), and edit the current repository's description, homepage and Issues / Projects toggles; copy the clone URL or open the repository page
+- GitHub repository management: create public / private repositories under the signed-in account or an organization, optionally clone and open right after creation; edit description, homepage, topics, default branch, visibility and archive state, and manage collaborators and branch protection
+- Pull requests and issues: dedicated windows with state filters, details, merge (merge / squash / rebase), close / reopen, comments, labels, reviewers and reviews; issues can be created, commented on, assigned, labeled and attached to milestones
+- Releases, tags and Actions: edit / publish / delete releases, upload and delete assets, see download counts, delete remote tags; view workflow runs, rerun, cancel, download logs, dispatch workflows and delete artifacts
+- Account and repositories: current account plus token-visible repositories, local search by name / description, Fork, Star / Watch and open on GitHub
 - First-run Git detection and automatic Git for Windows installation
 - Win11 settings-style Fluent UI with light, dark, and high-contrast palettes; navigation indicator animation, staggered list fade-in, and diff fade
 - Simplified Chinese / English UI: follows the system language on first launch, switchable in Settings without restart
@@ -66,7 +69,7 @@ Current version: **0.8.0**, with a Windows installer published. See [CHANGELOG.m
 `--snapshot` offscreen rendering (not desktop screenshots). The GIF gives a quick tour; the grid below covers each page. Images use jsDelivr CDN so they do not depend on GitHub's raw host.
 
 <p align="center">
-  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/gitdesk-overview-0.8.0.gif" width="860" alt="GitDesk UI tour">
+  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/gitdesk-overview-0.9.0.gif" width="860" alt="GitDesk UI tour">
 </p>
 
 <table>
@@ -84,7 +87,11 @@ Current version: **0.8.0**, with a Windows installer published. See [CHANGELOG.m
   </tr>
   <tr>
     <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/20-github.png" width="420" alt="GitHub tools"><br><b>GitHub tools</b><br>PRs / tags / releases / Actions artifacts / repository settings</td>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/21-create-github.png" width="420" alt="New GitHub repository"><br><b>New GitHub repository</b><br>Create a public or private repository under the signed-in account</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/21-create-github.png" width="420" alt="New GitHub repository"><br><b>New GitHub repository</b><br>Create a public or private repository under the account or an organization</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/22-github-settings.png" width="420" alt="Repository advanced settings"><br><b>Repository settings</b><br>Topics, default branch, collaborators, branch protection</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/25-github-actions.png" width="420" alt="Actions runs"><br><b>Actions runs</b><br>Runs, rerun, logs, and manual dispatch</td>
   </tr>
   <tr>
     <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/07-repos.png" width="420" alt="Repositories"><br><b>Repositories</b><br>Add, scan, and batch update</td>
@@ -102,7 +109,7 @@ If images still look broken, press `Ctrl+F5`. Opening a `blob/.../xxx.png` file 
 
 Requirements: Windows 10 (1809 or later recommended) or Windows 11, x64. The installer is self-contained; SSH URLs still require system Git.
 
-1. Download `GitDesk-<version>-x64-setup.exe` (currently `0.8.0`) from [Releases](https://github.com/styisme/GitDesk/releases/latest).
+1. Download `GitDesk-<version>-x64-setup.exe` (currently `0.9.0`) from [Releases](https://github.com/styisme/GitDesk/releases/latest).
 2. Run it. The default is a per-user install under `%LOCALAPPDATA%\Programs\GitDesk` without UAC; the wizard also offers an all-users install.
 3. On first launch, GitDesk checks for system Git. Use “Install Git automatically” (winget first, then the official installer), or install Git for Windows yourself and restart.
 4. A Start menu shortcut is always created; desktop and taskbar shortcuts are optional. Windows 11 does not allow an installer to pin silently. If GitDesk is missing from the taskbar, right-click it in the Start menu and choose “Pin to taskbar”.
@@ -137,7 +144,7 @@ winget install --id JRSoftware.InnoSetup -e
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-Output: `dist\GitDesk-<version>-x64-setup.exe`, about 45 MB, no .NET required on the target machine. Use `-SkipPublish` to rebuild only the installer after a previous publish. `-Version 0.8.0` overrides the version explicitly (CI passes the CHANGELOG version).
+Output: `dist\GitDesk-<version>-x64-setup.exe`, about 45 MB, no .NET required on the target machine. Use `-SkipPublish` to rebuild only the installer after a previous publish. `-Version 0.9.0` overrides the version explicitly (CI passes the CHANGELOG version).
 
 The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults to a per-user install under `%LOCALAPPDATA%\Programs\GitDesk` without UAC; the wizard also offers an all-users install. A Start menu shortcut is always created; desktop and taskbar shortcuts are optional. Windows 11 does not allow an installer to pin to the taskbar silently: if GitDesk does not appear there, right-click GitDesk in the Start menu and choose “Pin to taskbar”; the finished page shows this hint. Uninstalling keeps `%APPDATA%\GitDesk\settings.json`. The installer is not code-signed yet, so SmartScreen may warn about an unknown publisher.
 

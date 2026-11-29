@@ -1,8 +1,11 @@
 using System.Diagnostics;
+using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using GitDesk.Windows.Services;
+using Microsoft.Win32;
 
 namespace GitDesk.Windows.Views;
 
@@ -15,23 +18,47 @@ public partial class CreateGitHubRepoWindow : Window
     private bool _busy;
     private bool _created;
     private string _htmlUrl = "";
+    private string _localPath = "";
 
     public CreateGitHubRepoWindow(bool loadAccount = true)
     {
         InitializeComponent();
         Anim.WindowIn(this);
         if (loadAccount) Loaded += Window_Loaded;
+        else
+        {
+            OrganizationCombo.Items.Add(new ComboBoxItem
+            {
+                Content = Loc.T("GitHub_PersonalAccount"), Tag = ""
+            });
+            OrganizationCombo.SelectedIndex = 0;
+        }
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
         Loaded -= Window_Loaded;
+        OrganizationCombo.Items.Add(new ComboBoxItem
+        {
+            Content = Loc.T("GitHub_PersonalAccount"), Tag = ""
+        });
+        OrganizationCombo.SelectedIndex = 0;
         try
         {
             var user = await GitHubService.GetUserAsync();
             AccountText.Text = user.Login;
             AccountText.Foreground = (Brush)FindResource("TextBrush");
             _accountReady = true;
+            try
+            {
+                var orgs = await GitHubService.GetOrganizationsAsync();
+                foreach (var org in orgs)
+                    OrganizationCombo.Items.Add(new ComboBoxItem { Content = org.Login, Tag = org.Login });
+            }
+            catch
+            {
+                // 组织列表读取失败不影响个人仓库创建
+            }
         }
         catch (Exception ex)
         {
@@ -71,13 +98,37 @@ public partial class CreateGitHubRepoWindow : Window
         SetBusy(true, Loc.T("GitHub_NewRepoCreating"));
         try
         {
+            var organization = OrganizationCombo.SelectedItem is ComboBoxItem item
+                ? item.Tag as string ?? ""
+                : "";
             var info = await GitHubService.CreateRepositoryAsync(
-                name, DescriptionBox.Text.Trim(), PrivateCheck.IsChecked == true, AutoInitCheck.IsChecked == true);
+                name, DescriptionBox.Text.Trim(), PrivateCheck.IsChecked == true,
+                AutoInitCheck.IsChecked == true, organization);
             _created = true;
             _htmlUrl = info.HtmlUrl;
             CloneUrlBox.Text = info.CloneUrl;
             ResultCard.Visibility = Visibility.Visible;
             StatusText.Text = Loc.F("GitHub_NewRepoCreated", info.FullName, info.HtmlUrl);
+
+            var cloneRoot = CloneToBox.Text.Trim();
+            if (cloneRoot.Length > 0)
+            {
+                var destination = Path.Combine(cloneRoot, name);
+                SetBusy(true, Loc.F("GitHub_NewRepoCloning", destination));
+                try
+                {
+                    _localPath = await Task.Run(() => GitService.Current.Clone(info.CloneUrl, destination));
+                    if (Application.Current.MainWindow is MainWindow main)
+                        main.OpenRepository(_localPath);
+                    OpenLocalButton.Visibility = Visibility.Visible;
+                    StatusText.Text = Loc.F("GitHub_NewRepoCloned", destination);
+                }
+                catch (Exception cloneEx)
+                {
+                    StatusText.Text = Loc.F("GitHub_NewRepoCloneFailed", cloneEx.Message);
+                    Ui.ShowError(cloneEx);
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -87,6 +138,26 @@ public partial class CreateGitHubRepoWindow : Window
         finally
         {
             SetBusy(false, null);
+        }
+    }
+
+    private void Browse_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFolderDialog { Title = Loc.T("GitHub_NewRepoCloneTo") };
+        if (dlg.ShowDialog(this) == true) CloneToBox.Text = dlg.FolderName;
+    }
+
+    private void OpenLocal_Click(object sender, RoutedEventArgs e)
+    {
+        if (_localPath.Length == 0) return;
+        try
+        {
+            if (Application.Current.MainWindow is MainWindow main) main.OpenRepository(_localPath);
+            Close();
+        }
+        catch (Exception ex)
+        {
+            Ui.ShowError(ex);
         }
     }
 

@@ -6,6 +6,9 @@
 
 ## 当前状态
 
+- **0.9.0** 已发布：把 GitHub 协作扩展为完整工作台，新增仓库创建后克隆打开、PR / Issues / Release / Tag / Actions 管理、仓库高级设置、协作者与分支保护、账号仓库列表与 Fork / Star / Watch。
+- **0.8.0** 已发布：新增在当前账号下新建 GitHub 仓库，以及描述、主页、Issues / Projects 开关等仓库设置。
+- **0.7.0** 已发布：新增应用内 GitHub 协作窗口，支持 PR、Tag、Release 与 Actions 产物下载。
 - **0.6.0** 已发布：新增软件内代理，设置页可选跟随系统 / 不使用代理 / 手动 HTTP(S) 代理，并统一覆盖 GitHub API、HTTPS Git 操作、更新检查、Git 下载、系统 Git 与 GCM 登录。
 - **0.5.1** 已发布（补丁）：修复自定义 TextBox 模板重复计算 Padding 导致输入框文字不可见；功能范围同 0.5.0。
 - **0.5.0** 已发布：在 0.4.0 基础上新增批量克隆 GitHub 用户仓库，并包含储藏、标签、逐块/逐行暂存、reflog、blame、变基、主题、命令面板、Diff 增强、冲突双栏、单文件历史、分支维护等功能。
@@ -41,6 +44,9 @@ This is a directional list, not a delivery promise. Versions and timing will cha
 
 ### Current state
 
+- **0.9.0** is released: expands GitHub collaboration into a full workbench with clone-after-create, PR / issues / release / tag / Actions management, advanced repository settings, collaborators and branch protection, account repositories, Fork, Star and Watch.
+- **0.8.0** is released: create GitHub repositories under the signed-in account and edit description, homepage, and Issues / Projects toggles.
+- **0.7.0** is released: in-app GitHub collaboration for pull requests, tags, releases and Actions artifact downloads.
 - **0.6.0** is released: adds an in-app proxy with system / no proxy / manual HTTP(S) modes, covering GitHub API, HTTPS Git operations, update checks, Git downloads, system Git and GCM sign-in.
 - **0.5.1** is released (patch): fixes the custom TextBox template double-applying Padding, which hid input text; feature scope is the same as 0.5.0.
 - **0.5.0** is released: bulk cloning a GitHub user's repositories, plus stash, tags, hunk/line staging, reflog, blame, rebase, themes, command palette, enhanced diff, conflict side-by-side view, single-file history, and branch maintenance on top of 0.4.0.

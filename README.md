@@ -4,7 +4,7 @@
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
-[![Version](https://img.shields.io/badge/version-0.8.0-512BD4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.0-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
@@ -29,7 +29,7 @@
 
 ## 版本与状态
 
-当前版本 **0.8.0**，已发布 Windows 安装包。完整历史见 [CHANGELOG.md](CHANGELOG.md)；下一阶段方向见 [docs/ROADMAP.md](docs/ROADMAP.md)。这是方向性清单，不是版本承诺。
+当前版本 **0.9.0**，已发布 Windows 安装包。完整历史见 [CHANGELOG.md](CHANGELOG.md)；下一阶段方向见 [docs/ROADMAP.md](docs/ROADMAP.md)。这是方向性清单，不是版本承诺。
 
 ## 功能
 
@@ -52,7 +52,10 @@
 - HTTPS 用户名 / Token；「用 GitHub 登录…」借系统 GCM 走浏览器 OAuth，token 自动读回
 - 软件内代理：设置页可选跟随系统 / 不使用代理 / 手动 HTTP(S) 代理，统一作用于 GitHub API、HTTPS 克隆与拉取推送、更新检查、Git 下载、系统 Git 和 GCM 登录；支持代理认证与连接测试
 - GitHub 协作：当前仓库的 GitHub 远程可创建 Pull Request、远程 Tag、Release，并在软件内下载 Actions 构建产物；沿用设置中的 Token 与代理
-- GitHub 仓库管理：在当前账号下新建公开 / 私有仓库（可自动初始化 README），并修改当前仓库的描述、主页、Issues / Projects 开关；复制克隆地址或打开仓库页面
+- GitHub 仓库管理：在当前账号或组织下新建公开 / 私有仓库，可选本地父目录并在创建后自动克隆打开；可修改描述、主页、Topics、默认分支、可见性与归档状态，管理协作者与分支保护
+- Pull Request 与 Issues：独立管理窗口支持状态筛选、详情、合并（merge / squash / rebase）、关闭重开、评论、标签、reviewer 与审查；Issue 可创建、评论、指派、加标签和设置里程碑
+- Release、Tag 与 Actions：编辑 / 发布 / 删除 Release，上传与删除附件、查看下载次数，删除远程 Tag；查看 Actions 运行、重跑、取消、下载日志、手动触发 workflow 与删除产物
+- 账号与仓库：查看当前账号及 Token 可见的仓库，按名称 / 描述搜索，支持 Fork、Star / Watch 与打开仓库
 - 首次启动检查系统 Git，缺失时询问并自动安装（winget → 官方安装包）；拒绝后隐藏依赖 Git 的入口
 - 设置页式 Fluent 外观：灰底白卡、细分隔线、导航胶囊；支持浅色 / 深色 / 高对比，导航蓝色指示条滑动、列表行错峰淡入、diff 切换淡入
 - 中英双语界面：首次启动跟随系统语言，也可在「设置 → 语言」手动切换，保存后立即生效
@@ -65,7 +68,7 @@
 `--snapshot` 离屏渲染（非桌面截屏）。先看界面巡览，再看各页面静态图；图片走 jsDelivr CDN，避免 GitHub raw 域名在部分网络不可达。
 
 <p align="center">
-  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/gitdesk-overview-0.8.0.gif" width="860" alt="GitDesk 界面巡览">
+  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/gitdesk-overview-0.9.0.gif" width="860" alt="GitDesk 界面巡览">
 </p>
 
 <table>
@@ -83,7 +86,11 @@
   </tr>
   <tr>
     <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/20-github.png" width="420" alt="GitHub 工具"><br><b>GitHub 工具</b><br>PR / Tag / Release / Actions 产物 / 仓库设置</td>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/21-create-github.png" width="420" alt="新建 GitHub 仓库"><br><b>新建 GitHub 仓库</b><br>在当前账号下创建公开 / 私有仓库</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/21-create-github.png" width="420" alt="新建 GitHub 仓库"><br><b>新建 GitHub 仓库</b><br>在当前账号或组织下创建公开 / 私有仓库</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/22-github-settings.png" width="420" alt="仓库高级设置"><br><b>仓库高级设置</b><br>Topics、默认分支、协作者与分支保护</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/25-github-actions.png" width="420" alt="Actions 运行"><br><b>Actions 运行</b><br>运行记录、重跑、日志与手动触发</td>
   </tr>
   <tr>
     <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/07-repos.png" width="420" alt="仓库管理页"><br><b>仓库管理页</b><br>添加、扫描与批量更新</td>
@@ -121,7 +128,7 @@ src/GitDesk.Windows/
 │   ├── Loc.cs                 # 中英资源切换（auto / zh-CN / en-US）
 │   ├── TrayIcon.cs            # 托盘图标、菜单与后台隐藏提示
 │   ├── GitHubLogin.cs         # 调起 GCM 浏览器授权并读回 token
-│   ├── GitHubService.cs       # GitHub REST：PR、Tag、Release、Actions 产物、仓库创建与设置
+│   ├── GitHubService.cs       # GitHub REST：仓库、PR、Issues、Release、Actions 与账号
 │   ├── SelfTest.cs            # 无界面链路自测
 │   ├── SnapshotMode.cs        # 离屏截图，用于视觉自检
 │   └── Anim.cs                # 轻量动效
@@ -131,7 +138,13 @@ src/GitDesk.Windows/
 │   ├── BranchView             # 分支页：检出、新建、删除、合并
 │   ├── RemoteView             # 远程页：fetch / pull / push
 │   ├── GitHubWindow           # GitHub 协作：PR / Release / Actions / 仓库设置
-│   ├── CreateGitHubRepoWindow # 当前账号下新建 GitHub 仓库
+│   ├── CreateGitHubRepoWindow # 在当前账号或组织下新建 GitHub 仓库
+│   ├── GitHubManageWindow     # 仓库高级设置：Topics、分支、协作者、分支保护
+│   ├── GitHubPullsWindow      # Pull Request 管理
+│   ├── GitHubIssuesWindow     # Issues 管理
+│   ├── GitHubReleasesWindow   # Release 与远程 Tag 管理
+│   ├── GitHubActionsWindow    # Actions 运行与手动触发
+│   ├── GitHubAccountWindow    # 账号仓库列表、Fork、Star、Watch
 │   ├── ReposWindow            # 多仓库管理
 │   ├── CloneWindow            # 克隆对话框
 │   ├── CloneUserWindow        # 按 GitHub 用户批量克隆
@@ -156,7 +169,7 @@ src/GitDesk.Windows/
 
 系统要求：Windows 10（建议 1809 及以上）或 Windows 11，x64。安装包自带 .NET 运行时；SSH 地址仍需要系统 Git。
 
-1. 从 [Releases](https://github.com/styisme/GitDesk/releases/latest) 下载 `GitDesk-<版本>-x64-setup.exe`（当前为 `0.8.0`）。
+1. 从 [Releases](https://github.com/styisme/GitDesk/releases/latest) 下载 `GitDesk-<版本>-x64-setup.exe`（当前为 `0.9.0`）。
 2. 双击安装。默认按当前用户装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；向导里也可以选“为所有用户安装”。
 3. 首次启动会检查系统 Git。没装时可以点“自动安装 Git”（先走 winget，失败后下载官方安装包）；也可以自己装 Git for Windows 后重启 GitDesk。
 4. 开始菜单快捷方式始终创建；桌面和任务栏快捷方式在安装时可选。Windows 11 不允许安装程序静默固定任务栏，若任务栏没有 GitDesk，打开开始菜单右键 GitDesk，选择“固定到任务栏”。
@@ -196,7 +209,7 @@ winget install --id JRSoftware.InnoSetup -e
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包；也可以用 `-Version 0.8.0` 显式覆盖版本号（CI 会从 CHANGELOG 读取后传入）。
+产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包；也可以用 `-Version 0.9.0` 显式覆盖版本号（CI 会从 CHANGELOG 读取后传入）。
 
 安装向导采用深色 GitDesk 品牌图与动态深浅色样式；默认按当前用户安装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；安装向导里也可以选择「为所有用户安装」。始终创建开始菜单快捷方式，可选桌面和任务栏快捷方式。Windows 11 不允许安装程序静默固定任务栏，若任务栏没有出现 GitDesk，可在开始菜单右键 GitDesk 选择「固定到任务栏」，完成页也会提示。卸载不会删除 `%APPDATA%\GitDesk\settings.json`，重装后身份和仓库列表还在。当前未做代码签名，首次运行安装包时 SmartScreen 可能提示「未知发布者」。
 

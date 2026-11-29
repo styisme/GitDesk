@@ -97,6 +97,78 @@ public static class SnapshotMode
                     await Task.Delay(250);
                 Capture((FrameworkElement)github.MainScroll.Content, Path.Combine(outDir, "20-github.png"));
                 github.Close();
+
+                if (liveGithub)
+                {
+                    var snapRemote = GitService.Current.Remotes()
+                        .FirstOrDefault(r => string.Equals(r.Name, GitService.Current.DefaultRemoteName(),
+                            StringComparison.Ordinal));
+                    var snapRef = GitHubRepoRef.TryParseRemote(snapRemote?.Url);
+                    if (snapRef is not null)
+                    {
+                        var snapService = new GitHubService(snapRef);
+                        var snapRepo = await snapService.GetRepoAsync();
+                        var manage = new Views.GitHubManageWindow(snapService, snapRepo)
+                        {
+                            WindowStartupLocation = WindowStartupLocation.Manual, Left = -4000, Top = -4000,
+                            ShowInTaskbar = false, Width = 700, Height = 980, MaxHeight = 1000
+                        };
+                        manage.Show();
+                        await Task.Delay(3000);
+                        Capture(manage, Path.Combine(outDir, "22-github-settings.png"));
+                        manage.Close();
+
+                        var pulls = new Views.GitHubPullsWindow(snapService)
+                        {
+                            WindowStartupLocation = WindowStartupLocation.Manual, Left = -4000, Top = -4000,
+                            ShowInTaskbar = false, Width = 740, Height = 980, MaxHeight = 1000
+                        };
+                        pulls.Show();
+                        await Task.Delay(3000);
+                        Capture(pulls, Path.Combine(outDir, "23-github-pulls.png"));
+                        pulls.Close();
+
+                        var releases = new Views.GitHubReleasesWindow(snapService)
+                        {
+                            WindowStartupLocation = WindowStartupLocation.Manual, Left = -4000, Top = -4000,
+                            ShowInTaskbar = false, Width = 740, Height = 980, MaxHeight = 1000
+                        };
+                        releases.Show();
+                        await Task.Delay(3000);
+                        Capture(releases, Path.Combine(outDir, "24-github-releases.png"));
+                        releases.Close();
+
+                        var actionsWindow = new Views.GitHubActionsWindow(snapService, snapRepo.DefaultBranch)
+                        {
+                            WindowStartupLocation = WindowStartupLocation.Manual, Left = -4000, Top = -4000,
+                            ShowInTaskbar = false, Width = 720, Height = 920, MaxHeight = 1000
+                        };
+                        actionsWindow.Show();
+                        await Task.Delay(3000);
+                        Capture(actionsWindow, Path.Combine(outDir, "25-github-actions.png"));
+                        actionsWindow.Close();
+
+                        var issues = new Views.GitHubIssuesWindow(snapService)
+                        {
+                            WindowStartupLocation = WindowStartupLocation.Manual, Left = -4000, Top = -4000,
+                            ShowInTaskbar = false, Width = 740, Height = 980, MaxHeight = 1000
+                        };
+                        issues.Show();
+                        await Task.Delay(3000);
+                        Capture(issues, Path.Combine(outDir, "26-github-issues.png"));
+                        issues.Close();
+
+                        var account = new Views.GitHubAccountWindow(snapService)
+                        {
+                            WindowStartupLocation = WindowStartupLocation.Manual, Left = -4000, Top = -4000,
+                            ShowInTaskbar = false, Width = 740, Height = 920, MaxHeight = 1000
+                        };
+                        account.Show();
+                        await Task.Delay(3000);
+                        Capture(account, Path.Combine(outDir, "27-github-account.png"));
+                        account.Close();
+                    }
+                }
             }
 
             // 新建 GitHub 仓库窗口：默认离线展示布局，设置 GITDESK_SNAPSHOT_GITHUB=1 时读取真实账号
