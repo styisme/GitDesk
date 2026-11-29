@@ -6,8 +6,7 @@
 
 ## 当前状态
 
-- **0.4.0** 已发布：变更/历史/分支/远程、多仓库管理、Git 自动安装、中英双语、后台托盘、单实例、品牌化安装包。
-- 开发中（未发布）：储藏、标签管理、amend/revert、冲突继续与中止、远程分支管理、历史“加载更多”、DPAPI 凭据加密、逐块/逐行暂存、软重置/reflog、blame、rebase、拉取策略、深色/高对比主题、命令面板与快捷键、新窗口打开仓库、资源管理器右键、更新检查、并排 diff 与词级高亮、图片预览、冲突双栏整文件解决、单文件历史、分支重命名与远程清理、打开仓库自动 fetch、按 GitHub 用户批量克隆仓库。
+- **0.5.0** 已发布：在 0.4.0 基础上新增批量克隆 GitHub 用户仓库，并包含储藏、标签、逐块/逐行暂存、reflog、blame、变基、主题、命令面板、Diff 增强、冲突双栏、单文件历史、分支维护等功能。
 - 质量门禁：Debug/Release 编译、`--selftest`、`--snapshot`、Windows CI 和 Release 工作流。
 
 ## 下一阶段候选
@@ -40,8 +39,7 @@ This is a directional list, not a delivery promise. Versions and timing will cha
 
 ### Current state
 
-- **0.4.0** is released: changes/history/branches/remotes, multi-repository management, automatic Git installation, Chinese/English UI, tray mode, single instance, and a branded installer.
-- In development (unreleased): stash, tag management, amend/revert, conflict continue/abort, remote branch management, history Load more, DPAPI credential encryption, hunk/line staging, soft reset/reflog, blame, rebase, pull strategy, dark/high-contrast themes, command palette and shortcuts, per-repository new windows, Explorer context menu, update checks, side-by-side diff with word highlights, image previews, whole-file conflict resolution, single-file history, branch rename and remote pruning, auto fetch on open, and bulk cloning a GitHub user's repositories.
+- **0.5.0** is released: bulk cloning a GitHub user's repositories, plus stash, tags, hunk/line staging, reflog, blame, rebase, themes, command palette, enhanced diff, conflict side-by-side view, single-file history, and branch maintenance on top of 0.4.0.
 - Quality gates: Debug/Release builds, `--selftest`, `--snapshot`, Windows CI, and the release workflow.
 
 ### Next candidates

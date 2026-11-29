@@ -4,7 +4,7 @@
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
-[![Version](https://img.shields.io/badge/version-0.4.0-512BD4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
@@ -29,7 +29,7 @@
 
 ## 版本与状态
 
-当前版本 **0.4.0**，已发布 Windows 安装包。完整历史见 [CHANGELOG.md](CHANGELOG.md)；下一阶段方向见 [docs/ROADMAP.md](docs/ROADMAP.md)。这是方向性清单，不是版本承诺。
+当前版本 **0.5.0**，已发布 Windows 安装包。完整历史见 [CHANGELOG.md](CHANGELOG.md)；下一阶段方向见 [docs/ROADMAP.md](docs/ROADMAP.md)。这是方向性清单，不是版本承诺。
 
 ## 功能
 
@@ -145,7 +145,7 @@ src/GitDesk.Windows/
 
 系统要求：Windows 10（建议 1809 及以上）或 Windows 11，x64。安装包自带 .NET 运行时；SSH 地址仍需要系统 Git。
 
-1. 从 [Releases](https://github.com/styisme/GitDesk/releases/latest) 下载 `GitDesk-<版本>-x64-setup.exe`（当前为 `0.4.0`）。
+1. 从 [Releases](https://github.com/styisme/GitDesk/releases/latest) 下载 `GitDesk-<版本>-x64-setup.exe`（当前为 `0.5.0`）。
 2. 双击安装。默认按当前用户装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；向导里也可以选“为所有用户安装”。
 3. 首次启动会检查系统 Git。没装时可以点“自动安装 Git”（先走 winget，失败后下载官方安装包）；也可以自己装 Git for Windows 后重启 GitDesk。
 4. 开始菜单快捷方式始终创建；桌面和任务栏快捷方式在安装时可选。Windows 11 不允许安装程序静默固定任务栏，若任务栏没有 GitDesk，打开开始菜单右键 GitDesk，选择“固定到任务栏”。
@@ -185,7 +185,7 @@ winget install --id JRSoftware.InnoSetup -e
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包；也可以用 `-Version 0.4.0` 显式覆盖版本号（CI 会从 CHANGELOG 读取后传入）。
+产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包；也可以用 `-Version 0.5.0` 显式覆盖版本号（CI 会从 CHANGELOG 读取后传入）。
 
 安装向导采用深色 GitDesk 品牌图与动态深浅色样式；默认按当前用户安装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；安装向导里也可以选择「为所有用户安装」。始终创建开始菜单快捷方式，可选桌面和任务栏快捷方式。Windows 11 不允许安装程序静默固定任务栏，若任务栏没有出现 GitDesk，可在开始菜单右键 GitDesk 选择「固定到任务栏」，完成页也会提示。卸载不会删除 `%APPDATA%\GitDesk\settings.json`，重装后身份和仓库列表还在。当前未做代码签名，首次运行安装包时 SmartScreen 可能提示「未知发布者」。
 

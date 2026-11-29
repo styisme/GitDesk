@@ -10,7 +10,7 @@
     <AssemblyTitle>GitDesk</AssemblyTitle>
     <Product>GitDesk</Product>
     <Company>styisme</Company>
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
     <!-- 界面只做中英双语，发布时不必携带 WPF 的其它语言资源 -->
     <SatelliteResourceLanguages>en;zh-Hans</SatelliteResourceLanguages>
   </PropertyGroup>
