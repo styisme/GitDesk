@@ -5,6 +5,17 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.9.1] - 2026-11-29
+
+### Changed
+
+- 触控板 / 滚轮滚动改为像素级缓动，接近 Windows 设置的滚动手感；系统关闭“显示动画”时直接按像素滚动
+- 指针停在列表上时，列表滚到边界后会继续滚动外层页面，不再被列表截住
+- 列表改用像素滚动单位，长列表的触控板滚动不再按整行跳动
+- 支持 Shift + 滚轮横向滚动，并接管精密触控板的横向手势（`WM_MOUSEHWHEEL`）
+
+[0.9.1]: https://github.com/styisme/GitDesk/releases/tag/v0.9.1
+
 ## [0.9.0] - 2026-11-29
 
 把 GitHub 协作从“单页工具”扩展成一套可日常使用的仓库管理工作台：新建仓库后可直接克隆打开，Pull Request、Issues、Release / Tag、Actions、账号与仓库、组织与协作者都有独立窗口。

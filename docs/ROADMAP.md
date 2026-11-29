@@ -6,6 +6,7 @@
 
 ## 当前状态
 
+- **0.9.1** 已发布（补丁）：触控板与滚轮改为像素级平滑滚动，列表到边界后接力外层页面，并支持横向手势。
 - **0.9.0** 已发布：把 GitHub 协作扩展为完整工作台，新增仓库创建后克隆打开、PR / Issues / Release / Tag / Actions 管理、仓库高级设置、协作者与分支保护、账号仓库列表与 Fork / Star / Watch。
 - **0.8.0** 已发布：新增在当前账号下新建 GitHub 仓库，以及描述、主页、Issues / Projects 开关等仓库设置。
 - **0.7.0** 已发布：新增应用内 GitHub 协作窗口，支持 PR、Tag、Release 与 Actions 产物下载。
@@ -44,6 +45,7 @@ This is a directional list, not a delivery promise. Versions and timing will cha
 
 ### Current state
 
+- **0.9.1** is released (patch): pixel-level touchpad and wheel scrolling, list-to-page scroll chaining, and horizontal gestures.
 - **0.9.0** is released: expands GitHub collaboration into a full workbench with clone-after-create, PR / issues / release / tag / Actions management, advanced repository settings, collaborators and branch protection, account repositories, Fork, Star and Watch.
 - **0.8.0** is released: create GitHub repositories under the signed-in account and edit description, homepage, and Issues / Projects toggles.
 - **0.7.0** is released: in-app GitHub collaboration for pull requests, tags, releases and Actions artifact downloads.

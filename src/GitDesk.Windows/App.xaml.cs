@@ -18,6 +18,7 @@ public partial class App : Application
         var settings = AppSettings.Current;
         Loc.Apply(settings.Language);
         ThemeManager.Apply(settings.Theme);
+        ScrollAssist.Register();
 
         // 命令行自测：GitDesk.Windows.exe --selftest <只读仓库路径> <输出文件>
         // 用最小仓库把服务层跑一遍，避免 GUI 手动点。
