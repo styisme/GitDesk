@@ -34,15 +34,19 @@ Current version: **0.4.0**, with a Windows installer published. See [CHANGELOG.m
 ## Features
 
 - Open a local repository, initialize one, or clone with progress
-- Changes page with staged / unstaged columns, double-click staging, line-level diff, discard changes
+- Changes page with staged / unstaged columns, double-click staging, line-level diff, discard changes; stage by hunk or by line
 - Commit and commit-and-push; configurable author name and email
 - History, commit details, per-file patch against the parent, cherry-pick
 - Branches: create, checkout, delete, merge; remote branches create local tracking branches
 - Remotes: add / remove, fetch, pull, push, ahead / behind counts
-- Multi-repository manager: add, scan, batch fetch + pull, remove from list, delete local repository
+- Multi-repository manager: add, scan, batch fetch + pull, remove from list, delete local repository; open one repository in a new window
+- Themes: light / dark / high contrast / follow system, applied instantly from Settings
+- Command palette and shortcuts: `Ctrl+K` to search and run commands, `Ctrl+O` to open, `Ctrl+R`/F5 to refresh, `Alt+1..4` to switch pages
+- Update check: "Check for updates" in the palette reads GitHub Releases and can download and launch the installer
+- Explorer context menu: the installer registers "Open in GitDesk" for folders
 - HTTPS username / token; GitHub browser sign-in through Git Credential Manager
 - First-run Git detection and automatic Git for Windows installation
-- Light Win11 settings-style UI with navigation indicator animation, staggered list fade-in, and diff fade
+- Win11 settings-style Fluent UI with light, dark, and high-contrast palettes; navigation indicator animation, staggered list fade-in, and diff fade
 - Simplified Chinese / English UI: follows the system language on first launch, switchable in Settings without restart
 - Background mode: closing to the tray, first-close prompt for background vs exit with a remember option, and a Settings policy
 - Single instance: launching again from the Start menu restores the existing tray window instead of starting a second process
@@ -132,9 +136,9 @@ The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults
 
 ## Security and privacy
 
-- **No telemetry**: the current version has no usage analytics, crash reporting, or update callbacks.
-- **Plaintext credentials**: HTTPS tokens and SSH key paths are stored in `%APPDATA%\GitDesk\settings.json`, not in the Windows credential vault. Do not commit or share this file; use a low-scope token on shared machines.
-- **Network scope**: only Git remote operations, GitHub sign-in through GCM, and automatic Git installation.
+- **No telemetry**: there is no usage analytics or crash reporting; only a manual "Check for updates" calls the GitHub Releases API and sends no local repository data.
+- **Encrypted credentials**: HTTPS tokens and SSH passphrases are encrypted with Windows DPAPI (current user) inside `%APPDATA%\GitDesk\settings.json`; only the current Windows user can decrypt them. SSH key paths, repository lists, and other metadata remain plaintext. Do not commit or share this file; use a low-scope token on shared machines.
+- **Network scope**: only Git remote operations, GitHub sign-in through GCM, automatic Git installation, and manual update checks.
 - **Unsigned installer**: SmartScreen may warn about an unknown publisher. Download only from GitHub Releases.
 - **Private vulnerability reports**: do not open a public issue; use the GitHub Security Advisories channel in [SECURITY.md](SECURITY.md).
 
@@ -145,8 +149,10 @@ The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults
 3. **Rebase**: libgit2 has no matching API, so Branches → "Rebase onto selection" shells out to system `git rebase`; conflicts stop on the Changes page and resume with Continue.
 4. **Large repositories**: History loads 300 commits by default with a Load more button; search filters only the loaded commits, not the whole repository.
 5. **Tags**: a dedicated tag dialog can create lightweight/annotated tags, delete local tags, and push a selected tag to the remote.
-6. **Hunk staging**: unstaged files can be staged hunk by hunk (select the file on Changes → "Stage hunks"), writing only the index; it requires system Git and does not yet support line-level or per-hunk unstaging.
+6. **Hunk / line staging**: select an unstaged file on Changes → "Stage lines"; check lines or stage a whole hunk into the index while the working tree stays unchanged. It requires system Git and does not support unstaging a single hunk or line.
 7. **Pull strategy**: merge / rebase / ff-only in Settings; rebase and SSH remotes use system Git.
+8. **Update check**: only checks the latest GitHub Release; the installer is unsigned, so SmartScreen may still appear after download.
+9. **Context menu**: written to the current-user registry by the installer; portable builds or older installs do not have "Open in GitDesk".
 
 ## FAQ
 

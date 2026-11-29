@@ -39,15 +39,15 @@
                         <StackPanel Grid.Column="0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding FriendlyName}" FontFamily="{StaticResource UiFontSemibold}"/>
-                                <Border Style="{StaticResource Badge}" Background="{StaticResource AccentSoftBrush}"
+                                <Border Style="{StaticResource Badge}" Background="{DynamicResource AccentSoftBrush}"
                                         Margin="8,0,0,0">
-                                    <TextBlock Text="{DynamicResource Branch_Current}" FontSize="10" Foreground="{StaticResource AccentBrush}"/>
+                                    <TextBlock Text="{DynamicResource Branch_Current}" FontSize="10" Foreground="{DynamicResource AccentBrush}"/>
                                 </Border>
                             </StackPanel>
-                            <TextBlock FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,3,0,0">
+                            <TextBlock FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,3,0,0">
                                 <Run Text="{Binding TipSha}"/><Run Text="  ·  "/><Run Text="{Binding TipSummary}"/>
                             </TextBlock>
-                            <TextBlock FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,2,0,0">
+                            <TextBlock FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,2,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Visible"/>
@@ -78,7 +78,7 @@
                 <DataTemplate>
                     <StackPanel Margin="0,2">
                         <TextBlock Text="{Binding FriendlyName}" FontFamily="{StaticResource UiFontSemibold}"/>
-                        <TextBlock FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,3,0,0">
+                        <TextBlock FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,3,0,0">
                             <Run Text="{Binding TipSha}"/><Run Text="  ·  "/><Run Text="{Binding TipSummary}"/>
                         </TextBlock>
                     </StackPanel>

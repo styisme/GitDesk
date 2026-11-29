@@ -34,6 +34,12 @@ public partial class SettingsWindow : Window
                 PullStrategyBox.SelectedItem = item;
         if (PullStrategyBox.SelectedItem is null) PullStrategyBox.SelectedIndex = 0;
 
+        var theme = Themes.Normalize(s.Theme);
+        foreach (var item in ThemeBox.Items.OfType<ComboBoxItem>())
+            if (string.Equals(item.Tag as string, theme, StringComparison.OrdinalIgnoreCase))
+                ThemeBox.SelectedItem = item;
+        if (ThemeBox.SelectedItem is null) ThemeBox.SelectedIndex = 0;
+
         NameBox.Text = s.AuthorName;
         EmailBox.Text = s.AuthorEmail;
         UserBox.Text = s.Username;
@@ -102,12 +108,14 @@ public partial class SettingsWindow : Window
         s.SshPublicKeyPath = SshPubBox.Text.Trim();
         s.SshPassphrase = SshPassBox.Password;
         s.PullStrategy = (PullStrategyBox.SelectedItem as ComboBoxItem)?.Tag as string ?? PullStrategies.Merge;
+        s.Theme = Themes.Normalize((ThemeBox.SelectedItem as ComboBoxItem)?.Tag as string);
         var language = (LanguageBox.SelectedItem as ComboBoxItem)?.Tag as string ?? Loc.Auto;
         var languageChanged = !string.Equals(s.Language, language, StringComparison.OrdinalIgnoreCase);
         s.Language = language;
         s.CloseBehavior = CloseModes.Normalize((CloseBehaviorBox.SelectedItem as ComboBoxItem)?.Tag as string);
         s.Save();
         if (languageChanged) Loc.Apply(language);
+        ThemeManager.Apply(s.Theme);
         DialogResult = true;
     }
 

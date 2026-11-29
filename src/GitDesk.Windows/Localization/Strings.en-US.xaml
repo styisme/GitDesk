@@ -498,17 +498,20 @@
   <sys:String x:Key="Git_NoHunks">This file has no textual hunks to stage</sys:String>
   <sys:String x:Key="Git_HunkStaged">Staged hunk {0}</sys:String>
   <sys:String x:Key="Git_HunkStageFailed">Stage hunk failed: {0}</sys:String>
-  <sys:String x:Key="Status_HunkStage">Stage hunks</sys:String>
+  <sys:String x:Key="Status_HunkStage">Stage lines</sys:String>
   <sys:String x:Key="Status_HunkSelectFile">Select a file in the unstaged list first.</sys:String>
-  <sys:String x:Key="Hunk_Title">Stage hunks</sys:String>
-  <sys:String x:Key="Hunk_Subtitle">Write only the selected hunk to the index; the working tree stays unchanged.</sys:String>
+  <sys:String x:Key="Hunk_Title">Stage lines</sys:String>
+  <sys:String x:Key="Hunk_Subtitle">Check the lines to write to the index, or stage a whole hunk; the working tree stays unchanged.</sys:String>
   <sys:String x:Key="Hunk_Empty">This file has no textual hunks to stage.</sys:String>
   <sys:String x:Key="Hunk_Stage">Stage selected</sys:String>
   <sys:String x:Key="Hunk_StageAll">Stage all hunks</sys:String>
   <sys:String x:Key="Hunk_Select">Select a hunk first.</sys:String>
   <sys:String x:Key="Hunk_Staged">Staged hunk {0}</sys:String>
-  <sys:String x:Key="Hunk_NoGit">Git for Windows is required for hunk staging</sys:String>
+  <sys:String x:Key="Hunk_NoGit">Git for Windows is required for hunk/line staging</sys:String>
   <sys:String x:Key="Hunk_File">File: {0}</sys:String>
+  <sys:String x:Key="Hunk_StageLines">Stage selected lines</sys:String>
+  <sys:String x:Key="Git_LinesStaged">Staged {0} lines</sys:String>
+  <sys:String x:Key="Git_LinesRequired">Select at least one + or - change.</sys:String>
 
   <sys:String x:Key="Tag_Push">Push to remote</sys:String>
   <sys:String x:Key="Tag_SelectFirst">Select a tag in the list first.</sys:String>
@@ -550,4 +553,41 @@
   <sys:String x:Key="Settings_PullRebase">Rebase</sys:String>
   <sys:String x:Key="Settings_PullFfOnly">Fast-forward only</sys:String>
   <sys:String x:Key="Settings_PullHint">How to handle diverged history when pulling; rebase rewrites local commits.</sys:String>
+
+  <sys:String x:Key="Settings_Theme">Theme</sys:String>
+  <sys:String x:Key="Settings_ThemeLight">Light</sys:String>
+  <sys:String x:Key="Settings_ThemeDark">Dark</sys:String>
+  <sys:String x:Key="Settings_ThemeHighContrast">High contrast</sys:String>
+  <sys:String x:Key="Settings_ThemeSystem">Follow system</sys:String>
+  <sys:String x:Key="Settings_ThemeHint">Dark and high contrast apply immediately; Follow system reads the Windows app theme setting.</sys:String>
+
+  <sys:String x:Key="Palette_Title">Command palette</sys:String>
+  <sys:String x:Key="Palette_Empty">No matching commands.</sys:String>
+  <sys:String x:Key="Palette_OpenRepo">Open a local repository</sys:String>
+  <sys:String x:Key="Palette_CloneRepo">Clone a repository from a remote</sys:String>
+  <sys:String x:Key="Palette_NewRepo">Create or initialize a repository</sys:String>
+  <sys:String x:Key="Palette_ManageRepos">Manage saved repositories</sys:String>
+  <sys:String x:Key="Palette_Refresh">Refresh the current page</sys:String>
+  <sys:String x:Key="Palette_Settings">Identity, credentials, theme and strategy</sys:String>
+  <sys:String x:Key="Palette_CloseRepo">Close the current repository</sys:String>
+  <sys:String x:Key="Palette_GoChanges">Go to Changes</sys:String>
+  <sys:String x:Key="Palette_GoHistory">Go to History</sys:String>
+  <sys:String x:Key="Palette_GoBranches">Go to Branches</sys:String>
+  <sys:String x:Key="Palette_GoRemotes">Go to Remotes</sys:String>
+  <sys:String x:Key="Palette_ThemeDark">Switch to the dark theme</sys:String>
+  <sys:String x:Key="Palette_ThemeLight">Switch to the light theme</sys:String>
+  <sys:String x:Key="Palette_ThemeApplied">Switched to {0}</sys:String>
+  <sys:String x:Key="Repos_NewWindow">Open in new window</sys:String>
+  <sys:String x:Key="Repos_SelectNewWindow">Select a repository in the list first.</sys:String>
+
+  <sys:String x:Key="Update_Check">Check for updates</sys:String>
+  <sys:String x:Key="Palette_CheckUpdate">Check GitHub Releases for a new version</sys:String>
+  <sys:String x:Key="Update_Checking">Checking for updates…</sys:String>
+  <sys:String x:Key="Update_UpToDate">You are up to date ({0}).</sys:String>
+  <sys:String x:Key="Update_Available">Version {0} is available (current {1}). Download the installer now?</sys:String>
+  <sys:String x:Key="Update_OpenPage">This release has no installer; open the Releases page instead?</sys:String>
+  <sys:String x:Key="Update_Downloading">Downloading the {0} installer…</sys:String>
+  <sys:String x:Key="Update_ReadyToInstall">Installer downloaded to: {0}. Run it now? GitDesk will exit.</sys:String>
+  <sys:String x:Key="Update_NoInstaller">The latest release has no installer asset.</sys:String>
+  <sys:String x:Key="Update_HttpFailed">Update check failed (HTTP {0}).</sys:String>
 </ResourceDictionary>

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource Clone_Title}" Width="560" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource BgBrush}">
+        Background="{DynamicResource BgBrush}">
     <StackPanel Margin="20">
         <TextBlock Text="{DynamicResource Clone_Url}" Style="{StaticResource SectionTitle}"/>
         <TextBox x:Name="UrlBox" Text="https://github.com/"/>

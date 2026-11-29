@@ -42,6 +42,19 @@ public sealed record DiffHunk(int Index, string Header, string Body, int Added, 
     public string Preview => Header + "\n" + Body;
 }
 
+/// <summary>hunk 内的一行，Kind 为 ' ' / '+' / '-' / '\\'；IsSelected 用于逐行暂存。</summary>
+public sealed class DiffLine(int index, char kind, string text, int oldLine, int newLine)
+{
+    public int Index { get; } = index;
+    public char Kind { get; } = kind;
+    public string Text { get; } = text;
+    public int OldLine { get; } = oldLine;
+    public int NewLine { get; } = newLine;
+    public bool IsChange => Kind is '+' or '-';
+    public bool IsSelected { get; set; } = kind is '+' or '-';
+    public string Prefix => Kind == ' ' ? "" : Kind.ToString();
+}
+
 /// <summary>reflog 中的一条 HEAD 移动记录。</summary>
 public sealed record ReflogItem(string Sha, string ShortSha, string Message, string When);
 
@@ -100,6 +113,15 @@ public sealed class GitService
         _repo?.Dispose();
         _repo = null;
         RepoPath = null;
+    }
+
+    /// <summary>外部 Git 改过索引后，重建 LibGit2Sharp 句柄，避免读到过期缓存。</summary>
+    public void RefreshRepository()
+    {
+        if (RepoPath is null) return;
+        var repo = new Repository(RepoPath);
+        _repo?.Dispose();
+        _repo = repo;
     }
 
     public string Init(string path)
@@ -300,15 +322,141 @@ public sealed class GitService
         return hunks;
     }
 
+    /// <summary>把 hunk 拆成可勾选的行，并保留行号。</summary>
+    public List<DiffLine> HunkLines(DiffHunk hunk)
+    {
+        var regex = new System.Text.RegularExpressions.Regex(@"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@");
+        var m = regex.Match(hunk.Header);
+        var oldLine = m.Success ? int.Parse(m.Groups[1].Value) : 1;
+        var newLine = m.Success ? int.Parse(m.Groups[2].Value) : 1;
+
+        var result = new List<DiffLine>();
+        foreach (var raw in hunk.Body.Replace("\r\n", "\n").Split('\n'))
+        {
+            if (raw.Length == 0) continue;
+            var kind = raw[0];
+            var text = raw.Length > 1 ? raw[1..] : "";
+            if (kind == '\\')
+            {
+                result.Add(new DiffLine(result.Count, kind, raw[1..], oldLine, newLine));
+                continue;
+            }
+            if (kind == '+')
+            {
+                result.Add(new DiffLine(result.Count, kind, text, oldLine, newLine));
+                newLine++;
+            }
+            else if (kind == '-')
+            {
+                result.Add(new DiffLine(result.Count, kind, text, oldLine, newLine));
+                oldLine++;
+            }
+            else
+            {
+                result.Add(new DiffLine(result.Count, ' ', text, oldLine, newLine));
+                oldLine++;
+                newLine++;
+            }
+        }
+        return result;
+    }
+
     /// <summary>
-    /// 只把一个 hunk 写进索引，工作区保持不变。git apply --cached 比手工拼 blob
-    /// 更能保证换行符和文件模式一致；没有系统 Git 时这个功能不可用。
+    /// 只暂存勾选的行：未勾选的 + 行从补丁里去掉，未勾选的 - 行降级为上下文，
+    /// 再把重算后的计数写回 @@ 头，交给 git apply --cached。
     /// </summary>
-    public string StageHunk(string path, DiffHunk hunk)
+    public string StageLines(string path, DiffHunk hunk, IReadOnlyList<DiffLine>? selection = null)
     {
         if (!GitEnvironment.IsAvailable)
             throw new GitException(Loc.T("Git_SystemGitMissing"));
 
+        var lines = selection ?? HunkLines(hunk);
+        if (!lines.Any(l => l.IsChange && l.IsSelected))
+            throw new GitException(Loc.T("Git_LinesRequired"));
+
+        var regex = new System.Text.RegularExpressions.Regex(@"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@");
+        var m = regex.Match(hunk.Header);
+        var oldStart = m.Success ? int.Parse(m.Groups[1].Value) : 1;
+        var newStart = m.Success ? int.Parse(m.Groups[3].Value) : 1;
+
+        var body = new List<string>();
+        var oldCount = 0;
+        var newCount = 0;
+        var i = 0;
+        while (i < lines.Count)
+        {
+            var line = lines[i];
+            if (line.Kind == '\\')
+            {
+                body.Add("\\" + line.Text);
+                i++;
+                continue;
+            }
+            if (line.Kind == ' ')
+            {
+                body.Add(" " + line.Text);
+                oldCount++;
+                newCount++;
+                i++;
+                continue;
+            }
+
+            // 一段连续的 -/+ 是一个替换块。先按旧顺序输出删除行，
+            // 勾选的 + 行紧跟在最后一个勾选的 - 行之后，未勾选的 - 行降级为上下文。
+            var deletions = new List<DiffLine>();
+            var additions = new List<DiffLine>();
+            while (i < lines.Count && lines[i].Kind is '-' or '+')
+            {
+                if (lines[i].Kind == '-') deletions.Add(lines[i]);
+                else additions.Add(lines[i]);
+                i++;
+            }
+
+            var plusEmitted = false;
+            foreach (var del in deletions)
+            {
+                if (del.IsSelected)
+                {
+                    body.Add("-" + del.Text);
+                    oldCount++;
+                    if (!plusEmitted)
+                    {
+                        foreach (var add in additions.Where(a => a.IsSelected))
+                        {
+                            body.Add("+" + add.Text);
+                            newCount++;
+                        }
+                        plusEmitted = true;
+                    }
+                }
+                else
+                {
+                    body.Add(" " + del.Text);
+                    oldCount++;
+                    newCount++;
+                }
+            }
+            if (!plusEmitted)
+            {
+                foreach (var add in additions.Where(a => a.IsSelected))
+                {
+                    body.Add("+" + add.Text);
+                    newCount++;
+                }
+            }
+        }
+
+        if (oldCount == 0) oldStart = 0;
+        if (newCount == 0) newStart = 0;
+
+        var newHeader = $"@@ -{oldStart},{oldCount} +{newStart},{newCount} @@";
+        var patch = BuildPatchHeader(path) + "\n" + newHeader + "\n" + string.Join("\n", body) + "\n";
+        ApplyPatch(patch);
+        return Loc.F("Git_LinesStaged", lines.Count(l => l.IsChange && l.IsSelected));
+    }
+
+    private string BuildPatchHeader(string path)
+    {
         var diff = DiffForPath(path, staged: false, untracked: false);
         var lines = diff.Replace("\r\n", "\n").Split('\n').ToList();
         var first = lines.FindIndex(l => l.StartsWith("@@", StringComparison.Ordinal));
@@ -321,15 +469,19 @@ public sealed class GitService
                         || l.StartsWith("+++ ", StringComparison.Ordinal))
             .ToList();
         if (header.Count == 0) throw new GitException(Loc.T("Git_NoHunks"));
+        return string.Join("\n", header);
+    }
 
-        var patch = string.Join("\n", header) + "\n" + hunk.Preview.TrimEnd('\n') + "\n";
+    private void ApplyPatch(string patch)
+    {
         var temp = Path.Combine(Path.GetTempPath(), "gitdesk-hunk-" + Guid.NewGuid().ToString("N")[..8] + ".patch");
-
         try
         {
             File.WriteAllText(temp, patch, new System.Text.UTF8Encoding(false));
             GitCli.Run(RepoPath, new[] { "apply", "--cached", "--whitespace=nowarn", temp });
-            return Loc.F("Git_HunkStaged", hunk.Index + 1);
+            // 系统 Git 直接改了磁盘上的索引，LibGit2Sharp 的缓存看不到这次变化；
+            // 重新打开仓库，让后续的状态和 diff 读取新索引。
+            RefreshRepository();
         }
         catch (GitException) { throw; }
         catch (Exception ex) { throw new GitException(Loc.F("Git_HunkStageFailed", ex.Message), ex); }
@@ -337,6 +489,20 @@ public sealed class GitService
         {
             try { File.Delete(temp); } catch { }
         }
+    }
+
+    /// <summary>
+    /// 只把一个 hunk 写进索引，工作区保持不变。git apply --cached 比手工拼 blob
+    /// 更能保证换行符和文件模式一致；没有系统 Git 时这个功能不可用。
+    /// </summary>
+    public string StageHunk(string path, DiffHunk hunk)
+    {
+        if (!GitEnvironment.IsAvailable)
+            throw new GitException(Loc.T("Git_SystemGitMissing"));
+
+        var patch = BuildPatchHeader(path) + "\n" + hunk.Preview.TrimEnd('\n') + "\n";
+        ApplyPatch(patch);
+        return Loc.F("Git_HunkStaged", hunk.Index + 1);
     }
 
     private string ReadUntrackedAsDiff(string path)

@@ -26,6 +26,9 @@ public partial class MainWindow : Window
     private bool _allowClose;
     private bool _trayTipShown;
 
+    /// <summary>从“仓库管理”打开的第二窗口：不接管托盘，关闭即退出本窗口。</summary>
+    public bool SecondaryWindow { get; init; }
+
     public MainWindow()
     {
         InitializeComponent();
@@ -130,6 +133,13 @@ public partial class MainWindow : Window
     {
         base.OnClosing(e);
         if (e.Cancel || _allowClose) return;
+
+        // 第二窗口没有托盘，关闭就是关闭，避免隐藏后无法找回
+        if (SecondaryWindow)
+        {
+            _allowClose = true;
+            return;
+        }
 
         var settings = AppSettings.Current;
         var mode = CloseModes.Normalize(settings.CloseBehavior);
@@ -527,5 +537,198 @@ public partial class MainWindow : Window
     {
         StatusText.Text = text;
         Anim.TextIn(StatusText);
+    }
+
+    // ── 命令面板与快捷键 ────────────────────────────────
+
+    private sealed record PaletteAction(string Title, string Hint, string Key, Action Run);
+    private readonly List<PaletteAction> _paletteActions = new();
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        var ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+        if (ctrl && e.Key is Key.K)
+        {
+            TogglePalette();
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && e.Key is Key.O)
+        {
+            OpenRepo_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+            return;
+        }
+        if (ctrl && e.Key is Key.R)
+        {
+            Refresh_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+            return;
+        }
+        if (e.Key is Key.F5)
+        {
+            Refresh_Click(this, new RoutedEventArgs());
+            e.Handled = true;
+            return;
+        }
+        if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0 && e.Key is >= Key.D1 and <= Key.D4)
+        {
+            var pages = new[] { "status", "log", "branch", "remote" };
+            SelectPage(pages[(int)e.Key - (int)Key.D1]);
+            e.Handled = true;
+            return;
+        }
+        if (e.Key is Key.Escape && PaletteLayer.Visibility == Visibility.Visible)
+        {
+            ClosePalette();
+            e.Handled = true;
+        }
+    }
+
+    private void TogglePalette()
+    {
+        if (PaletteLayer.Visibility == Visibility.Visible) ClosePalette();
+        else OpenPalette();
+    }
+
+    /// <summary>供离屏截图打开命令面板。</summary>
+    public void ShowCommandPalette() => OpenPalette();
+
+    private void OpenPalette()
+    {
+        BuildPaletteActions();
+        PaletteBox.Text = "";
+        PaletteList.ItemsSource = _paletteActions;
+        PaletteEmpty.Visibility = Visibility.Collapsed;
+        if (_paletteActions.Count > 0) PaletteList.SelectedIndex = 0;
+        PaletteLayer.Visibility = Visibility.Visible;
+        PaletteBox.Focus();
+    }
+
+    private void ClosePalette()
+    {
+        PaletteLayer.Visibility = Visibility.Collapsed;
+        PaletteBox.Text = "";
+        PaletteList.ItemsSource = null;
+    }
+
+    private void BuildPaletteActions()
+    {
+        _paletteActions.Clear();
+        void Add(string titleKey, string hintKey, string key, Action run) =>
+            _paletteActions.Add(new PaletteAction(Loc.T(titleKey), Loc.T(hintKey), key, run));
+
+        Add("Common_Open", "Palette_OpenRepo", "Ctrl+O", () => OpenRepo_Click(this, new RoutedEventArgs()));
+        Add("Common_Clone", "Palette_CloneRepo", "", () => CloneRepo_Click(this, new RoutedEventArgs()));
+        Add("Main_NewRepo", "Palette_NewRepo", "", () => InitRepo_Click(this, new RoutedEventArgs()));
+        Add("Main_ManageRepos", "Palette_ManageRepos", "", () => ManageRepos_Click(this, new RoutedEventArgs()));
+        Add("Common_Refresh", "Palette_Refresh", "Ctrl+R", () => Refresh_Click(this, new RoutedEventArgs()));
+        Add("Common_Settings", "Palette_Settings", "", () => Settings_Click(this, new RoutedEventArgs()));
+        Add("Main_CloseRepo", "Palette_CloseRepo", "", () => CloseRepo_Click(this, new RoutedEventArgs()));
+
+        Add("Nav_Changes", "Palette_GoChanges", "Alt+1", () => SelectPage("status"));
+        Add("Nav_History", "Palette_GoHistory", "Alt+2", () => SelectPage("log"));
+        Add("Nav_Branches", "Palette_GoBranches", "Alt+3", () => SelectPage("branch"));
+        Add("Nav_Remotes", "Palette_GoRemotes", "Alt+4", () => SelectPage("remote"));
+
+        Add("Settings_ThemeDark", "Palette_ThemeDark", "", () => SetTheme(Themes.Dark));
+        Add("Settings_ThemeLight", "Palette_ThemeLight", "", () => SetTheme(Themes.Light));
+        Add("Update_Check", "Palette_CheckUpdate", "", () => _ = CheckUpdatesAsync());
+    }
+
+    private async Task CheckUpdatesAsync()
+    {
+        SetBusy(true, Loc.T("Update_Checking"));
+        try
+        {
+            var info = await UpdateService.CheckAsync();
+            if (info is null || !info.IsNewer)
+            {
+                Ui.Info(Loc.F("Update_UpToDate", UpdateService.CurrentVersion));
+                return;
+            }
+
+            if (!Ui.Confirm(Loc.F("Update_Available", info.Version, UpdateService.CurrentVersion))) return;
+
+            if (string.IsNullOrWhiteSpace(info.SetupUrl))
+            {
+                if (Ui.Confirm(Loc.T("Update_OpenPage")))
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(info.PageUrl)
+                        { UseShellExecute = true });
+                return;
+            }
+
+            SetBusy(true, Loc.F("Update_Downloading", info.Version));
+            var path = await UpdateService.DownloadAsync(info);
+            if (!Ui.Confirm(Loc.F("Update_ReadyToInstall", path))) return;
+
+            UpdateService.LaunchInstaller(path);
+            CloseSilently();
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+        finally { SetBusy(false); }
+    }
+
+    private void SetTheme(string theme)
+    {
+        AppSettings.Current.Theme = theme;
+        AppSettings.Current.Save();
+        ThemeManager.Apply(theme);
+        SetStatus(Loc.F("Palette_ThemeApplied",
+            Loc.T(theme == Themes.Dark ? "Settings_ThemeDark" : "Settings_ThemeLight")));
+    }
+
+    private void RunPaletteItem(PaletteAction? action)
+    {
+        if (action is null) return;
+        ClosePalette();
+        action.Run();
+    }
+
+    private void PaletteBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        var query = PaletteBox.Text.Trim();
+        var filtered = string.IsNullOrEmpty(query)
+            ? _paletteActions
+            : _paletteActions.Where(a =>
+                a.Title.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                a.Hint.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        PaletteList.ItemsSource = filtered;
+        PaletteEmpty.Visibility = filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (filtered.Count > 0) PaletteList.SelectedIndex = 0;
+    }
+
+    private void PaletteBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            RunPaletteItem(PaletteList.SelectedItem as PaletteAction
+                           ?? (PaletteList.Items.Count > 0 ? PaletteList.Items[0] as PaletteAction : null));
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            ClosePalette();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Down && PaletteList.Items.Count > 0)
+        {
+            PaletteList.SelectedIndex = Math.Min(PaletteList.SelectedIndex + 1, PaletteList.Items.Count - 1);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Up && PaletteList.Items.Count > 0)
+        {
+            PaletteList.SelectedIndex = Math.Max(PaletteList.SelectedIndex - 1, 0);
+            e.Handled = true;
+        }
+    }
+
+    private void PaletteList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        => RunPaletteItem(PaletteList.SelectedItem as PaletteAction);
+
+    private void PaletteBackdrop_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, PaletteLayer)) ClosePalette();
     }
 }

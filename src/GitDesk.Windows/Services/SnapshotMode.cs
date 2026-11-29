@@ -186,6 +186,14 @@ public static class SnapshotMode
                 setup.Close();
             }
 
+            // 命令面板
+            if (GitService.Current.IsOpen)
+            {
+                window.ShowCommandPalette();
+                await Task.Delay(250);
+                Capture(window.RootGrid, Path.Combine(outDir, "15-palette.png"));
+            }
+
             File.WriteAllText(Path.Combine(outDir, "snapshot.log"),
                 $"ok {DateTime.Now:yyyy-MM-dd HH:mm:ss} repo={repo}");
             // 截图模式不能走正常关闭（第一次关闭会弹“后台还是退出”），显式跳过询问

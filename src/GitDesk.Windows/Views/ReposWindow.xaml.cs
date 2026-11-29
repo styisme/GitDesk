@@ -391,6 +391,26 @@ public partial class ReposWindow : Window
         }
     }
 
+    private void NewWindow_Click(object sender, RoutedEventArgs e)
+    {
+        if (RepoList.SelectedItem is not RepoRow row)
+        {
+            MessageBox.Show(this, Loc.T("Repos_SelectNewWindow"), Loc.T("Repos_OpenTitle"),
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (!Directory.Exists(row.Path))
+        {
+            MessageBox.Show(this, Loc.T("Repos_DirMissing"), Loc.T("Repos_OpenTitle"),
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var window = new MainWindow { SecondaryWindow = true };
+        window.OpenRepository(row.Path);
+        window.Show();
+    }
+
     private void RowCheck_Click(object sender, RoutedEventArgs e) => UpdateSummary();
 
     private void AllCheck_Click(object sender, RoutedEventArgs e)

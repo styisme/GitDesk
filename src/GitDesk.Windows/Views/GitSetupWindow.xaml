@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource GitSetup_Title}" Width="600" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource BgBrush}" Icon="/Assets/app.ico">
+        Background="{DynamicResource BgBrush}" Icon="/Assets/app.ico">
     <StackPanel Margin="24">
         <StackPanel Orientation="Horizontal">
             <Image Source="/Assets/app-icon.png" Width="40" Height="40" VerticalAlignment="Top"
@@ -23,7 +23,7 @@
                 <TextBlock x:Name="StateText" FontFamily="{StaticResource UiFontSemibold}" FontSize="13"/>
                 <ProgressBar x:Name="Bar" Height="4" IsIndeterminate="True" Visibility="Collapsed" Margin="0,10,0,0"/>
                 <TextBox x:Name="LogBox" Visibility="Collapsed" IsReadOnly="True" BorderThickness="0"
-                         Background="Transparent" Foreground="{StaticResource TextSecondaryBrush}"
+                         Background="Transparent" Foreground="{DynamicResource TextSecondaryBrush}"
                          FontFamily="{StaticResource MonoFont}" FontSize="11" Height="84"
                          VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" Margin="0,8,0,0"/>
                 <TextBlock x:Name="DetailText" Style="{StaticResource TinyText}" TextWrapping="Wrap" Margin="0,6,0,0"/>

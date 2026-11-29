@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource Hunk_Title}" Width="820" Height="640"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource BgBrush}">
+        Background="{DynamicResource BgBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -42,8 +42,8 @@
                         <DataTemplate>
                             <StackPanel Margin="0,3">
                                 <TextBlock Text="{Binding Header}" FontFamily="{StaticResource UiFontSemibold}"
-                                           Foreground="{StaticResource AccentBrush}"/>
-                                <TextBlock FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,3,0,0">
+                                           Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,3,0,0">
                                     <Run Text="+"/><Run Text="{Binding Added}"/><Run Text=" −"/><Run Text="{Binding Removed}"/>
                                 </TextBlock>
                             </StackPanel>
@@ -56,15 +56,53 @@
             </Grid>
 
             <Grid Grid.Column="1">
-                <RichTextBox x:Name="PreviewBox" Style="{StaticResource DiffCard}"/>
+                <ListBox x:Name="LineList" Style="{StaticResource ListCardBox}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="Row" Background="Transparent" CornerRadius="3" Padding="2,1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="22"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="44"/>
+                                        <ColumnDefinition Width="44"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                              IsEnabled="{Binding IsChange}" VerticalAlignment="Center"
+                                              HorizontalAlignment="Left" Margin="2,0,0,0"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Prefix}" FontFamily="{StaticResource MonoFont}"
+                                               FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding OldLine}" Style="{StaticResource TinyText}"
+                                               HorizontalAlignment="Right" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding NewLine}" Style="{StaticResource TinyText}"
+                                               HorizontalAlignment="Right" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding Text}" FontFamily="{StaticResource MonoFont}"
+                                               FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Kind}" Value="+">
+                                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource DiffAddBgBrush}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="-">
+                                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource DiffDelBgBrush}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
             </Grid>
         </Grid>
 
         <TextBlock x:Name="StatusText" Grid.Row="3" Style="{StaticResource TinyText}" Margin="0,10,0,0"/>
 
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-            <Button x:Name="StageButton" Content="{DynamicResource Hunk_Stage}" Click="Stage_Click"
+            <Button x:Name="StageLinesButton" Content="{DynamicResource Hunk_StageLines}" Click="StageLines_Click"
                     Style="{StaticResource PrimaryButton}"/>
+            <Button x:Name="StageButton" Content="{DynamicResource Hunk_Stage}" Click="Stage_Click"
+                    Style="{StaticResource BaseButton}"/>
             <Button x:Name="StageAllButton" Content="{DynamicResource Hunk_StageAll}" Click="StageAll_Click"
                     Style="{StaticResource BaseButton}"/>
             <Button Content="{DynamicResource Common_Close}" Click="Close_Click" Style="{StaticResource BaseButton}" Margin="0"/>

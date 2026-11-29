@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource Repos_Title}" Width="860" Height="600" MinWidth="720" MinHeight="440"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource BgBrush}" Icon="/Assets/app.ico"
+        Background="{DynamicResource BgBrush}" Icon="/Assets/app.ico"
         FontFamily="{StaticResource UiFont}" FontSize="13"
         TextOptions.TextFormattingMode="Display">
     <Grid Margin="20,16,20,14">
@@ -39,6 +39,7 @@
                 <Button x:Name="ScanButton" Content="{DynamicResource Repos_Scan}" Click="Scan_Click" Style="{StaticResource BaseButton}"/>
                 <Button x:Name="UpdateButton" Content="{DynamicResource Repos_Update}" Click="Update_Click" Style="{StaticResource PrimaryButton}"
                         Padding="14,7"/>
+                <Button x:Name="NewWindowButton" Content="{DynamicResource Repos_NewWindow}" Click="NewWindow_Click" Style="{StaticResource BaseButton}"/>
                 <Button x:Name="RemoveButton" Content="{DynamicResource Repos_Remove}" Click="Remove_Click" Style="{StaticResource BaseButton}"/>
                 <Button x:Name="DeleteButton" Content="{DynamicResource Repos_Delete}" Click="Delete_Click" Style="{StaticResource DangerButton}"
                         Margin="0"/>
@@ -55,10 +56,10 @@
                 <ColumnDefinition Width="110"/>
                 <ColumnDefinition Width="200"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="1" Text="{DynamicResource Repos_ColRepo}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}"/>
-            <TextBlock Grid.Column="2" Text="{DynamicResource Repos_ColPath}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}"/>
-            <TextBlock Grid.Column="3" Text="{DynamicResource Repos_ColBranch}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}"/>
-            <TextBlock Grid.Column="4" Text="{DynamicResource Repos_ColStatus}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}"/>
+            <TextBlock Grid.Column="1" Text="{DynamicResource Repos_ColRepo}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
+            <TextBlock Grid.Column="2" Text="{DynamicResource Repos_ColPath}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
+            <TextBlock Grid.Column="3" Text="{DynamicResource Repos_ColBranch}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
+            <TextBlock Grid.Column="4" Text="{DynamicResource Repos_ColStatus}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
         </Grid>
 
         <Grid Grid.Row="3">
@@ -86,13 +87,13 @@
                                            ToolTip="{Binding Detail}"/>
                             </StackPanel>
                             <TextBlock Grid.Column="2" Text="{Binding Path}" VerticalAlignment="Center"
-                                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                        Margin="0,0,12,0"
                                        TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
                             <TextBlock Grid.Column="3" Text="{Binding Branch}" VerticalAlignment="Center"
                                        FontSize="12" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Grid.Column="4" Text="{Binding Status}" VerticalAlignment="Center"
-                                       FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
+                                       FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                        TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}"/>
                         </Grid>
                     </DataTemplate>

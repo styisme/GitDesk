@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource Prompt_Title}" Width="440" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource BgBrush}">
+        Background="{DynamicResource BgBrush}">
     <StackPanel Margin="20">
         <TextBlock x:Name="LabelText" TextWrapping="Wrap" Margin="0,0,0,8"/>
         <TextBox x:Name="ValueBox" />

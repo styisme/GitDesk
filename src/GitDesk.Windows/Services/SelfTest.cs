@@ -120,6 +120,23 @@ public static class SelfTest
                 if (remain.Count > 0) sw.StageHunk("hunks.txt", remain[0]);
                 sw.Commit("hunk staged");
                 log.AppendLine($"hunk-commit {sw.Log(1)[0].Summary}");
+
+                var linePath = Path.Combine(temp, "lines.txt");
+                File.WriteAllText(linePath, "a\nb\nc\nd\ne\n");
+                sw.Stage(new[] { "lines.txt" });
+                sw.Commit("lines base");
+                File.WriteAllText(linePath, "a\nb\nC\nD\ne\n");
+                var lineHunk = sw.Hunks("lines.txt")[0];
+                var diffLines = sw.HunkLines(lineHunk);
+                foreach (var l in diffLines.Where(l => l.IsChange)) l.IsSelected = false;
+                var firstMinus = diffLines.First(l => l.Kind == '-');
+                var firstPlus = diffLines.First(l => l.Kind == '+');
+                firstMinus.IsSelected = true;
+                firstPlus.IsSelected = true;
+                log.AppendLine($"lines    {sw.StageLines("lines.txt", lineHunk, diffLines)} remain={sw.Hunks("lines.txt").Count}");
+                sw.StageHunk("lines.txt", sw.Hunks("lines.txt")[0]);
+                sw.Commit("line staged");
+                log.AppendLine($"line-commit {sw.Log(1)[0].Summary}");
             }
             else
             {

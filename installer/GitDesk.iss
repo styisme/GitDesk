@@ -86,6 +86,15 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDi
 ; 可在开始菜单里右键 GitDesk 选择“固定到任务栏”。不写 Taskband 二进制，避免破坏用户任务栏。
 Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: taskbaricon
 
+[Registry]
+; 资源管理器右键：在文件夹和文件夹空白处打开 GitDesk。
+Root: HKCU; Subkey: "Software\Classes\Directory\shell\GitDesk"; ValueType: string; ValueName: ""; ValueData: "Open in GitDesk"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Directory\shell\GitDesk"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName},0"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\Directory\shell\GitDesk\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Directory\Background\shell\GitDesk"; ValueType: string; ValueName: ""; ValueData: "Open in GitDesk"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Directory\Background\shell\GitDesk"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\{#MyAppExeName},0"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\Directory\Background\shell\GitDesk\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%V"""; Flags: uninsdeletekey
+
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
 

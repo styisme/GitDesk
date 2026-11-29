@@ -17,6 +17,7 @@ public partial class App : Application
         // 先应用界面语言：后续的自测日志、安装向导、截图都使用同一套资源。
         var settings = AppSettings.Current;
         Loc.Apply(settings.Language);
+        ThemeManager.Apply(settings.Theme);
 
         // 命令行自测：GitDesk.Windows.exe --selftest <只读仓库路径> <输出文件>
         // 用最小仓库把服务层跑一遍，避免 GUI 手动点。
@@ -58,8 +59,18 @@ public partial class App : Application
 
         EnsureGitSetup();
 
+        // 资源管理器右键入口会把文件夹路径作为第一个参数传入
+        var startupRepo = e.Args.Length >= 1 && !e.Args[0].StartsWith("-") && Directory.Exists(e.Args[0])
+            ? e.Args[0]
+            : null;
+
         var window = new MainWindow();
         MainWindow = window;
+        if (startupRepo is not null)
+        {
+            try { window.OpenRepository(startupRepo); }
+            catch (Exception ex) { Views.Ui.ShowError(ex); }
+        }
         window.Show();
 
         // 托盘消息挂在主窗口句柄上，因此必须等 Show() 创建 HWND 后再注册。

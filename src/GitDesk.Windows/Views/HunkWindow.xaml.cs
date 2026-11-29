@@ -4,10 +4,11 @@ using GitDesk.Windows.Services;
 
 namespace GitDesk.Windows.Views;
 
-/// <summary>逐块暂存：列出未暂存 diff 的 hunk，选中后只把该块写入索引。</summary>
+/// <summary>逐块/逐行暂存：选中 hunk 后勾选要写入索引的行。</summary>
 public partial class HunkWindow : Window
 {
     private readonly string _path;
+    private List<DiffLine> _lines = new();
 
     public HunkWindow(string path)
     {
@@ -17,10 +18,12 @@ public partial class HunkWindow : Window
         FileText.Text = Loc.F("Hunk_File", path);
 
         var canRun = GitEnvironment.IsAvailable;
+        StageLinesButton.IsEnabled = canRun;
         StageButton.IsEnabled = canRun;
         StageAllButton.IsEnabled = canRun;
         if (!canRun)
         {
+            StageLinesButton.ToolTip = Loc.T("Hunk_NoGit");
             StageButton.ToolTip = Loc.T("Hunk_NoGit");
             StageAllButton.ToolTip = Loc.T("Hunk_NoGit");
             StatusText.Text = Loc.T("Hunk_NoGit");
@@ -40,7 +43,8 @@ public partial class HunkWindow : Window
             if (hunks.Count > 0) HunkList.SelectedIndex = 0;
             else
             {
-                DiffRenderer.Fill(PreviewBox, "");
+                _lines = new List<DiffLine>();
+                LineList.ItemsSource = null;
             }
         }
         catch (Exception ex) { Ui.ShowError(ex); }
@@ -49,8 +53,35 @@ public partial class HunkWindow : Window
     private void HunkList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (HunkList.SelectedItem is not DiffHunk hunk) return;
-        DiffRenderer.Fill(PreviewBox, hunk.Preview, emptyText: Loc.T("Hunk_Empty"));
-        PreviewBox.ScrollToHome();
+        try
+        {
+            _lines = Git.HunkLines(hunk);
+            LineList.ItemsSource = _lines;
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
+
+    private void StageLines_Click(object sender, RoutedEventArgs e)
+    {
+        if (HunkList.SelectedItem is not DiffHunk hunk)
+        {
+            Ui.Info(Loc.T("Hunk_Select"));
+            return;
+        }
+        var selected = _lines.Count(l => l.IsChange && l.IsSelected);
+        if (selected == 0)
+        {
+            Ui.Info(Loc.T("Git_LinesRequired"));
+            return;
+        }
+
+        try
+        {
+            Git.StageLines(_path, hunk, _lines);
+            StatusText.Text = Loc.F("Git_LinesStaged", selected);
+            Reload();
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
     }
 
     private void Stage_Click(object sender, RoutedEventArgs e)

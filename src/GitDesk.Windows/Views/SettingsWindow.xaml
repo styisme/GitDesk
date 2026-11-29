@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource Settings_Title}" Width="520" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource BgBrush}">
+        Background="{DynamicResource BgBrush}">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                   PanningMode="VerticalOnly">
         <StackPanel Margin="24,18,24,20">
@@ -46,6 +46,20 @@
                     <ComboBoxItem Content="{DynamicResource Settings_PullFfOnly}" Tag="ff-only"/>
                 </ComboBox>
                 <TextBlock Text="{DynamicResource Settings_PullHint}" Style="{StaticResource MutedText}"
+                           TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource Settings_Theme}" FontFamily="{StaticResource UiFontSemibold}" FontSize="13"/>
+                <ComboBox x:Name="ThemeBox" Width="240" HorizontalAlignment="Left" Margin="0,8,0,0">
+                    <ComboBoxItem Content="{DynamicResource Settings_ThemeLight}" Tag="light"/>
+                    <ComboBoxItem Content="{DynamicResource Settings_ThemeDark}" Tag="dark"/>
+                    <ComboBoxItem Content="{DynamicResource Settings_ThemeHighContrast}" Tag="high-contrast"/>
+                    <ComboBoxItem Content="{DynamicResource Settings_ThemeSystem}" Tag="system"/>
+                </ComboBox>
+                <TextBlock Text="{DynamicResource Settings_ThemeHint}" Style="{StaticResource MutedText}"
                            TextWrapping="Wrap" Margin="0,8,0,0"/>
             </StackPanel>
         </Border>

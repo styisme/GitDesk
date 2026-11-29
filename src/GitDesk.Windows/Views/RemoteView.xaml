@@ -25,7 +25,7 @@
                 <DataTemplate>
                     <StackPanel Margin="0,2">
                         <TextBlock Text="{Binding Name}" FontFamily="{StaticResource UiFontSemibold}"/>
-                        <TextBlock Text="{Binding Url}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}"
+                        <TextBlock Text="{Binding Url}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"
                                    Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </DataTemplate>

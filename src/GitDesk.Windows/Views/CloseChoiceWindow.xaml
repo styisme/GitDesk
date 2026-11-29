@@ -3,13 +3,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource CloseChoice_Title}" Width="500" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource BgBrush}" Icon="/Assets/app.ico">
+        Background="{DynamicResource BgBrush}" Icon="/Assets/app.ico">
 
     <Window.Resources>
         <!-- 关闭选项做成整块可点击卡片，比系统 MessageBox 更贴近设置页的观感 -->
         <Style x:Key="OptionButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource CardBgBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="14,11"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -26,11 +26,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SelectionBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -42,8 +42,8 @@
         </Style>
 
         <Style x:Key="OptionPrimaryButton" TargetType="Button" BasedOn="{StaticResource OptionButton}">
-            <Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
         </Style>
     </Window.Resources>
 
@@ -73,7 +73,7 @@
                         </Grid.ColumnDefinitions>
                         <Path Grid.Column="0" Width="22" Height="22" Stretch="Uniform"
                               Data="M8,2 V9 M4.8,5.8 L8,9 L11.2,5.8 M3,12.5 H13"
-                              Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5"
+                              Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5"
                               StrokeLineJoin="Round" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{DynamicResource CloseChoice_Background}" FontSize="14"
@@ -93,7 +93,7 @@
                         </Grid.ColumnDefinitions>
                         <Path Grid.Column="0" Width="22" Height="22" Stretch="Uniform"
                               Data="M8,2 V8 M4.4,4.2 A4.9,4.9 0 1 0 11.6,4.2"
-                              Stroke="{StaticResource DangerBrush}" StrokeThickness="1.5"
+                              Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.5"
                               StrokeLineJoin="Round" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{DynamicResource CloseChoice_Exit}" FontSize="14"

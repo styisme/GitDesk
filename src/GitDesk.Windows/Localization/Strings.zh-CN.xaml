@@ -497,17 +497,20 @@
   <sys:String x:Key="Git_NoHunks">这个文件没有可分块的文本改动</sys:String>
   <sys:String x:Key="Git_HunkStaged">已暂存第 {0} 块</sys:String>
   <sys:String x:Key="Git_HunkStageFailed">暂存块失败：{0}</sys:String>
-  <sys:String x:Key="Status_HunkStage">逐块暂存</sys:String>
+  <sys:String x:Key="Status_HunkStage">逐行暂存</sys:String>
   <sys:String x:Key="Status_HunkSelectFile">先在未暂存列表选中一个文件。</sys:String>
-  <sys:String x:Key="Hunk_Title">逐块暂存</sys:String>
-  <sys:String x:Key="Hunk_Subtitle">只把选中的 hunk 写进暂存区，工作区保持不变。</sys:String>
+  <sys:String x:Key="Hunk_Title">逐行暂存</sys:String>
+  <sys:String x:Key="Hunk_Subtitle">勾选要写进暂存区的行，也可以整块暂存；工作区保持不变。</sys:String>
   <sys:String x:Key="Hunk_Empty">这个文件没有可分块的文本改动。</sys:String>
   <sys:String x:Key="Hunk_Stage">暂存选中块</sys:String>
   <sys:String x:Key="Hunk_StageAll">暂存全部块</sys:String>
   <sys:String x:Key="Hunk_Select">先选中一块。</sys:String>
   <sys:String x:Key="Hunk_Staged">已暂存第 {0} 块</sys:String>
-  <sys:String x:Key="Hunk_NoGit">需要 Git for Windows 才能逐块暂存</sys:String>
+  <sys:String x:Key="Hunk_NoGit">需要 Git for Windows 才能逐块/逐行暂存</sys:String>
   <sys:String x:Key="Hunk_File">文件：{0}</sys:String>
+  <sys:String x:Key="Hunk_StageLines">暂存选中行</sys:String>
+  <sys:String x:Key="Git_LinesStaged">已暂存 {0} 行</sys:String>
+  <sys:String x:Key="Git_LinesRequired">至少勾选一行 + 或 - 改动。</sys:String>
 
   <sys:String x:Key="Tag_Push">推送到远程</sys:String>
   <sys:String x:Key="Tag_SelectFirst">先在列表里选中一个标签。</sys:String>
@@ -549,4 +552,41 @@
   <sys:String x:Key="Settings_PullRebase">变基（rebase）</sys:String>
   <sys:String x:Key="Settings_PullFfOnly">仅快进（ff-only）</sys:String>
   <sys:String x:Key="Settings_PullHint">拉取遇到分叉历史时的处理方式；rebase 会改写本地提交。</sys:String>
+
+  <sys:String x:Key="Settings_Theme">主题</sys:String>
+  <sys:String x:Key="Settings_ThemeLight">浅色</sys:String>
+  <sys:String x:Key="Settings_ThemeDark">深色</sys:String>
+  <sys:String x:Key="Settings_ThemeHighContrast">高对比</sys:String>
+  <sys:String x:Key="Settings_ThemeSystem">跟随系统</sys:String>
+  <sys:String x:Key="Settings_ThemeHint">深色与高对比会立即生效；跟随系统读取 Windows 的应用主题设置。</sys:String>
+
+  <sys:String x:Key="Palette_Title">命令面板</sys:String>
+  <sys:String x:Key="Palette_Empty">没有匹配的命令。</sys:String>
+  <sys:String x:Key="Palette_OpenRepo">打开一个本地仓库</sys:String>
+  <sys:String x:Key="Palette_CloneRepo">从远程克隆仓库</sys:String>
+  <sys:String x:Key="Palette_NewRepo">新建或初始化仓库</sys:String>
+  <sys:String x:Key="Palette_ManageRepos">管理已保存的仓库</sys:String>
+  <sys:String x:Key="Palette_Refresh">刷新当前页面</sys:String>
+  <sys:String x:Key="Palette_Settings">提交身份、凭据、主题与策略</sys:String>
+  <sys:String x:Key="Palette_CloseRepo">关闭当前仓库</sys:String>
+  <sys:String x:Key="Palette_GoChanges">切换到变更页</sys:String>
+  <sys:String x:Key="Palette_GoHistory">切换到历史页</sys:String>
+  <sys:String x:Key="Palette_GoBranches">切换到分支页</sys:String>
+  <sys:String x:Key="Palette_GoRemotes">切换到远程页</sys:String>
+  <sys:String x:Key="Palette_ThemeDark">切换到深色主题</sys:String>
+  <sys:String x:Key="Palette_ThemeLight">切换到浅色主题</sys:String>
+  <sys:String x:Key="Palette_ThemeApplied">已切换到{0}</sys:String>
+  <sys:String x:Key="Repos_NewWindow">在新窗口打开</sys:String>
+  <sys:String x:Key="Repos_SelectNewWindow">先在列表里选中一个仓库。</sys:String>
+
+  <sys:String x:Key="Update_Check">检查更新</sys:String>
+  <sys:String x:Key="Palette_CheckUpdate">从 GitHub Releases 检查新版本</sys:String>
+  <sys:String x:Key="Update_Checking">正在检查更新…</sys:String>
+  <sys:String x:Key="Update_UpToDate">已是最新版本（{0}）。</sys:String>
+  <sys:String x:Key="Update_Available">发现新版本 {0}（当前 {1}）。现在下载安装包？</sys:String>
+  <sys:String x:Key="Update_OpenPage">这个版本没有安装包，改为打开 Releases 页面？</sys:String>
+  <sys:String x:Key="Update_Downloading">正在下载 {0} 安装包…</sys:String>
+  <sys:String x:Key="Update_ReadyToInstall">安装包已下载到：{0}。现在运行安装程序？GitDesk 会退出。</sys:String>
+  <sys:String x:Key="Update_NoInstaller">最新版本没有提供安装包。</sys:String>
+  <sys:String x:Key="Update_HttpFailed">检查更新失败（HTTP {0}）。</sys:String>
 </ResourceDictionary>
