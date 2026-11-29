@@ -5,6 +5,20 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [Unreleased]
+
+### Added
+
+- 储藏：变更页可打开储藏对话框，创建 / 应用 / 弹出 / 删除 stash，支持包含未跟踪文件
+- 标签管理：在历史页为选中提交创建轻量或附注标签，并删除本地标签
+- 提交改写：变更页新增“修改上次提交”（amend）
+- 还原提交：历史页可为选中提交生成反向提交（revert），历史不改写
+- 冲突闭环：变更页显示 merge / cherry-pick / revert 横幅，支持暂存全部冲突文件并继续操作
+- 远程分支管理：分支页可删除远程分支、把本地分支设为远程分支的上游
+- 历史分页：默认加载 300 条，新增“加载更多”
+- 凭据加密：HTTPS Token 与 SSH 口令使用 Windows DPAPI（CurrentUser）保存，旧版明文配置下次保存时自动迁移
+- 自测扩展：`--selftest` 覆盖 stash、tag、amend、revert、冲突标记与继续；`--snapshot` 增加储藏/标签对话框截图
+
 ## [0.4.0] - 2026-11-29
 
 后台常驻与安装体验更新。

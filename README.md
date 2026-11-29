@@ -212,7 +212,7 @@ Copy-Item "$out\*.png" .\docs\screenshots -Force
 ## 安全与隐私
 
 - **无遥测**：当前版本没有使用统计、崩溃上报或自动更新回传。
-- **凭据明文保存**：HTTPS Token、SSH 私钥路径等保存在 `%APPDATA%\GitDesk\settings.json`，没有系统凭据库加密。不要提交或分享这个文件；共用电脑建议用低权限 Token。
+- **凭据加密**：HTTPS Token 与 SSH 口令在 `%APPDATA%\GitDesk\settings.json` 中通过 Windows DPAPI 加密，只有当前 Windows 用户能解密；SSH 私钥路径、仓库列表等元数据仍是明文。不要把该文件提交到仓库或发给他人；共用电脑建议用低权限 Token。
 - **联网范围**：只发生在 Git 远程操作、GitHub 登录（GCM）和自动安装 Git 时。
 - **安装包未签名**：SmartScreen 可能提示“未知发布者”；请从 GitHub Releases 下载。
 - **私密报告漏洞**：不要开公开 Issue，走 [SECURITY.md](SECURITY.md) 里的 GitHub Security Advisories。
@@ -220,17 +220,17 @@ Copy-Item "$out\*.png" .\docs\screenshots -Force
 ## 已知限制
 
 1. **SSH**：LibGit2Sharp 0.32 没有 SSH 私钥凭据，`git@` / `ssh://` 地址走系统 `git` 子进程（`GIT_SSH_COMMAND` 注入私钥，`GIT_TERMINAL_PROMPT=0` 防止挂死）；HTTPS 走原生 libgit2。
-2. **冲突**：pull / merge / cherry-pick 产生冲突时只提示，需要在外部工具解决后回来提交。
+2. **冲突**：变更页可看到冲突文件、标记已解决并继续 merge / cherry-pick / revert；没有内置三方合并编辑器，复杂冲突仍需外部工具处理。
 3. **rebase**：libgit2 没有对应 API，未实现。
-4. **大仓库**：历史页一次读取 300 条提交，没有分页。
-5. **标签**：tag 只出现在历史的引用标签里，没有独立管理页。
+4. **大仓库**：历史页默认读取 300 条，可点“加载更多”；搜索只过滤已加载的提交，不是后端全库搜索。
+5. **标签**：已有独立标签管理对话框，可创建轻量/附注标签和删除本地标签；推送标签仍需在远程页或命令行完成。
 
 ## 常见问题
 
 - **安装提示未知发布者**：安装包未签名；确认来自 Releases 后点“更多信息 → 仍要运行”。
 - **任务栏没有图标**：Windows 11 不允许安装程序静默固定；开始菜单右键 GitDesk → 固定到任务栏。
 - **截图显示不出来**：README 已走 jsDelivr CDN；按 `Ctrl+F5` 刷新，文件页仍可能受 raw 域名影响。
-- **pull / merge 冲突**：当前只提示，需要在“变更”页或外部工具解决后提交。
+- **pull / merge 冲突**：在“变更”页看到冲突文件，解决并暂存后点“继续”；复杂冲突建议用外部合并工具。
 
 完整回答见 [docs/FAQ.md](docs/FAQ.md)。
 

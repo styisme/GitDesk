@@ -100,7 +100,7 @@ The Repositories window can:
 - **SSH private key**: key path, optional public key path, and passphrase
 - **Git status**: detected Git version and path; the setup wizard can be reopened if Git is missing
 
-Configuration lives in `%APPDATA%\GitDesk\settings.json`. Tokens are currently stored in plaintext there; use GitDesk on a personal machine and protect the file.
+Configuration lives in `%APPDATA%\GitDesk\settings.json`. HTTPS tokens and SSH passphrases are protected with Windows DPAPI (CurrentUser); SSH key paths and other metadata remain plaintext. Use GitDesk on a personal machine and protect the file.
 
 ## Troubleshooting
 

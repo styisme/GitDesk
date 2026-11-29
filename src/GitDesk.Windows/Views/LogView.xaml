@@ -24,6 +24,10 @@
             </Grid>
             <Button Content="{DynamicResource Common_Refresh}" Click="Refresh_Click" Style="{StaticResource BaseButton}" Margin="8,0,8,0"/>
             <Button x:Name="CherryPickButton" Content="{DynamicResource Log_CherryPick}" Click="CherryPick_Click"
+                    Style="{StaticResource BaseButton}" IsEnabled="False" Margin="0,0,8,0"/>
+            <Button x:Name="TagButton" Content="{DynamicResource Log_Tag}" Click="Tag_Click"
+                    Style="{StaticResource BaseButton}" IsEnabled="False" Margin="0,0,8,0"/>
+            <Button x:Name="RevertButton" Content="{DynamicResource Log_Revert}" Click="Revert_Click"
                     Style="{StaticResource BaseButton}" IsEnabled="False" Margin="0"/>
         </StackPanel>
 
@@ -33,22 +37,31 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <ListView x:Name="CommitList" Grid.Column="0" Margin="0,0,12,0" Style="{StaticResource ListCard}"
-                      MaxHeight="560" VerticalAlignment="Top"
-                      SelectionChanged="CommitList_SelectionChanged">
-                <ListView.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Margin="0,1">
-                            <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,3,0,0">
-                                <Run Text="{Binding ShortSha}"/><Run Text="  ·  "/><Run Text="{Binding Author}"/><Run Text="  ·  "/><Run Text="{Binding When}"/>
-                            </TextBlock>
-                            <TextBlock Text="{Binding Refs}" FontSize="11" Foreground="{StaticResource AccentBrush}"
-                                       TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
+            <Grid Grid.Column="0" Margin="0,0,12,0" VerticalAlignment="Top">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <ListView x:Name="CommitList" Grid.Row="0" Style="{StaticResource ListCard}"
+                          MaxHeight="560"
+                          SelectionChanged="CommitList_SelectionChanged">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,1">
+                                <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,3,0,0">
+                                    <Run Text="{Binding ShortSha}"/><Run Text="  ·  "/><Run Text="{Binding Author}"/><Run Text="  ·  "/><Run Text="{Binding When}"/>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Refs}" FontSize="11" Foreground="{StaticResource AccentBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <Button x:Name="LoadMoreButton" Grid.Row="1" Content="{DynamicResource Log_LoadMore}"
+                        Click="LoadMore_Click" Style="{StaticResource BaseButton}"
+                        HorizontalAlignment="Stretch" Margin="0,8,0,0" Padding="0,6"/>
+            </Grid>
 
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>

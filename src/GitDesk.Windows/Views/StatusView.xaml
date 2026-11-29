@@ -5,6 +5,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="148"/>
         </Grid.RowDefinitions>
@@ -19,10 +20,29 @@
             <Button Content="{DynamicResource Status_StageAll}" Click="StageAll_Click" Style="{StaticResource BaseButton}"/>
             <Button Content="{DynamicResource Status_UnstageAll}" Click="UnstageAll_Click" Style="{StaticResource BaseButton}"/>
             <Button Content="{DynamicResource Status_DiscardSelected}" Click="Discard_Click" Style="{StaticResource DangerButton}"/>
+            <Button Content="{DynamicResource Status_Stash}" Click="Stash_Click" Style="{StaticResource BaseButton}"/>
             <Button Content="{DynamicResource Common_Refresh}" Click="Refresh_Click" Style="{StaticResource BaseButton}" Margin="0"/>
         </StackPanel>
 
-        <Grid Grid.Row="2" Margin="0,0,0,10">
+        <Border x:Name="ConflictBanner" Grid.Row="2" Style="{StaticResource Card}" Padding="14,10"
+                Margin="0,0,0,10" Visibility="Collapsed"
+                BorderBrush="{StaticResource AccentBrush}" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="ConflictText" Grid.Column="0" VerticalAlignment="Center"
+                           TextWrapping="Wrap" Margin="0,0,12,0"/>
+                <Button x:Name="StageConflictsButton" Grid.Column="1" Content="{DynamicResource Status_ConflictStageAll}"
+                        Click="StageConflicts_Click" Style="{StaticResource BaseButton}" Margin="0,0,8,0"/>
+                <Button x:Name="ContinueButton" Grid.Column="2" Content="{DynamicResource Status_ConflictContinue}"
+                        Click="Continue_Click" Style="{StaticResource PrimaryButton}" Padding="16,6" Margin="0"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="368"/>
                 <ColumnDefinition Width="*"/>
@@ -93,7 +113,7 @@
             </Grid>
         </Grid>
 
-        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="14,12">
+        <Border Grid.Row="4" Style="{StaticResource Card}" Padding="14,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -114,6 +134,8 @@
                     <Button Content="{DynamicResource Status_Commit}" Click="Commit_Click" Style="{StaticResource PrimaryButton}"
                             HorizontalAlignment="Stretch" Margin="0,0,0,8" Padding="0,7"/>
                     <Button Content="{DynamicResource Status_CommitPush}" Click="CommitAndPush_Click" Style="{StaticResource BaseButton}"
+                            HorizontalAlignment="Stretch" Margin="0,0,0,8" Padding="0,7"/>
+                    <Button x:Name="AmendButton" Content="{DynamicResource Status_Amend}" Click="Amend_Click" Style="{StaticResource BaseButton}"
                             HorizontalAlignment="Stretch" Margin="0" Padding="0,7"/>
                 </StackPanel>
             </Grid>

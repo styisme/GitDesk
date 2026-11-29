@@ -1,4 +1,6 @@
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 
 namespace GitDesk.Windows.Services;
@@ -16,6 +18,11 @@ public sealed class AppSettings
     public string Username { get; set; } = string.Empty;
     /// <summary>HTTPS 密码 / Personal Access Token。</summary>
     public string Password { get; set; } = string.Empty;
+    /// <summary>
+    /// DPAPI 加密后的 Password。写入磁盘时只保存这个字段，Password 本身在 JSON 里留空；
+    /// 旧版配置里的明文 Password 仍能读入，并在下次保存时自动迁移。
+    /// </summary>
+    public string PasswordProtected { get; set; } = string.Empty;
 
     /// <summary>界面语言：auto / zh-CN / en-US。空值等同 auto。</summary>
     public string Language { get; set; } = "auto";
@@ -29,6 +36,7 @@ public sealed class AppSettings
     public string SshPrivateKeyPath { get; set; } = string.Empty;
     public string SshPublicKeyPath { get; set; } = string.Empty;
     public string SshPassphrase { get; set; } = string.Empty;
+    public string SshPassphraseProtected { get; set; } = string.Empty;
 
     public List<string> RecentRepos { get; set; } = new();
 
@@ -54,6 +62,8 @@ public sealed class AppSettings
             {
                 var json = File.ReadAllText(FilePath);
                 var loaded = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+                loaded.Password = Unprotect(loaded.PasswordProtected, loaded.Password);
+                loaded.SshPassphrase = Unprotect(loaded.SshPassphraseProtected, loaded.SshPassphrase);
                 loaded.PruneRecents();
                 return loaded;
             }
@@ -70,11 +80,60 @@ public sealed class AppSettings
         try
         {
             Directory.CreateDirectory(Dir);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+
+            // 序列化期间临时清空明文，磁盘上只留 DPAPI 密文；
+            // 序列化后把内存里的明文放回去，界面和后续提交还能继续用。
+            var password = Password;
+            var passphrase = SshPassphrase;
+            PasswordProtected = Protect(password);
+            SshPassphraseProtected = Protect(passphrase);
+            // 加密成功才清空明文；DPAPI 不可用时保留明文，避免凭据直接丢失
+            Password = PasswordProtected.Length > 0 ? "" : password;
+            SshPassphrase = SshPassphraseProtected.Length > 0 ? "" : passphrase;
+            try
+            {
+                var json = JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
+                File.WriteAllText(FilePath, json);
+            }
+            finally
+            {
+                Password = password;
+                SshPassphrase = passphrase;
+            }
         }
         catch
         {
             // 忽略写入失败
+        }
+    }
+
+    private static string Protect(string value)
+    {
+        if (string.IsNullOrEmpty(value)) return "";
+        try
+        {
+            var bytes = ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser);
+            return Convert.ToBase64String(bytes);
+        }
+        catch
+        {
+            // DPAPI 不可用时宁可退回明文，也不要让用户保存失败后丢掉凭据
+            return "";
+        }
+    }
+
+    private static string Unprotect(string protectedValue, string fallback)
+    {
+        if (string.IsNullOrEmpty(protectedValue)) return fallback;
+        try
+        {
+            var bytes = ProtectedData.Unprotect(Convert.FromBase64String(protectedValue), null,
+                DataProtectionScope.CurrentUser);
+            return Encoding.UTF8.GetString(bytes);
+        }
+        catch
+        {
+            return fallback;
         }
     }
 

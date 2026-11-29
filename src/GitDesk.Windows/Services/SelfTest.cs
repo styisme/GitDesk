@@ -36,6 +36,27 @@ public static class SelfTest
             var diff = sw.DiffForPath("hello.txt", false, false);
             log.AppendLine($"diff     {diff.Replace("\n", "\\n")}");
 
+            log.AppendLine($"stash    {sw.Stash("自测储藏", false)}");
+            var stashes = sw.Stashes();
+            log.AppendLine($"stashes  count={stashes.Count} first={stashes.FirstOrDefault()?.Label}");
+            log.AppendLine($"stash-apply {sw.ApplyStash(0, false)}");
+            sw.DropStash(0);
+            log.AppendLine($"stash-drop 剩余={sw.Stashes().Count}");
+
+            log.AppendLine($"tag      {sw.CreateTag("selftest-tag", sha, "自测标签")}");
+            log.AppendLine($"tags     count={sw.Tags().Count}");
+            sw.DeleteTag("selftest-tag");
+            log.AppendLine($"tag-del  剩余={sw.Tags().Count}");
+
+            var amended = sw.AmendCommit("初始提交（自测修改）");
+            log.AppendLine($"amend    {amended[..8]} -> {sw.Log(1)[0].Summary}");
+
+            sw.Stage(new[] { "hello.txt" });
+            var second = sw.Commit("第二次提交");
+            log.AppendLine($"commit2  {second[..8]}");
+            log.AppendLine($"revert   {sw.Revert(second)}");
+            log.AppendLine($"log2     {sw.CommitCount()} -> {sw.Log(2)[0].Summary}");
+
             var commits = sw.Log(10);
             log.AppendLine($"log      {commits.Count} -> {commits[0].ShortSha} {commits[0].Summary}");
 
@@ -45,6 +66,36 @@ public static class SelfTest
             sw.CreateBranch("feature");
             var branch = sw.Checkout("feature");
             log.AppendLine($"branch   checkout -> {branch}");
+
+            // 冲突闭环：两个分支改同一行，合并后标记已解决并用系统 git 继续
+            sw.CreateBranch("conflict-a");
+            sw.Checkout("conflict-a");
+            File.WriteAllText(Path.Combine(temp, "hello.txt"), "A\n");
+            sw.Stage(new[] { "hello.txt" });
+            sw.Commit("A 改动");
+            sw.Checkout("feature");
+            sw.CreateBranch("conflict-b");
+            sw.Checkout("conflict-b");
+            File.WriteAllText(Path.Combine(temp, "hello.txt"), "B\n");
+            sw.Stage(new[] { "hello.txt" });
+            sw.Commit("B 改动");
+            sw.Checkout("conflict-a");
+            log.AppendLine($"merge-conflict {sw.Merge("conflict-b")}");
+            var operation = sw.Operation();
+            log.AppendLine($"operation active={operation.Active} kind={operation.Kind} conflicts={operation.Conflicts}");
+            var conflictPaths = sw.ConflictPaths();
+            log.AppendLine($"conflicts {string.Join(",", conflictPaths)}");
+            File.WriteAllText(Path.Combine(temp, "hello.txt"), "resolved\n");
+            log.AppendLine($"resolve  {sw.MarkResolved(conflictPaths)}");
+            if (GitEnvironment.IsAvailable)
+            {
+                log.AppendLine($"continue {sw.ContinueOperation()}");
+                log.AppendLine($"operation-after active={sw.Operation().Active} conflicts={sw.ConflictPaths().Count}");
+            }
+            else
+            {
+                log.AppendLine("continue skipped (system git unavailable)");
+            }
 
             var snap = sw.Snapshot();
             log.AppendLine($"snapshot branch={snap.Branch} ahead={snap.Ahead} behind={snap.Behind}");

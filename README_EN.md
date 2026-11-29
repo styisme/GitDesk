@@ -141,17 +141,17 @@ The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults
 ## Known limitations
 
 1. **SSH**: LibGit2Sharp 0.32 has no SSH key credential; `git@` / `ssh://` URLs use system Git with `GIT_SSH_COMMAND` and `GIT_TERMINAL_PROMPT=0`. HTTPS uses libgit2.
-2. **Conflicts**: pull / merge / cherry-pick conflicts are reported only; resolve them on the Changes page or in an external tool, then commit.
+2. **Conflicts**: the Changes page lists conflicted files, marks them resolved, and continues merge / cherry-pick / revert; there is no built-in three-way merge editor, so complex conflicts still need an external tool.
 3. **Rebase**: not implemented because libgit2 has no matching API.
-4. **Large repositories**: History reads 300 commits at a time with no pagination.
-5. **Tags**: shown only as refs in history; no dedicated tag manager.
+4. **Large repositories**: History loads 300 commits by default with a Load more button; search filters only the loaded commits, not the whole repository.
+5. **Tags**: a dedicated tag dialog can create lightweight/annotated tags and delete local tags; pushing tags still needs the remote page or command line.
 
 ## FAQ
 
 - **SmartScreen says unknown publisher**: the installer is unsigned; after confirming it came from Releases, choose “More info → Run anyway”.
 - **No taskbar icon**: Windows 11 does not allow silent pinning; right-click GitDesk in the Start menu → Pin to taskbar.
 - **Screenshots do not render**: the README uses jsDelivr CDN; press `Ctrl+F5`. File pages may still depend on the raw host.
-- **Pull / merge conflicts**: the app reports them only; resolve on the Changes page or in an external tool, then commit.
+- **Pull / merge conflicts**: the Changes page shows conflicted files; resolve, stage, and continue. Complex conflicts still need an external merge tool.
 
 Full answers: [docs/FAQ.md](docs/FAQ.md).
 

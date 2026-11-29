@@ -28,11 +28,11 @@ Windows 11 不允许安装程序静默固定任务栏。打开开始菜单，右
 
 ### 6. pull / merge / cherry-pick 冲突了怎么办？
 
-当前版本只提示冲突，不提供内置合并编辑器。请在“变更”页或外部工具解决冲突、暂存并提交；也可以先用命令行完成合并，再回到 GitDesk 提交。
+变更页会显示冲突横幅和冲突文件。用编辑器解决文件内容后，点“暂存全部冲突文件”或逐个暂存，再点“继续”完成 merge / cherry-pick / revert。GitDesk 没有内置三方合并编辑器，复杂冲突建议先用外部工具处理。
 
 ### 7. 设置和 Token 存在哪里？会上传吗？
 
-`%APPDATA%\GitDesk\settings.json`，包括提交身份、HTTPS Token、SSH 私钥路径、语言、关闭行为和仓库列表。当前是明文保存，没有系统凭据库加密；不会上传到任何服务器。共用电脑建议用低权限 Token，且不要把这个文件提交到仓库。
+`%APPDATA%\GitDesk\settings.json`，包括提交身份、HTTPS Token、SSH 私钥路径、语言、关闭行为和仓库列表。HTTPS Token 与 SSH 口令使用 Windows DPAPI 加密（仅当前 Windows 用户可解密），SSH 私钥路径和仓库列表等元数据仍是明文；不会上传到任何服务器。共用电脑建议用低权限 Token，且不要把这个文件提交到仓库。
 
 ### 8. 为什么安装包约 45 MB？
 
@@ -76,11 +76,11 @@ GitDesk checks for system Git on first launch. Use “Install Git automatically�
 
 ### 6. How do I resolve a pull / merge / cherry-pick conflict?
 
-The current version only reports the conflict and has no built-in merge editor. Resolve it on the Changes page or in an external tool, stage, and commit; you can also finish the merge in a terminal and return to GitDesk to commit.
+The Changes page shows a conflict banner and conflicted files. Resolve the file contents in an editor, then stage all conflict files or stage them individually, and click Continue to finish the merge / cherry-pick / revert. GitDesk has no built-in three-way merge editor; use an external tool for complex conflicts.
 
 ### 7. Where are settings and tokens stored? Are they uploaded?
 
-`%APPDATA%\GitDesk\settings.json` stores author identity, HTTPS tokens, SSH key paths, language, close behavior, and the repository list. It is stored in plaintext, not in the Windows credential vault, and is never uploaded. Use a low-scope token on shared machines and never commit this file.
+`%APPDATA%\GitDesk\settings.json` stores author identity, HTTPS tokens, SSH key paths, language, close behavior, and the repository list. HTTPS tokens and SSH passphrases are protected with Windows DPAPI (CurrentUser); SSH key paths and repository metadata remain plaintext. Nothing is uploaded. Use a low-scope token on shared machines and never commit this file.
 
 ### 8. Why is the installer about 45 MB?
 

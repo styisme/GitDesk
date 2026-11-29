@@ -29,7 +29,7 @@
 以下内容不是漏洞，但使用前应当知道：
 
 - **安装包未签名**：SmartScreen 会提示“未知发布者”。请只从 [GitHub Releases](https://github.com/styisme/GitDesk/releases) 下载。
-- **凭据明文保存**：HTTPS Token、SSH 私钥路径等保存在 `%APPDATA%\GitDesk\settings.json`，没有系统凭据库加密。请勿把该文件提交到仓库或发给他人；共用电脑建议使用单独的低权限 Token。
+- **凭据保存**：HTTPS Token 与 SSH 口令保存在 `%APPDATA%\GitDesk\settings.json`，使用 Windows DPAPI（CurrentUser）加密，只有当前 Windows 用户能解密；SSH 私钥路径、仓库列表等元数据仍是明文。该文件仍应视为敏感文件，不要提交到仓库或发给他人；共用电脑建议使用单独的低权限 Token。
 - **无遥测**：当前版本没有使用统计或崩溃上报。联网只发生在 Git 远程操作、GitHub 登录（GCM）和自动安装 Git 时。
 - **SSH 走系统 Git**：私钥由系统 `git` 子进程使用，GitDesk 只传路径，不读取私钥内容。
 
@@ -50,6 +50,6 @@ Only the latest release (currently `0.4.x`) receives security fixes. Older versi
 ### Known security boundaries
 
 - The installer is **not code-signed**; SmartScreen may warn about an unknown publisher. Download only from GitHub Releases.
-- HTTPS tokens and SSH key paths are stored **in plaintext** in `%APPDATA%\GitDesk\settings.json`. Do not commit or share this file; use a low-scope token on shared machines.
+- HTTPS tokens and SSH passphrases are stored in `%APPDATA%\GitDesk\settings.json` using Windows DPAPI (CurrentUser), so only the current Windows user can decrypt them; SSH key paths and repository metadata remain plaintext. Treat the file as sensitive: do not commit or share it, and use a low-scope token on shared machines.
 - There is **no telemetry**. Network access only happens for Git remote operations, GitHub sign-in through GCM, and automatic Git installation.
 - SSH uses system Git; GitDesk passes the key path and does not read the private key itself.

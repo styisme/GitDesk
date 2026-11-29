@@ -93,6 +93,38 @@ public static class SnapshotMode
             Capture(repos, Path.Combine(outDir, "07-repos.png"));
             repos.Close();
 
+            // 储藏与标签对话框：验证新窗口的 XAML 资源和数据绑定能正常加载
+            if (GitService.Current.IsOpen)
+            {
+                var stash = new Views.StashWindow
+                {
+                    WindowStartupLocation = WindowStartupLocation.Manual,
+                    Left = -4000,
+                    Top = -4000,
+                    ShowInTaskbar = false
+                };
+                stash.Show();
+                await Task.Delay(300);
+                Capture(stash, Path.Combine(outDir, "10-stash.png"));
+                stash.Close();
+
+                var commits = GitService.Current.Log(1);
+                if (commits.Count > 0)
+                {
+                    var tags = new Views.TagsWindow(commits[0].Sha, commits[0].Summary)
+                    {
+                        WindowStartupLocation = WindowStartupLocation.Manual,
+                        Left = -4000,
+                        Top = -4000,
+                        ShowInTaskbar = false
+                    };
+                    tags.Show();
+                    await Task.Delay(300);
+                    Capture(tags, Path.Combine(outDir, "11-tags.png"));
+                    tags.Close();
+                }
+            }
+
             // 没有 Git 时的安装引导（用 GITDESK_NO_GIT=1 预览/截图）
             if (!GitEnvironment.IsAvailable)
             {

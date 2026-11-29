@@ -176,7 +176,7 @@
   <sys:String x:Key="Settings_Pick">Choose…</sys:String>
   <sys:String x:Key="Settings_PubKey">Public key path (optional)</sys:String>
   <sys:String x:Key="Settings_Passphrase">Key passphrase (optional)</sys:String>
-  <sys:String x:Key="Settings_ConfigPath">Configuration is stored in %APPDATA%\GitDesk\settings.json.</sys:String>
+  <sys:String x:Key="Settings_ConfigPath">Configuration is stored in %APPDATA%\GitDesk\settings.json; HTTPS tokens and SSH passphrases are protected with Windows DPAPI and can only be decrypted by the current user.</sys:String>
   <sys:String x:Key="Settings_LoginOpening">Opening the browser; complete authorization there…</sys:String>
   <sys:String x:Key="Settings_LoggedIn">Signed in as {0}. The token has been filled in; remember to save.</sys:String>
   <sys:String x:Key="Settings_LoginFailed">Sign-in failed: {0}</sys:String>
@@ -397,4 +397,101 @@
   <sys:String x:Key="GitSetup_Close">Close</sys:String>
   <sys:String x:Key="Git_Upstream">upstream</sys:String>
 
+  <!-- Stash -->
+  <sys:String x:Key="Stash_Title">Stash</sys:String>
+  <sys:String x:Key="Stash_Subtitle">Set uncommitted changes aside and bring them back when needed; handy before switching branches.</sys:String>
+  <sys:String x:Key="Stash_Message">Message (optional)</sys:String>
+  <sys:String x:Key="Stash_IncludeUntracked">Include untracked files</sys:String>
+  <sys:String x:Key="Stash_Create">Stash changes</sys:String>
+  <sys:String x:Key="Stash_Apply">Apply</sys:String>
+  <sys:String x:Key="Stash_Pop">Pop</sys:String>
+  <sys:String x:Key="Stash_Drop">Drop</sys:String>
+  <sys:String x:Key="Stash_Empty">No stashes yet.</sys:String>
+  <sys:String x:Key="Stash_ListHeader">Stashes ({0})</sys:String>
+  <sys:String x:Key="Stash_Select">Select a stash first.</sys:String>
+  <sys:String x:Key="Stash_DropConfirm">Drop {0}? This cannot be undone.</sys:String>
+  <sys:String x:Key="Stash_Created">Changes stashed</sys:String>
+  <sys:String x:Key="Stash_Applied">Stash applied</sys:String>
+  <sys:String x:Key="Stash_Popped">Stash popped</sys:String>
+  <sys:String x:Key="Stash_Deleted">Stash dropped</sys:String>
+
+  <!-- Tags -->
+  <sys:String x:Key="Tag_Title">Tags</sys:String>
+  <sys:String x:Key="Tag_Subtitle">Tags mark releases and important commits; filling in a message creates an annotated tag.</sys:String>
+  <sys:String x:Key="Tag_Name">Tag name</sys:String>
+  <sys:String x:Key="Tag_Message">Message (optional)</sys:String>
+  <sys:String x:Key="Tag_Target">Target commit</sys:String>
+  <sys:String x:Key="Tag_Create">Create tag</sys:String>
+  <sys:String x:Key="Tag_Delete">Delete tag</sys:String>
+  <sys:String x:Key="Tag_Empty">No tags yet.</sys:String>
+  <sys:String x:Key="Tag_ListHeader">Tags ({0})</sys:String>
+  <sys:String x:Key="Tag_SelectDelete">Select a tag to delete first.</sys:String>
+  <sys:String x:Key="Tag_DeleteConfirm">Delete tag {0}? Only the local tag is removed; the remote tag is untouched.</sys:String>
+  <sys:String x:Key="Tag_Created">Created tag {0}</sys:String>
+  <sys:String x:Key="Tag_Deleted">Deleted tag {0}</sys:String>
+
+  <sys:String x:Key="Git_AmendFailed">Amend failed: {0}</sys:String>
+  <sys:String x:Key="Git_RevertDone">Reverted as commit {0}</sys:String>
+  <sys:String x:Key="Git_RevertConflicts">Revert produced conflicts; resolve them on the Changes page</sys:String>
+  <sys:String x:Key="Git_NothingToRevert">This commit has nothing to revert</sys:String>
+  <sys:String x:Key="Git_RevertFailed">Revert failed: {0}</sys:String>
+  <sys:String x:Key="Git_StashNothing">Nothing to stash</sys:String>
+  <sys:String x:Key="Git_StashDone">Stashed: {0}</sys:String>
+  <sys:String x:Key="Git_StashFailed">Stash failed: {0}</sys:String>
+  <sys:String x:Key="Git_StashNotFound">Stash not found</sys:String>
+  <sys:String x:Key="Git_StashApplied">Stash applied</sys:String>
+  <sys:String x:Key="Git_StashPopped">Stash popped</sys:String>
+  <sys:String x:Key="Git_StashApplyFailed">Apply stash failed: {0}</sys:String>
+  <sys:String x:Key="Git_StashDropFailed">Drop stash failed: {0}</sys:String>
+  <sys:String x:Key="Git_TagNameRequired">Tag name cannot be empty</sys:String>
+  <sys:String x:Key="Git_TagExists">Tag already exists: {0}</sys:String>
+  <sys:String x:Key="Git_TagCreated">Created tag {0}</sys:String>
+  <sys:String x:Key="Git_TagCreateFailed">Create tag failed: {0}</sys:String>
+  <sys:String x:Key="Git_TagNotFound">Tag not found: {0}</sys:String>
+  <sys:String x:Key="Git_TagDeleteFailed">Delete tag failed: {0}</sys:String>
+  <sys:String x:Key="Git_RemoteBranchInvalid">Invalid remote branch name: {0}</sys:String>
+  <sys:String x:Key="Git_RemoteBranchDeleted">Deleted remote branch {0}</sys:String>
+  <sys:String x:Key="Git_RemoteBranchDeleteFailed">Delete remote branch {0} failed: {1}</sys:String>
+  <sys:String x:Key="Git_UpstreamSet">Set upstream of {0} to {1}</sys:String>
+  <sys:String x:Key="Git_SetUpstreamFailed">Set upstream failed: {0}</sys:String>
+
+  <sys:String x:Key="Status_Stash">Stash</sys:String>
+  <sys:String x:Key="Status_Amend">Amend last commit</sys:String>
+  <sys:String x:Key="Status_AmendConfirm">Rewrite the last commit {0} with the current index and message? If it was already pushed, you will need a force push.</sys:String>
+  <sys:String x:Key="Status_AmendSuccess">Amended last commit {0}</sys:String>
+  <sys:String x:Key="Status_AmendNoHead">The current branch has no commits to amend.</sys:String>
+
+  <sys:String x:Key="Log_Tag">Tags</sys:String>
+  <sys:String x:Key="Log_Revert">Revert commit</sys:String>
+  <sys:String x:Key="Log_RevertConfirm">Create a reverse commit for {0}? History is not rewritten.</sys:String>
+  <sys:String x:Key="Log_RevertBusy">Reverting…</sys:String>
+  <sys:String x:Key="Log_LoadMore">Load more</sys:String>
+  <sys:String x:Key="Log_LoadedCount">{0} commits loaded</sys:String>
+  <sys:String x:Key="Log_SelectCommitFirst">Select a commit on the left first.</sys:String>
+
+  <sys:String x:Key="Branch_DeleteRemote">Delete remote branch</sys:String>
+  <sys:String x:Key="Branch_SetUpstream">Set upstream</sys:String>
+  <sys:String x:Key="Branch_SelectRemoteDelete">Select a remote branch below to delete.</sys:String>
+  <sys:String x:Key="Branch_RemoteDeleteConfirm">Delete remote branch {0}? This affects all collaborators.</sys:String>
+  <sys:String x:Key="Branch_DeleteRemoteDone">Deleted remote branch {0}</sys:String>
+  <sys:String x:Key="Branch_DeleteRemoteBusy">Deleting remote branch {0}…</sys:String>
+  <sys:String x:Key="Branch_SelectLocalForUpstream">Select a local branch above and a remote branch below.</sys:String>
+  <sys:String x:Key="Branch_UpstreamConfirm">Set upstream of {0} to {1}?</sys:String>
+  <sys:String x:Key="Branch_UpstreamSet">Upstream set to {0}</sys:String>
+
+  <sys:String x:Key="Git_OpMerge">Merge</sys:String>
+  <sys:String x:Key="Git_OpCherryPick">Cherry-pick</sys:String>
+  <sys:String x:Key="Git_OpRevert">Revert</sys:String>
+  <sys:String x:Key="Git_OpRebase">Rebase</sys:String>
+  <sys:String x:Key="Git_NoOperation">There is no Git operation in progress</sys:String>
+  <sys:String x:Key="Git_ConflictsRemaining">Conflicts are still unresolved; stage the conflict files first</sys:String>
+  <sys:String x:Key="Git_ConflictResolved">Marked {0} conflict file(s) as resolved</sys:String>
+  <sys:String x:Key="Git_ConflictResolveFailed">Mark resolved failed: {0}</sys:String>
+
+  <sys:String x:Key="Status_ConflictBanner">{0} in progress: {1} conflicted file(s). Resolve and stage them, then continue.</sys:String>
+  <sys:String x:Key="Status_ConflictStageAll">Stage all conflicts</sys:String>
+  <sys:String x:Key="Status_ConflictContinue">Continue</sys:String>
+  <sys:String x:Key="Status_ConflictContinueBusy">Continuing {0}…</sys:String>
+  <sys:String x:Key="Status_ConflictNoGit">Git for Windows is required to continue</sys:String>
+  <sys:String x:Key="Status_ConflictContinueDone">Continued {0}</sys:String>
 </ResourceDictionary>

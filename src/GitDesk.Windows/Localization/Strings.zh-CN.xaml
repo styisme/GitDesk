@@ -176,7 +176,7 @@
   <sys:String x:Key="Settings_Pick">选择…</sys:String>
   <sys:String x:Key="Settings_PubKey">公钥路径（可留空）</sys:String>
   <sys:String x:Key="Settings_Passphrase">私钥口令（可留空）</sys:String>
-  <sys:String x:Key="Settings_ConfigPath">配置保存在 %APPDATA%\GitDesk\settings.json。</sys:String>
+  <sys:String x:Key="Settings_ConfigPath">配置保存在 %APPDATA%\GitDesk\settings.json；HTTPS Token 与 SSH 口令使用 Windows DPAPI 加密，仅当前用户可解密。</sys:String>
   <sys:String x:Key="Settings_LoginOpening">正在打开浏览器，请在授权页完成确认…</sys:String>
   <sys:String x:Key="Settings_LoggedIn">已登录：{0}，token 已自动填入，记得点保存。</sys:String>
   <sys:String x:Key="Settings_LoginFailed">登录失败：{0}</sys:String>
@@ -397,4 +397,100 @@
   <sys:String x:Key="GitSetup_Close">关闭</sys:String>
   <sys:String x:Key="Git_Upstream">上游</sys:String>
 
+  <!-- 储藏 -->
+  <sys:String x:Key="Stash_Title">储藏</sys:String>
+  <sys:String x:Key="Stash_Subtitle">把未提交的改动先收起来，需要时再应用；适合临时切分支。</sys:String>
+  <sys:String x:Key="Stash_Message">说明（可选）</sys:String>
+  <sys:String x:Key="Stash_IncludeUntracked">包含未跟踪文件</sys:String>
+  <sys:String x:Key="Stash_Create">储藏当前改动</sys:String>
+  <sys:String x:Key="Stash_Apply">应用</sys:String>
+  <sys:String x:Key="Stash_Pop">弹出</sys:String>
+  <sys:String x:Key="Stash_Drop">删除</sys:String>
+  <sys:String x:Key="Stash_Empty">还没有储藏。</sys:String>
+  <sys:String x:Key="Stash_ListHeader">储藏列表（{0}）</sys:String>
+  <sys:String x:Key="Stash_Select">先选中一条储藏。</sys:String>
+  <sys:String x:Key="Stash_DropConfirm">删除 {0}？删除后无法恢复。</sys:String>
+  <sys:String x:Key="Stash_Created">已储藏当前改动</sys:String>
+  <sys:String x:Key="Stash_Applied">已应用储藏</sys:String>
+  <sys:String x:Key="Stash_Popped">已弹出储藏</sys:String>
+  <sys:String x:Key="Stash_Deleted">已删除储藏</sys:String>
+
+  <!-- 标签 -->
+  <sys:String x:Key="Tag_Title">标签</sys:String>
+  <sys:String x:Key="Tag_Subtitle">标签用来标记发布点和重要提交；填写说明会创建附注标签。</sys:String>
+  <sys:String x:Key="Tag_Name">标签名</sys:String>
+  <sys:String x:Key="Tag_Message">说明（可选）</sys:String>
+  <sys:String x:Key="Tag_Target">目标提交</sys:String>
+  <sys:String x:Key="Tag_Create">创建标签</sys:String>
+  <sys:String x:Key="Tag_Delete">删除标签</sys:String>
+  <sys:String x:Key="Tag_Empty">还没有标签。</sys:String>
+  <sys:String x:Key="Tag_ListHeader">标签列表（{0}）</sys:String>
+  <sys:String x:Key="Tag_SelectDelete">先选中要删除的标签。</sys:String>
+  <sys:String x:Key="Tag_DeleteConfirm">删除标签 {0}？只删本地标签，不会删除远程标签。</sys:String>
+  <sys:String x:Key="Tag_Created">已创建标签 {0}</sys:String>
+  <sys:String x:Key="Tag_Deleted">已删除标签 {0}</sys:String>
+
+  <sys:String x:Key="Git_AmendFailed">修改上次提交失败：{0}</sys:String>
+  <sys:String x:Key="Git_RevertDone">已还原，生成提交 {0}</sys:String>
+  <sys:String x:Key="Git_RevertConflicts">还原产生冲突，请在“变更”页解决</sys:String>
+  <sys:String x:Key="Git_NothingToRevert">这个提交没有可还原的改动</sys:String>
+  <sys:String x:Key="Git_RevertFailed">还原失败：{0}</sys:String>
+  <sys:String x:Key="Git_StashNothing">没有可储藏的改动</sys:String>
+  <sys:String x:Key="Git_StashDone">已储藏：{0}</sys:String>
+  <sys:String x:Key="Git_StashFailed">储藏失败：{0}</sys:String>
+  <sys:String x:Key="Git_StashNotFound">找不到这条储藏</sys:String>
+  <sys:String x:Key="Git_StashApplied">已应用储藏</sys:String>
+  <sys:String x:Key="Git_StashPopped">已弹出储藏</sys:String>
+  <sys:String x:Key="Git_StashApplyFailed">应用储藏失败：{0}</sys:String>
+  <sys:String x:Key="Git_StashDropFailed">删除储藏失败：{0}</sys:String>
+  <sys:String x:Key="Git_TagNameRequired">标签名不能为空</sys:String>
+  <sys:String x:Key="Git_TagExists">标签已存在：{0}</sys:String>
+  <sys:String x:Key="Git_TagCreated">已创建标签 {0}</sys:String>
+  <sys:String x:Key="Git_TagCreateFailed">创建标签失败：{0}</sys:String>
+  <sys:String x:Key="Git_TagNotFound">找不到标签：{0}</sys:String>
+  <sys:String x:Key="Git_TagDeleteFailed">删除标签失败：{0}</sys:String>
+  <sys:String x:Key="Git_RemoteBranchInvalid">远程分支名无效：{0}</sys:String>
+  <sys:String x:Key="Git_RemoteBranchDeleted">已删除远程分支 {0}</sys:String>
+  <sys:String x:Key="Git_RemoteBranchDeleteFailed">删除远程分支 {0} 失败：{1}</sys:String>
+  <sys:String x:Key="Git_UpstreamSet">已将 {0} 的上游设为 {1}</sys:String>
+  <sys:String x:Key="Git_SetUpstreamFailed">设置上游失败：{0}</sys:String>
+
+  <sys:String x:Key="Status_Stash">储藏</sys:String>
+  <sys:String x:Key="Status_Amend">修改上次提交</sys:String>
+  <sys:String x:Key="Status_AmendConfirm">用当前暂存区和提交信息改写上一次提交 {0}？如果已经推送，改写后需要强推。</sys:String>
+  <sys:String x:Key="Status_AmendSuccess">已修改上次提交 {0}</sys:String>
+  <sys:String x:Key="Status_AmendNoHead">当前分支还没有提交，无法修改。</sys:String>
+
+  <sys:String x:Key="Log_Tag">标签</sys:String>
+  <sys:String x:Key="Log_Revert">还原提交</sys:String>
+  <sys:String x:Key="Log_RevertConfirm">为提交 {0} 生成一个反向提交？历史不会被改写。</sys:String>
+  <sys:String x:Key="Log_RevertBusy">正在还原…</sys:String>
+  <sys:String x:Key="Log_LoadMore">加载更多</sys:String>
+  <sys:String x:Key="Log_LoadedCount">已加载 {0} 条</sys:String>
+  <sys:String x:Key="Log_SelectCommitFirst">先在左侧选择一条提交。</sys:String>
+
+  <sys:String x:Key="Branch_DeleteRemote">删除远程分支</sys:String>
+  <sys:String x:Key="Branch_SetUpstream">设为上游</sys:String>
+  <sys:String x:Key="Branch_SelectRemoteDelete">先在下方选择要删除的远程分支。</sys:String>
+  <sys:String x:Key="Branch_RemoteDeleteConfirm">删除远程分支 {0}？这会影响所有协作者。</sys:String>
+  <sys:String x:Key="Branch_DeleteRemoteDone">已删除远程分支 {0}</sys:String>
+  <sys:String x:Key="Branch_DeleteRemoteBusy">正在删除远程分支 {0}…</sys:String>  <sys:String x:Key="Branch_SelectLocalForUpstream">先在上方选择本地分支，再在下方选择远程分支。</sys:String>
+  <sys:String x:Key="Branch_UpstreamConfirm">把 {0} 的上游设为 {1}？</sys:String>
+  <sys:String x:Key="Branch_UpstreamSet">已设置上游 {0}</sys:String>
+
+  <sys:String x:Key="Git_OpMerge">合并</sys:String>
+  <sys:String x:Key="Git_OpCherryPick">拣选</sys:String>
+  <sys:String x:Key="Git_OpRevert">还原</sys:String>
+  <sys:String x:Key="Git_OpRebase">变基</sys:String>
+  <sys:String x:Key="Git_NoOperation">当前没有进行中的 Git 操作</sys:String>
+  <sys:String x:Key="Git_ConflictsRemaining">还有未解决的冲突，请先在变更页暂存冲突文件</sys:String>
+  <sys:String x:Key="Git_ConflictResolved">已标记 {0} 个冲突文件为已解决</sys:String>
+  <sys:String x:Key="Git_ConflictResolveFailed">标记已解决失败：{0}</sys:String>
+
+  <sys:String x:Key="Status_ConflictBanner">{0}进行中：{1} 个冲突文件。解决后暂存，再点“继续”。</sys:String>
+  <sys:String x:Key="Status_ConflictStageAll">暂存全部冲突文件</sys:String>
+  <sys:String x:Key="Status_ConflictContinue">继续</sys:String>
+  <sys:String x:Key="Status_ConflictContinueBusy">正在继续{0}…</sys:String>
+  <sys:String x:Key="Status_ConflictNoGit">需要 Git for Windows 才能继续操作</sys:String>
+  <sys:String x:Key="Status_ConflictContinueDone">已继续{0}</sys:String>
 </ResourceDictionary>

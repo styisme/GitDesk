@@ -27,6 +27,16 @@ public partial class StatusView : UserControl
         _staged = status.Staged;
         _unstaged = status.Unstaged;
 
+        var operation = Git.Operation();
+        ConflictBanner.Visibility = operation.Active ? Visibility.Visible : Visibility.Collapsed;
+        if (operation.Active)
+        {
+            ConflictText.Text = Loc.F("Status_ConflictBanner", operation.Label, operation.Conflicts);
+            StageConflictsButton.IsEnabled = operation.Conflicts > 0;
+            ContinueButton.IsEnabled = GitEnvironment.IsAvailable;
+            ContinueButton.ToolTip = GitEnvironment.IsAvailable ? null : Loc.T("Status_ConflictNoGit");
+        }
+
         StagedList.ItemsSource = _staged;
         UnstagedList.ItemsSource = _unstaged;
         Anim.StaggerItems(StagedList, 24, 8);
@@ -43,6 +53,7 @@ public partial class StatusView : UserControl
         DiffHint.Visibility = Visibility.Visible;
         DiffHeader.Text = Loc.T("Status_DiffTitle");
         DiffRenderer.Fill(DiffBox, "", emptyText: "");
+        if (AmendButton is not null) AmendButton.IsEnabled = Git.HasHead;
     }
 
     private void LoadDiff(ChangeItem? item, bool staged)
@@ -132,6 +143,81 @@ public partial class StatusView : UserControl
     private void Commit_Click(object sender, RoutedEventArgs e) => DoCommit(push: false);
 
     private void CommitAndPush_Click(object sender, RoutedEventArgs e) => DoCommit(push: true);
+
+    private void Stash_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            new StashWindow { Owner = Window.GetWindow(this) }.ShowDialog();
+            RefreshData();
+            Host?.UpdateShell();
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
+
+    private void StageConflicts_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var paths = Git.ConflictPaths();
+            if (paths.Count == 0)
+            {
+                Ui.Info(Loc.T("Git_NoFiles"));
+                return;
+            }
+            Git.MarkResolved(paths);
+            RefreshData();
+            Host?.SetStatus(Loc.F("Git_ConflictResolved", paths.Count));
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
+
+    private void Continue_Click(object sender, RoutedEventArgs e)
+    {
+        if (!GitEnvironment.IsAvailable)
+        {
+            Ui.Info(Loc.T("Status_ConflictNoGit"));
+            return;
+        }
+
+        var operation = Git.Operation();
+        if (!operation.Active)
+        {
+            Ui.Info(Loc.T("Git_NoOperation"));
+            return;
+        }
+
+        _ = Host?.RunBackgroundAsync(Loc.F("Status_ConflictContinueBusy", operation.Label),
+            () => Git.ContinueOperation(),
+            () =>
+            {
+                RefreshData();
+                Host?.UpdateShell();
+                Host?.SetStatus(Loc.F("Status_ConflictContinueDone", operation.Label));
+            });
+    }
+
+    private void Amend_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Git.HasHead)
+        {
+            Ui.Info(Loc.T("Status_AmendNoHead"));
+            return;
+        }
+
+        var head = Git.Log(1).FirstOrDefault();
+        if (!Ui.Confirm(Loc.F("Status_AmendConfirm", head?.ShortSha ?? "HEAD"))) return;
+
+        try
+        {
+            var sha = Git.AmendCommit(CommitMessage.Text);
+            CommitMessage.Text = "";
+            RefreshData();
+            Host?.SetStatus(Loc.F("Status_AmendSuccess", sha[..8]));
+            Host?.UpdateShell();
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
 
     private void DoCommit(bool push)
     {

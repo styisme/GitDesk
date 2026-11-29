@@ -102,4 +102,37 @@ public partial class BranchView : UserControl
         _ = Host?.RunBackgroundAsync(Loc.F("Branch_Merging", item.FriendlyName), () => Git.Merge(item.FriendlyName),
             () => { RefreshData(); Host?.UpdateShell(); });
     }
+
+    private void DeleteRemote_Click(object sender, RoutedEventArgs e)
+    {
+        if (RemoteList.SelectedItem is not BranchItem item)
+        {
+            Ui.Info(Loc.T("Branch_SelectRemoteDelete"));
+            return;
+        }
+        if (!Ui.Confirm(Loc.F("Branch_RemoteDeleteConfirm", item.FriendlyName))) return;
+
+        _ = Host?.RunBackgroundAsync(Loc.F("Branch_DeleteRemoteBusy", item.FriendlyName),
+            () => Git.DeleteRemoteBranch(item.FriendlyName),
+            () => { RefreshData(); Host?.UpdateShell(); });
+    }
+
+    private void SetUpstream_Click(object sender, RoutedEventArgs e)
+    {
+        if (LocalList.SelectedItem is not BranchItem local || RemoteList.SelectedItem is not BranchItem remote)
+        {
+            Ui.Info(Loc.T("Branch_SelectLocalForUpstream"));
+            return;
+        }
+        if (!Ui.Confirm(Loc.F("Branch_UpstreamConfirm", local.FriendlyName, remote.FriendlyName))) return;
+
+        try
+        {
+            Git.SetUpstream(local.FriendlyName, remote.FriendlyName);
+            RefreshData();
+            Host?.UpdateShell();
+            Host?.SetStatus(Loc.F("Branch_UpstreamSet", remote.FriendlyName));
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
 }

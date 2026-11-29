@@ -42,6 +42,16 @@ internal static class GitCli
 
         // 禁止交互式密码提示，避免后台线程挂死
         psi.Environment["GIT_TERMINAL_PROMPT"] = "0";
+        // --continue 可能要求编辑提交信息；用 true 接受默认信息，避免弹出控制台编辑器
+        psi.Environment["GIT_EDITOR"] = "true";
+        psi.Environment["GIT_SEQUENCE_EDITOR"] = "true";
+
+        // 系统 git 不读 GitDesk 的 settings.json，继续 merge/cherry-pick 时需要显式注入提交身份
+        var (authorName, authorEmail) = AppSettings.Current.EffectiveSignature();
+        psi.Environment["GIT_AUTHOR_NAME"] = authorName;
+        psi.Environment["GIT_AUTHOR_EMAIL"] = authorEmail;
+        psi.Environment["GIT_COMMITTER_NAME"] = authorName;
+        psi.Environment["GIT_COMMITTER_EMAIL"] = authorEmail;
 
         var s = AppSettings.Current;
         if (!string.IsNullOrWhiteSpace(s.SshPrivateKeyPath))

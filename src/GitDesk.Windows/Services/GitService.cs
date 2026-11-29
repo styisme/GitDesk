@@ -24,6 +24,18 @@ public sealed record BranchItem(string FriendlyName, string TipSha, string TipSu
 
 public sealed record RemoteItem(string Name, string Url, string PushUrl);
 
+/// <summary>储藏列表中的一条记录。Index 是 stash@{n} 里的 n。</summary>
+public sealed record StashItem(int Index, string Label, string Message, string When);
+
+/// <summary>标签列表中的一条记录。</summary>
+public sealed record TagItem(string Name, string TargetSha, string Summary, bool Annotated);
+
+/// <summary>仓库当前的中间操作（merge / cherry-pick / revert 等）与冲突数量。</summary>
+public sealed record OperationState(string Kind, string Label, int Conflicts)
+{
+    public bool Active => Kind.Length > 0;
+}
+
 /// <summary>仓库顶部的状态栏快照。</summary>
 public sealed record RepoSnapshot(string Path, string Branch, int Ahead, int Behind, bool Detached, bool HasUpstream);
 
@@ -48,6 +60,7 @@ public sealed class GitService
     public Repository Repo => _repo ?? throw new GitException(Loc.T("Git_NoRepo"));
     public bool IsOpen => _repo is not null;
     public string? RepoPath { get; private set; }
+    public bool HasHead => _repo?.Head.Tip is not null;
 
     // ── 仓库的打开/创建/克隆 ────────────────────────────────
 
@@ -283,7 +296,238 @@ public sealed class GitService
         catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_CommitFailed", ex.Message), ex); }
     }
 
+    /// <summary>
+    /// 修改上一次提交：沿用原提交的父提交，只替换提交信息与暂存区内容。
+    /// 没有暂存改动时等同于只改提交信息。
+    /// </summary>
+    public string AmendCommit(string message)
+    {
+        if (string.IsNullOrWhiteSpace(message)) throw new GitException(Loc.T("Git_CommitMessageRequired"));
+        if (Repo.Head.Tip is null) throw new GitException(Loc.T("Git_NoCommitBranch"));
+        if (Repo.Info.CurrentOperation != CurrentOperation.None)
+            throw new GitException(Loc.T("Git_MergeInProgress"));
+
+        var (name, email) = AppSettings.Current.EffectiveSignature();
+        var sig = new Signature(name, email, DateTimeOffset.Now);
+
+        try
+        {
+            var commit = Repo.Commit(message, sig, sig, new CommitOptions { AmendPreviousCommit = true });
+            return commit.Sha;
+        }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_AmendFailed", ex.Message), ex); }
+    }
+
+    /// <summary>
+    /// 还原一个提交：生成一个内容相反的新提交，历史不会改写，已经推送过的分支也能用。
+    /// </summary>
+    public string Revert(string sha)
+    {
+        var commit = Repo.Lookup<Commit>(sha) ?? throw new GitException(Loc.T("Git_CommitNotFound"));
+        if (Repo.Info.CurrentOperation != CurrentOperation.None)
+            throw new GitException(Loc.T("Git_MergeInProgress"));
+
+        var (name, email) = AppSettings.Current.EffectiveSignature();
+        try
+        {
+            var result = Repo.Revert(commit, new Signature(name, email, DateTimeOffset.Now), new RevertOptions());
+            return result.Status switch
+            {
+                RevertStatus.Reverted => Loc.F("Git_RevertDone", result.Commit?.Sha[..8] ?? ""),
+                RevertStatus.Conflicts => Loc.T("Git_RevertConflicts"),
+                RevertStatus.NothingToRevert => Loc.T("Git_NothingToRevert"),
+                _ => result.Status.ToString()
+            };
+        }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_RevertFailed", ex.Message), ex); }
+    }
+
+    // ── 储藏（stash） ───────────────────────────────────────
+
+    public List<StashItem> Stashes()
+    {
+        var list = new List<StashItem>();
+        var i = 0;
+        foreach (var stash in Repo.Stashes)
+        {
+            list.Add(new StashItem(i, $"stash@{{{i}}}", FirstLine(stash.Message),
+                stash.Base.Author.When.ToLocalTime().ToString("yyyy-MM-dd HH:mm")));
+            i++;
+        }
+        return list;
+    }
+
+    /// <summary>把工作区和暂存区的改动收进 stash；includeUntracked 时连未跟踪文件一起收。</summary>
+    public string Stash(string? message, bool includeUntracked)
+    {
+        var (name, email) = AppSettings.Current.EffectiveSignature();
+        var sig = new Signature(name, email, DateTimeOffset.Now);
+        var text = string.IsNullOrWhiteSpace(message)
+            ? $"WIP on {Repo.Head.FriendlyName}: {Repo.Head.Tip?.Sha[..8] ?? "unborn"}"
+            : message.Trim();
+
+        try
+        {
+            var modifiers = includeUntracked ? StashModifiers.IncludeUntracked : StashModifiers.Default;
+            var stash = Repo.Stashes.Add(sig, text, modifiers);
+            if (stash is null) throw new GitException(Loc.T("Git_StashNothing"));
+            return Loc.F("Git_StashDone", text);
+        }
+        catch (GitException) { throw; }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_StashFailed", ex.Message), ex); }
+    }
+
+    /// <summary>应用储藏。drop=true 时相当于 git stash pop。</summary>
+    public string ApplyStash(int index, bool drop)
+    {
+        var count = Repo.Stashes.Count();
+        if (index < 0 || index >= count) throw new GitException(Loc.T("Git_StashNotFound"));
+
+        try
+        {
+            var options = new StashApplyOptions { ApplyModifiers = StashApplyModifiers.ReinstateIndex };
+            if (drop) Repo.Stashes.Pop(index, options);
+            else Repo.Stashes.Apply(index, options);
+            return drop ? Loc.T("Git_StashPopped") : Loc.T("Git_StashApplied");
+        }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_StashApplyFailed", ex.Message), ex); }
+    }
+
+    public void DropStash(int index)
+    {
+        if (index < 0 || index >= Repo.Stashes.Count()) throw new GitException(Loc.T("Git_StashNotFound"));
+        try { Repo.Stashes.Remove(index); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_StashDropFailed", ex.Message), ex); }
+    }
+
+    // ── 标签 ───────────────────────────────────────────────
+
+    public List<TagItem> Tags()
+    {
+        var list = new List<TagItem>();
+        foreach (var tag in Repo.Tags)
+        {
+            var target = tag.Target;
+            var committed = tag.PeeledTarget as Commit;
+            list.Add(new TagItem(
+                tag.FriendlyName,
+                target is null ? "" : target.Sha[..Math.Min(8, target.Sha.Length)],
+                tag.Annotation?.Message is { Length: > 0 } msg
+                    ? FirstLine(msg)
+                    : committed is null ? "" : FirstLine(committed.MessageShort),
+                tag.IsAnnotated));
+        }
+        return list.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    /// <summary>在指定提交上打标签；message 为空时创建轻量标签。</summary>
+    public string CreateTag(string name, string sha, string? message)
+    {
+        if (string.IsNullOrWhiteSpace(name)) throw new GitException(Loc.T("Git_TagNameRequired"));
+        if (Repo.Tags[name] is not null) throw new GitException(Loc.F("Git_TagExists", name));
+        var target = Repo.Lookup<Commit>(sha) ?? throw new GitException(Loc.T("Git_CommitNotFound"));
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                Repo.Tags.Add(name, target);
+            }
+            else
+            {
+                var (n, e) = AppSettings.Current.EffectiveSignature();
+                Repo.Tags.Add(name, target, new Signature(n, e, DateTimeOffset.Now), message.Trim());
+            }
+            return Loc.F("Git_TagCreated", name);
+        }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_TagCreateFailed", ex.Message), ex); }
+    }
+
+    public void DeleteTag(string name)
+    {
+        if (Repo.Tags[name] is null) throw new GitException(Loc.F("Git_TagNotFound", name));
+        try { Repo.Tags.Remove(name); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_TagDeleteFailed", ex.Message), ex); }
+    }
+
+    /// <summary>当前 merge / cherry-pick / revert 等中间状态，供变更页显示“继续”横幅。</summary>
+    public OperationState Operation()
+    {
+        var op = Repo.Info.CurrentOperation;
+        var kind = op switch
+        {
+            CurrentOperation.Merge => "merge",
+            CurrentOperation.CherryPick => "cherry-pick",
+            CurrentOperation.CherryPickSequence => "cherry-pick",
+            CurrentOperation.Revert => "revert",
+            CurrentOperation.RevertSequence => "revert",
+            CurrentOperation.Rebase => "rebase",
+            CurrentOperation.RebaseInteractive => "rebase",
+            CurrentOperation.RebaseMerge => "rebase",
+            _ => ""
+        };
+        var label = kind switch
+        {
+            "merge" => Loc.T("Git_OpMerge"),
+            "cherry-pick" => Loc.T("Git_OpCherryPick"),
+            "revert" => Loc.T("Git_OpRevert"),
+            "rebase" => Loc.T("Git_OpRebase"),
+            _ => ""
+        };
+        return new OperationState(kind, label, ConflictPaths().Count);
+    }
+
+    public List<string> ConflictPaths()
+    {
+        var paths = new List<string>();
+        foreach (var conflict in Repo.Index.Conflicts)
+        {
+            var path = conflict.Ours?.Path ?? conflict.Theirs?.Path ?? conflict.Ancestor?.Path;
+            if (!string.IsNullOrEmpty(path) && !paths.Contains(path)) paths.Add(path);
+        }
+        return paths;
+    }
+
+    /// <summary>把冲突文件当前内容写入索引，等价于 git add，标记为已解决。</summary>
+    public string MarkResolved(IEnumerable<string> paths)
+    {
+        var list = paths.ToList();
+        if (list.Count == 0) throw new GitException(Loc.T("Git_NoFiles"));
+        try
+        {
+            Commands.Stage(Repo, list);
+            return Loc.F("Git_ConflictResolved", list.Count);
+        }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_ConflictResolveFailed", ex.Message), ex); }
+    }
+
+    /// <summary>继续 merge / cherry-pick / revert / rebase。libgit2 没有 continue API，这里走系统 git。</summary>
+    public string ContinueOperation()
+    {
+        var op = Repo.Info.CurrentOperation;
+        var args = op switch
+        {
+            CurrentOperation.Merge => new[] { "merge", "--continue" },
+            CurrentOperation.CherryPick => new[] { "cherry-pick", "--continue" },
+            CurrentOperation.CherryPickSequence => new[] { "cherry-pick", "--continue" },
+            CurrentOperation.Revert => new[] { "revert", "--continue" },
+            CurrentOperation.RevertSequence => new[] { "revert", "--continue" },
+            CurrentOperation.Rebase or CurrentOperation.RebaseInteractive or CurrentOperation.RebaseMerge
+                => new[] { "rebase", "--continue" },
+            _ => throw new GitException(Loc.T("Git_NoOperation"))
+        };
+
+        if (ConflictPaths().Count > 0)
+            throw new GitException(Loc.T("Git_ConflictsRemaining"));
+
+        try { return GitCli.Run(RepoPath, args); }
+        catch (GitException) { throw; }
+    }
+
     // ── 历史 ───────────────────────────────────────────────
+
+    /// <summary>当前分支可枚举的提交总数，用于判断“加载更多”是否还有内容。</summary>
+    public int CommitCount() => Repo.Commits.Count();
 
     public List<CommitItem> Log(int take = 200)
     {
@@ -453,6 +697,57 @@ public sealed class GitService
             Repo.Branches.Remove(branch);
         }
         catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_DeleteBranchFailed", ex.Message), ex); }
+    }
+
+    /// <summary>
+    /// 删除远程分支。friendlyName 形如 origin/feature；SSH 远程交给系统 git，
+    /// HTTPS 走 libgit2 的空源 refspec（push :refs/heads/xxx）。
+    /// </summary>
+    public string DeleteRemoteBranch(string friendlyName)
+    {
+        var slash = friendlyName.IndexOf('/');
+        if (slash <= 0 || slash == friendlyName.Length - 1)
+            throw new GitException(Loc.F("Git_RemoteBranchInvalid", friendlyName));
+
+        var remoteName = friendlyName[..slash];
+        var branchName = friendlyName[(slash + 1)..];
+        var remote = Repo.Network.Remotes[remoteName] ?? throw new GitException(Loc.F("Git_RemoteNotFound", remoteName));
+
+        try
+        {
+            if (GitCli.LooksSsh(remote.Url))
+            {
+                GitCli.Run(RepoPath, new[] { "push", remoteName, "--delete", branchName }, _ => { });
+            }
+            else
+            {
+                Repo.Network.Push(remote, $":refs/heads/{branchName}",
+                    new PushOptions { CredentialsProvider = CredentialFactory.Provider() });
+            }
+            return Loc.F("Git_RemoteBranchDeleted", friendlyName);
+        }
+        catch (GitException) { throw; }
+        catch (LibGit2SharpException ex)
+        {
+            throw new GitException(Loc.F("Git_RemoteBranchDeleteFailed", friendlyName, ex.Message), ex);
+        }
+    }
+
+    /// <summary>把本地分支的上游设为指定远程分支。</summary>
+    public string SetUpstream(string localName, string remoteFriendlyName)
+    {
+        var local = Repo.Branches[localName] ?? throw new GitException(Loc.F("Git_BranchNotFound", localName));
+        var remote = Repo.Branches[remoteFriendlyName] ?? throw new GitException(Loc.F("Git_BranchNotFound", remoteFriendlyName));
+        if (!remote.IsRemote) throw new GitException(Loc.F("Git_RemoteBranchInvalid", remoteFriendlyName));
+
+        try
+        {
+            Repo.Branches.Update(local,
+                b => b.Remote = remote.RemoteName,
+                b => b.UpstreamBranch = remote.CanonicalName);
+            return Loc.F("Git_UpstreamSet", localName, remoteFriendlyName);
+        }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_SetUpstreamFailed", ex.Message), ex); }
     }
 
     public string Merge(string friendlyName)

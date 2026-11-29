@@ -11,6 +11,8 @@ public partial class LogView : UserControl
     private CommitDetail? _detail;
     private string _currentSha = "";
     private bool _loading;
+    private int _take = 300;
+    private string? _loadedRepo;
 
     public LogView()
     {
@@ -23,7 +25,17 @@ public partial class LogView : UserControl
     public void RefreshData()
     {
         if (!Git.IsOpen) return;
-        _all = Git.Log(300);
+
+        // 换仓库时把分页大小归零，避免上一个仓库的“加载更多”状态带过来
+        if (!string.Equals(_loadedRepo, Git.RepoPath, StringComparison.OrdinalIgnoreCase))
+        {
+            _loadedRepo = Git.RepoPath;
+            _take = 300;
+        }
+
+        _all = Git.Log(_take);
+        var total = Git.CommitCount();
+        LoadMoreButton.Visibility = _all.Count < total ? Visibility.Visible : Visibility.Collapsed;
         ApplyFilter();
     }
 
@@ -66,6 +78,8 @@ public partial class LogView : UserControl
         _detail = null;
         _currentSha = "";
         CherryPickButton.IsEnabled = false;
+        TagButton.IsEnabled = false;
+        RevertButton.IsEnabled = false;
         MessageText.Text = "";
         MetaText.Text = "";
         FilesHeader.Text = Loc.T("Log_ChangesHeader");
@@ -78,6 +92,8 @@ public partial class LogView : UserControl
     {
         _currentSha = item.Sha;
         CherryPickButton.IsEnabled = true;
+        TagButton.IsEnabled = true;
+        RevertButton.IsEnabled = true;
         try
         {
             _detail = Git.Detail(item.Sha);
@@ -102,6 +118,16 @@ public partial class LogView : UserControl
     private void Refresh_Click(object sender, RoutedEventArgs e)
     {
         try { RefreshData(); Host?.UpdateShell(); }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
+
+    private void LoadMore_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _take += 300;
+            RefreshData();
+        }
         catch (Exception ex) { Ui.ShowError(ex); }
     }
 
@@ -131,5 +157,35 @@ public partial class LogView : UserControl
         if (!Ui.Confirm(Loc.F("Log_CherryConfirm", _detail.Sha[..8]))) return;
 
         _ = Host?.RunBackgroundAsync(Loc.T("Log_CherryBusy"), () => Git.CherryPick(_detail.Sha), RefreshData);
+    }
+
+    private void Tag_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detail is null)
+        {
+            Ui.Info(Loc.T("Log_SelectCommitFirst"));
+            return;
+        }
+
+        try
+        {
+            var summary = _detail.Message.Replace("\r", "").Split('\n')[0].Trim();
+            new TagsWindow(_detail.Sha, summary) { Owner = Window.GetWindow(this) }.ShowDialog();
+            RefreshData();
+            Host?.UpdateShell();
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
+
+    private void Revert_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detail is null)
+        {
+            Ui.Info(Loc.T("Log_SelectCommitFirst"));
+            return;
+        }
+        if (!Ui.Confirm(Loc.F("Log_RevertConfirm", _detail.Sha[..8]))) return;
+
+        _ = Host?.RunBackgroundAsync(Loc.T("Log_RevertBusy"), () => Git.Revert(_detail.Sha), RefreshData);
     }
 }

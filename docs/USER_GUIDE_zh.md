@@ -100,7 +100,7 @@ GitDesk 已经在后台时，从开始菜单再次启动会唤醒原窗口，不
 - **SSH 私钥**：私钥路径、可选的公钥路径与口令
 - **Git 状态**：显示检测到的 Git 版本与路径；缺失时可从设置里重新打开安装向导
 
-配置保存在 `%APPDATA%\GitDesk\settings.json`。Token 当前以明文保存在该文件，建议只在个人电脑上使用，并注意备份权限。
+配置保存在 `%APPDATA%\GitDesk\settings.json`。HTTPS Token 与 SSH 口令使用 Windows DPAPI 加密（仅当前 Windows 用户可解密），SSH 私钥路径等元数据仍是明文；建议只在个人电脑上使用，并注意备份权限。
 
 ## 常见问题
 

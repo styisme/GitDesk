@@ -138,7 +138,7 @@ dotnet build GitDesk.slnx -c Debug
 
 8.1 Token、私钥、证书和账号信息必须通过本地设置、环境变量或 GitHub Secrets 注入，不得进入仓库、截图、日志或 AI 对话。
 
-8.2 GitDesk 的 `%APPDATA%\GitDesk\settings.json` 目前以明文保存 HTTPS Token 和 SSH 配置。维护者和使用者都必须把它当作敏感文件，不得随仓库或安装包分发。
+8.2 GitDesk 的 `%APPDATA%\GitDesk\settings.json` 使用 Windows DPAPI 加密 HTTPS Token 和 SSH 口令，但私钥路径、仓库列表等元数据仍是明文。维护者和使用者都必须把它当作敏感文件，不得随仓库或安装包分发。
 
 8.3 高危能力默认关闭。不得为了“让安装包看起来完整”而修改 `Taskband` 二进制、绕过 Windows 11 的任务栏固定限制，或写入无法撤销的注册表项。
 
