@@ -157,6 +157,8 @@
                                     Padding="18,8"/>
                             <Button Content="{DynamicResource Main_CloneRemote}" Click="CloneRepo_Click" Style="{StaticResource BaseButton}"
                                     Padding="18,8"/>
+                            <Button Content="{DynamicResource CloneUser_Entry}" Click="CloneUser_Click" Style="{StaticResource BaseButton}"
+                                    Padding="18,8"/>
                             <Button Content="{DynamicResource Main_InitRepo}" Click="InitRepo_Click" Style="{StaticResource BaseButton}"
                                     Padding="18,8" Margin="0"/>
                         </StackPanel>

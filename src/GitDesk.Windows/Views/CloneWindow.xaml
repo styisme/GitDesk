@@ -24,10 +24,14 @@
         <TextBlock x:Name="ProgressText" Style="{StaticResource MutedText}" Margin="0,14,0,6" Text=""/>
         <ProgressBar x:Name="CloneBar" Height="6" Minimum="0" Maximum="100" Visibility="Collapsed"/>
 
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-            <Button Content="{DynamicResource Common_Cancel}" Click="Cancel_Click" Style="{StaticResource BaseButton}" IsCancel="True" Margin="0,0,8,0"/>
-            <Button x:Name="CloneButton" Content="{DynamicResource Clone_Start}" Click="Clone_Click" Style="{StaticResource PrimaryButton}"
-                    Padding="20,8"/>
-        </StackPanel>
+        <Grid Margin="0,18,0,0">
+            <Button Content="{DynamicResource CloneUser_Entry}" Click="CloneUser_Click"
+                    Style="{StaticResource BaseButton}" HorizontalAlignment="Left"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{DynamicResource Common_Cancel}" Click="Cancel_Click" Style="{StaticResource BaseButton}" IsCancel="True" Margin="0,0,8,0"/>
+                <Button x:Name="CloneButton" Content="{DynamicResource Clone_Start}" Click="Clone_Click" Style="{StaticResource PrimaryButton}"
+                        Padding="20,8"/>
+            </StackPanel>
+        </Grid>
     </StackPanel>
 </Window>

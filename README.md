@@ -34,6 +34,7 @@
 ## 功能
 
 - 打开任意含 `.git` 的目录、初始化新仓库、克隆远程仓库（带进度）
+- 批量克隆：输入 GitHub 用户名，读取其仓库列表，勾选后依次克隆到同一个根目录；可过滤 fork / 归档仓库，已存在的仓库自动跳过
 - 变更页：已暂存 / 未暂存两栏，双击暂存或取消暂存，行级 diff 上色，丢弃改动；可按块或按行暂存
 - Diff 增强：并排 / 统一视图、忽略空白、左右同步滚动、词级高亮；图片显示新旧两版预览
 - 冲突处理：变更页横幅列出冲突，可打开双栏视图整文件选用「我的 / 对方」并自动暂存，也可暂存全部冲突、继续或中止 merge / cherry-pick / revert / rebase
@@ -122,6 +123,7 @@ src/GitDesk.Windows/
 │   ├── RemoteView             # 远程页：fetch / pull / push
 │   ├── ReposWindow            # 多仓库管理
 │   ├── CloneWindow            # 克隆对话框
+│   ├── CloneUserWindow        # 按 GitHub 用户批量克隆
 │   ├── CloseChoiceWindow      # 首次关闭的「后台 / 退出」询问
 │   ├── SettingsWindow         # 设置
 │   ├── GitSetupWindow         # Git 安装向导

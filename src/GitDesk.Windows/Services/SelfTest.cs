@@ -196,6 +196,24 @@ public static class SelfTest
 
             sw.Close();
 
+            // 批量克隆：用临时本地仓库当远程源，验证克隆、路径规则与已存在跳过
+            var bulkSource = Path.Combine(temp, "bulk-source");
+            var bulkRoot = Path.Combine(temp, "bulk-target");
+            sw.Init(bulkSource);
+            File.WriteAllText(Path.Combine(bulkSource, "README.md"), "bulk clone source\n");
+            sw.Stage(new[] { "README.md" });
+            sw.Commit("bulk source");
+            sw.Close();
+
+            var bulkRepo = new GitHubRepoInfo("bulk-source", "selftest/bulk-source", bulkSource,
+                "本地源仓库", false, false, false, 0, "2026-01-01");
+            var firstBulk = BulkCloneService.CloneAll(new[] { bulkRepo }, bulkRoot);
+            log.AppendLine($"bulk-clone cloned={firstBulk.Cloned} skipped={firstBulk.Skipped} failures={firstBulk.Failures.Count} path={firstBulk.LastPath}");
+            log.AppendLine($"bulk-exists {Directory.Exists(Path.Combine(bulkRoot, "bulk-source", ".git"))}");
+            var secondBulk = BulkCloneService.CloneAll(new[] { bulkRepo }, bulkRoot);
+            log.AppendLine($"bulk-skip cloned={secondBulk.Cloned} skipped={secondBulk.Skipped}");
+            sw.Close();
+
             if (!string.IsNullOrWhiteSpace(externalRepo) && Directory.Exists(externalRepo))
             {
                 sw.Open(externalRepo);

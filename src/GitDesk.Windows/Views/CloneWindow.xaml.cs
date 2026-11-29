@@ -75,5 +75,11 @@ public partial class CloneWindow : Window
         Cursor = busy ? System.Windows.Input.Cursors.Wait : System.Windows.Input.Cursors.Arrow;
     }
 
+    private void CloneUser_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new CloneUserWindow { Owner = this };
+        if (dlg.ShowDialog() == true || dlg.ClonedAny) DialogResult = true;
+    }
+
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 }

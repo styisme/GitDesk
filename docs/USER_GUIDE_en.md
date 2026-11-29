@@ -44,6 +44,14 @@ Click "Open local repository" and select a directory containing `.git`. GitDesk 
 3. For private repositories, configure username / token in Settings, or use "Sign in with GitHub..."
 4. Clone progress is shown; the repository opens when finished
 
+### Bulk clone a user's repositories
+
+1. On the welcome page or in the clone dialog, click "Clone all repositories of a user"
+2. Enter a GitHub username (or paste `github.com/user` / a profile URL), then click "Load repositories"
+3. Public repositories are listed by default; uncheck "Include forks" / "Include archived" to filter. For your own private repositories, configure a GitHub token in Settings and check "Use token from settings"
+4. Choose a target root; each repository is cloned to `<root>\<repository name>`
+5. Select repositories and click "Start cloning"; the progress bar shows overall progress. Existing Git repositories at the target are skipped, never overwritten
+
 ### Initialize
 
 Click "Initialize repository", choose an empty directory, and GitDesk runs `git init`.

@@ -93,6 +93,18 @@ public static class SnapshotMode
             Capture(repos, Path.Combine(outDir, "07-repos.png"));
             repos.Close();
 
+            var cloneUser = new Views.CloneUserWindow
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -4000,
+                Top = -4000,
+                ShowInTaskbar = false
+            };
+            cloneUser.Show();
+            await Task.Delay(250);
+            Capture(cloneUser, Path.Combine(outDir, "19-clone-user.png"));
+            cloneUser.Close();
+
             // 储藏与标签对话框：验证新窗口的 XAML 资源和数据绑定能正常加载
             if (GitService.Current.IsOpen)
             {

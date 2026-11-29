@@ -34,6 +34,7 @@ Current version: **0.4.0**, with a Windows installer published. See [CHANGELOG.m
 ## Features
 
 - Open a local repository, initialize one, or clone with progress
+- Bulk clone: enter a GitHub username, load their repositories, select the ones you want, and clone them into one shared root folder; filter forks / archived repos, and existing clones are skipped
 - Changes page with staged / unstaged columns, double-click staging, line-level diff, discard changes; stage by hunk or by line
 - Enhanced diff: side-by-side / unified views, ignore whitespace, synchronized scrolling, word-level highlights; image diffs show both versions
 - Conflict handling: the banner lists conflicts; a side-by-side window resolves each file by taking ours or theirs and auto-stages it, and you can stage all, continue, or abort merge / cherry-pick / revert / rebase

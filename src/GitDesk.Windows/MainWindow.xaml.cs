@@ -441,6 +441,17 @@ public partial class MainWindow : Window
         }
     }
 
+    private void CloneUser_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new CloneUserWindow { Owner = this };
+        var accepted = dlg.ShowDialog();
+        if (accepted == true || dlg.ClonedAny)
+        {
+            SetStatus(Loc.F("Main_Cloned", Git.RepoPath));
+            UpdateShell();
+        }
+    }
+
     private void CloseRepo_Click(object sender, RoutedEventArgs e)
     {
         Git.Close();
@@ -626,6 +637,7 @@ public partial class MainWindow : Window
 
         Add("Common_Open", "Palette_OpenRepo", "Ctrl+O", () => OpenRepo_Click(this, new RoutedEventArgs()));
         Add("Common_Clone", "Palette_CloneRepo", "", () => CloneRepo_Click(this, new RoutedEventArgs()));
+        Add("CloneUser_Entry", "Palette_CloneUser", "", () => CloneUser_Click(this, new RoutedEventArgs()));
         Add("Main_NewRepo", "Palette_NewRepo", "", () => InitRepo_Click(this, new RoutedEventArgs()));
         Add("Main_ManageRepos", "Palette_ManageRepos", "", () => ManageRepos_Click(this, new RoutedEventArgs()));
         Add("Common_Refresh", "Palette_Refresh", "Ctrl+R", () => Refresh_Click(this, new RoutedEventArgs()));
