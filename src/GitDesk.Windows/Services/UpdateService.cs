@@ -18,7 +18,7 @@ public static class UpdateService
 
     public static async Task<UpdateInfo?> CheckAsync()
     {
-        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        using var http = ProxyService.CreateHttpClient(TimeSpan.FromSeconds(20));
         http.DefaultRequestHeaders.UserAgent.ParseAdd("GitDesk-UpdateCheck");
         http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
 
@@ -62,7 +62,7 @@ public static class UpdateService
         if (string.IsNullOrWhiteSpace(info.SetupUrl))
             throw new GitException(Loc.T("Update_NoInstaller"));
 
-        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+        using var http = ProxyService.CreateHttpClient(TimeSpan.FromMinutes(10));
         http.DefaultRequestHeaders.UserAgent.ParseAdd("GitDesk-UpdateCheck");
         var target = Path.Combine(Path.GetTempPath(), $"GitDesk-{info.Version}-setup.exe");
         await using var source = await http.GetStreamAsync(info.SetupUrl);

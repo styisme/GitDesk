@@ -660,6 +660,23 @@
   <sys:String x:Key="Settings_ThemeSystem">Follow system</sys:String>
   <sys:String x:Key="Settings_ThemeHint">Dark and high contrast apply immediately; Follow system reads the Windows app theme setting.</sys:String>
 
+  <sys:String x:Key="Settings_Proxy">Proxy</sys:String>
+  <sys:String x:Key="Settings_ProxySystem">Use system proxy</sys:String>
+  <sys:String x:Key="Settings_ProxyNone">No proxy</sys:String>
+  <sys:String x:Key="Settings_ProxyManual">Manual proxy</sys:String>
+  <sys:String x:Key="Settings_ProxyHint">Used for in-app GitHub API calls, HTTPS clone/fetch/pull/push, update checks and Git downloads. Use system proxy reads Windows and Git settings; SSH remotes do not use HTTP proxies.</sys:String>
+  <sys:String x:Key="Settings_ProxyAddress">Proxy address (e.g. http://127.0.0.1:7890)</sys:String>
+  <sys:String x:Key="Settings_ProxyUsername">Proxy username (optional)</sys:String>
+  <sys:String x:Key="Settings_ProxyPassword">Proxy password (optional)</sys:String>
+  <sys:String x:Key="Settings_ProxyTest">Test connection</sys:String>
+  <sys:String x:Key="Settings_ProxyTesting">Testing proxy…</sys:String>
+  <sys:String x:Key="Settings_ProxyTestOk">Proxy connection works.</sys:String>
+  <sys:String x:Key="Settings_ProxyTestFailed">Proxy test failed: {0}</sys:String>
+  <sys:String x:Key="Proxy_UrlRequired">Enter an address for the manual proxy.</sys:String>
+  <sys:String x:Key="Proxy_InvalidUrl">Invalid proxy address: {0}</sys:String>
+  <sys:String x:Key="Proxy_UnsupportedScheme">Only HTTP/HTTPS proxies are supported; current scheme: {0}</sys:String>
+  <sys:String x:Key="Proxy_TestFailed">GitHub returned HTTP {0} {1}</sys:String>
+
   <sys:String x:Key="Palette_Title">Command palette</sys:String>
   <sys:String x:Key="Palette_Empty">No matching commands.</sys:String>
   <sys:String x:Key="Palette_OpenRepo">Open a local repository</sys:String>

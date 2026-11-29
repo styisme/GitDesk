@@ -121,8 +121,8 @@ public static class GitInstaller
 
     private static async Task<string> DownloadLatestInstallerAsync(Action<string> log, CancellationToken ct)
     {
-        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("GitDesk/0.3");
+        using var http = ProxyService.CreateHttpClient(TimeSpan.FromMinutes(15));
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("GitDesk");
 
         log(Loc.T("Install_Querying"));
         var json = await http.GetStringAsync("https://api.github.com/repos/git-for-windows/git/releases/latest", ct);
@@ -207,6 +207,8 @@ public static class GitInstaller
             StandardErrorEncoding = Encoding.UTF8
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
+        // winget 是否读取这些变量取决于版本，至少不会破坏原有系统代理行为
+        ProxyService.ApplyEnvironment(psi);
 
         return Task.Run(() =>
         {

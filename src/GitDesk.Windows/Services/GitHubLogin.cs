@@ -78,6 +78,8 @@ public static class GitHubLogin
             StandardErrorEncoding = System.Text.Encoding.UTF8,
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
+        // GCM 自己发 OAuth/API 请求，需要与应用内代理保持一致
+        ProxyService.ApplyEnvironment(psi);
 
         using var p = Process.Start(psi) ?? throw new GitException(Loc.F("GitHub_CannotStart", exe));
         var stdout = new System.Text.StringBuilder();

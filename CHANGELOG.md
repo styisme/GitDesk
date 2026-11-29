@@ -5,6 +5,14 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.6.0] - 2026-11-29
+
+### Added
+
+- 软件内代理：设置页新增「跟随系统 / 不使用代理 / 手动代理」，统一作用于 GitHub API、HTTPS 克隆 / fetch / pull / push、更新检查、Git 安装包下载、系统 Git 子进程和 GCM 登录；支持 HTTP/HTTPS 代理认证，并可一键测试连接
+
+[0.6.0]: https://github.com/styisme/GitDesk/releases/tag/v0.6.0
+
 ## [0.5.1] - 2026-11-29
 
 ### Fixed

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text;
+using LibGit2Sharp;
 
 namespace GitDesk.Windows.Services;
 
@@ -213,6 +214,27 @@ public static class SelfTest
             var secondBulk = BulkCloneService.CloneAll(new[] { bulkRepo }, bulkRoot);
             log.AppendLine($"bulk-skip cloned={secondBulk.Cloned} skipped={secondBulk.Skipped}");
             sw.Close();
+
+            // 代理配置：地址补全、libgit2 参数、FetchOptions 写入与子进程参数
+            var proxyManual = ProxyService.Create(ProxyModes.Manual, "127.0.0.1:7890", "user", "pass");
+            var proxyGit = ProxyService.GitOptions(proxyManual);
+            log.AppendLine($"proxy-manual url={proxyManual.Url} git-type={proxyGit.ProxyType} git-url={proxyGit.Url} auth={proxyGit.CredentialsProvider is not null}");
+            var proxyNone = ProxyService.GitOptions(ProxyService.Create(ProxyModes.None, "127.0.0.1:7890", "", ""));
+            log.AppendLine($"proxy-none git-type={proxyNone.ProxyType}");
+            var proxyFetch = new FetchOptions();
+            ProxyService.Apply(proxyFetch, proxyManual);
+            log.AppendLine($"proxy-fetch type={proxyFetch.ProxyOptions.ProxyType} url={proxyFetch.ProxyOptions.Url}");
+            var proxyArgs = ProxyService.PrependGitArgs(new[] { "fetch", "origin" }, proxyManual);
+            log.AppendLine($"proxy-gitargs {string.Join(" ", proxyArgs.Take(4))}");
+            try
+            {
+                ProxyService.NormalizeUrl("socks5://127.0.0.1:1080");
+                log.AppendLine("proxy-reject-socks failed");
+            }
+            catch (GitException)
+            {
+                log.AppendLine("proxy-reject-socks ok");
+            }
 
             if (!string.IsNullOrWhiteSpace(externalRepo) && Directory.Exists(externalRepo))
             {

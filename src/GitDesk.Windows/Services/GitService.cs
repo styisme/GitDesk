@@ -156,6 +156,7 @@ public sealed class GitService
             // CloneOptions 只暴露只读的 FetchOptions，凭据和进度回调挂在这个实例上
             var options = new CloneOptions { IsBare = false };
             options.FetchOptions.CredentialsProvider = CredentialFactory.Provider();
+            ProxyService.Apply(options.FetchOptions);
             options.FetchOptions.OnTransferProgress = tp =>
             {
                 if (tp.TotalObjects > 0)
@@ -780,7 +781,7 @@ public sealed class GitService
                 GitCli.Run(RepoPath, new[] { "push", remote, refspec });
             else
                 Repo.Network.Push(Repo.Network.Remotes[remote], refspec,
-                    new PushOptions { CredentialsProvider = CredentialFactory.Provider() });
+                    new PushOptions { CredentialsProvider = CredentialFactory.Provider(), ProxyOptions = ProxyService.GitOptions() });
             return Loc.F("Git_TagPushed", name, remote);
         }
         catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_TagPushFailed", ex.Message), ex); }
@@ -1267,7 +1268,7 @@ public sealed class GitService
             else
             {
                 Repo.Network.Push(remote, $":refs/heads/{branchName}",
-                    new PushOptions { CredentialsProvider = CredentialFactory.Provider() });
+                    new PushOptions { CredentialsProvider = CredentialFactory.Provider(), ProxyOptions = ProxyService.GitOptions() });
             }
             return Loc.F("Git_RemoteBranchDeleted", friendlyName);
         }
@@ -1373,18 +1374,19 @@ public sealed class GitService
 
         try
         {
-            Repo.Network.Fetch(remote.Name, remote.FetchRefSpecs.Select(r => r.Specification),
-                new FetchOptions
+            var fetchOptions = new FetchOptions
+            {
+                CredentialsProvider = CredentialFactory.Provider(),
+                Prune = true,
+                TagFetchMode = TagFetchMode.Auto,
+                OnTransferProgress = tp =>
                 {
-                    CredentialsProvider = CredentialFactory.Provider(),
-                    Prune = true,
-                    TagFetchMode = TagFetchMode.Auto,
-                    OnTransferProgress = tp =>
-                    {
-                        if (tp.TotalObjects > 0) progress?.Report($"{remoteName}: {tp.ReceivedObjects}/{tp.TotalObjects}");
-                        return true;
-                    }
-                });
+                    if (tp.TotalObjects > 0) progress?.Report($"{remoteName}: {tp.ReceivedObjects}/{tp.TotalObjects}");
+                    return true;
+                }
+            };
+            ProxyService.Apply(fetchOptions);
+            Repo.Network.Fetch(remote.Name, remote.FetchRefSpecs.Select(r => r.Specification), fetchOptions);
         }
         catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_FetchFailed", remoteName, ex.Message), ex); }
     }
@@ -1425,11 +1427,14 @@ public sealed class GitService
 
         var (name, email) = AppSettings.Current.EffectiveSignature();
 
+        var pullFetch = new FetchOptions { CredentialsProvider = CredentialFactory.Provider(), Prune = true };
+        ProxyService.Apply(pullFetch);
+
         try
         {
             var result = Commands.Pull(Repo, new Signature(name, email, DateTimeOffset.Now), new PullOptions
             {
-                FetchOptions = new FetchOptions { CredentialsProvider = CredentialFactory.Provider(), Prune = true },
+                FetchOptions = pullFetch,
                 MergeOptions = new MergeOptions
                 {
                     FastForwardStrategy = strategy == PullStrategies.FastForwardOnly
@@ -1468,7 +1473,7 @@ public sealed class GitService
 
         try
         {
-            Repo.Network.Push(head, new PushOptions { CredentialsProvider = CredentialFactory.Provider() });
+            Repo.Network.Push(head, new PushOptions { CredentialsProvider = CredentialFactory.Provider(), ProxyOptions = ProxyService.GitOptions() });
             return Loc.F("Git_PushedTo", head.TrackedBranch?.FriendlyName ?? Loc.T("Git_Upstream"));
         }
         catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_PushFailed", ex.Message), ex); }

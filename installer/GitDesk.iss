@@ -1,9 +1,9 @@
 ; GitDesk Inno Setup 6 安装包脚本
 ; 编译前先准备发布目录（默认 ..\publish），或直接运行 installer\build.ps1。
-; 手动编译：ISCC.exe /DMyAppVersion=0.5.1 GitDesk.iss
+; 手动编译：ISCC.exe /DMyAppVersion=0.6.0 GitDesk.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.5.1"
+  #define MyAppVersion "0.6.0"
 #endif
 
 #define MyAppName "GitDesk"

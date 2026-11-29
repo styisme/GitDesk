@@ -40,6 +40,16 @@ public partial class SettingsWindow : Window
                 ThemeBox.SelectedItem = item;
         if (ThemeBox.SelectedItem is null) ThemeBox.SelectedIndex = 0;
 
+        var proxyMode = ProxyModes.Normalize(s.ProxyMode);
+        foreach (var item in ProxyModeBox.Items.OfType<ComboBoxItem>())
+            if (string.Equals(item.Tag as string, proxyMode, StringComparison.OrdinalIgnoreCase))
+                ProxyModeBox.SelectedItem = item;
+        if (ProxyModeBox.SelectedItem is null) ProxyModeBox.SelectedIndex = 0;
+        ProxyUrlBox.Text = s.ProxyUrl;
+        ProxyUserBox.Text = s.ProxyUsername;
+        ProxyPassBox.Password = s.ProxyPassword;
+        UpdateProxyPanel();
+
         AutoFetchBox.IsChecked = s.AutoFetchOnOpen;
 
         NameBox.Text = s.AuthorName;
@@ -99,8 +109,70 @@ public partial class SettingsWindow : Window
         }
     }
 
+    private void ProxyMode_Changed(object sender, SelectionChangedEventArgs e) => UpdateProxyPanel();
+
+    private void UpdateProxyPanel()
+    {
+        if (ProxyManualPanel is null) return;
+        var manual = SelectedProxyMode == ProxyModes.Manual;
+        ProxyManualPanel.Visibility = manual ? Visibility.Visible : Visibility.Collapsed;
+        if (!manual) ProxyTestText.Text = "";
+    }
+
+    private string SelectedProxyMode =>
+        (ProxyModeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? ProxyModes.System;
+
+    private void ShowProxyError(string message)
+    {
+        ProxyModeBox.SelectedItem = ProxyModeBox.Items.OfType<ComboBoxItem>()
+            .FirstOrDefault(i => string.Equals(i.Tag as string, ProxyModes.Manual, StringComparison.Ordinal));
+        UpdateProxyPanel();
+        ProxyTestText.Text = message;
+    }
+
+    private async void ProxyTest_Click(object sender, RoutedEventArgs e)
+    {
+        ProxyConfig config;
+        try
+        {
+            config = ProxyService.Create(SelectedProxyMode, ProxyUrlBox.Text, ProxyUserBox.Text, ProxyPassBox.Password);
+        }
+        catch (GitException ex)
+        {
+            ShowProxyError(ex.Message);
+            return;
+        }
+
+        ProxyTestButton.IsEnabled = false;
+        ProxyTestText.Text = Loc.T("Settings_ProxyTesting");
+        try
+        {
+            await ProxyService.TestAsync(config);
+            ProxyTestText.Text = Loc.T("Settings_ProxyTestOk");
+        }
+        catch (Exception ex)
+        {
+            ProxyTestText.Text = ex is GitException ? ex.Message : Loc.F("Settings_ProxyTestFailed", ex.Message);
+        }
+        finally
+        {
+            ProxyTestButton.IsEnabled = true;
+        }
+    }
+
     private void Save_Click(object sender, RoutedEventArgs e)
     {
+        ProxyConfig proxy;
+        try
+        {
+            proxy = ProxyService.Create(SelectedProxyMode, ProxyUrlBox.Text, ProxyUserBox.Text, ProxyPassBox.Password);
+        }
+        catch (GitException ex)
+        {
+            ShowProxyError(ex.Message);
+            return;
+        }
+
         var s = AppSettings.Current;
         s.AuthorName = NameBox.Text.Trim();
         s.AuthorEmail = EmailBox.Text.Trim();
@@ -109,6 +181,10 @@ public partial class SettingsWindow : Window
         s.SshPrivateKeyPath = SshKeyBox.Text.Trim();
         s.SshPublicKeyPath = SshPubBox.Text.Trim();
         s.SshPassphrase = SshPassBox.Password;
+        s.ProxyMode = proxy.Mode;
+        s.ProxyUrl = proxy.Url;
+        s.ProxyUsername = proxy.Username;
+        s.ProxyPassword = proxy.Password;
         s.PullStrategy = (PullStrategyBox.SelectedItem as ComboBoxItem)?.Tag as string ?? PullStrategies.Merge;
         s.AutoFetchOnOpen = AutoFetchBox.IsChecked == true;
         s.Theme = Themes.Normalize((ThemeBox.SelectedItem as ComboBoxItem)?.Tag as string);

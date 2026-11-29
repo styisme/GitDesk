@@ -42,6 +42,14 @@ public sealed class AppSettings
     /// <summary>打开仓库后是否自动 fetch 一次（默认关闭，避免无网络时启动卡顿）。</summary>
     public bool AutoFetchOnOpen { get; set; }
 
+    /// <summary>代理模式：system / none / manual；旧配置默认跟随系统。</summary>
+    public string ProxyMode { get; set; } = ProxyModes.System;
+    /// <summary>手动代理地址，例如 http://127.0.0.1:7890。</summary>
+    public string ProxyUrl { get; set; } = string.Empty;
+    public string ProxyUsername { get; set; } = string.Empty;
+    public string ProxyPassword { get; set; } = string.Empty;
+    public string ProxyPasswordProtected { get; set; } = string.Empty;
+
     public string SshPrivateKeyPath { get; set; } = string.Empty;
     public string SshPublicKeyPath { get; set; } = string.Empty;
     public string SshPassphrase { get; set; } = string.Empty;
@@ -73,6 +81,7 @@ public sealed class AppSettings
                 var loaded = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
                 loaded.Password = Unprotect(loaded.PasswordProtected, loaded.Password);
                 loaded.SshPassphrase = Unprotect(loaded.SshPassphraseProtected, loaded.SshPassphrase);
+                loaded.ProxyPassword = Unprotect(loaded.ProxyPasswordProtected, loaded.ProxyPassword);
                 loaded.PruneRecents();
                 return loaded;
             }
@@ -94,11 +103,14 @@ public sealed class AppSettings
             // 序列化后把内存里的明文放回去，界面和后续提交还能继续用。
             var password = Password;
             var passphrase = SshPassphrase;
+            var proxyPassword = ProxyPassword;
             PasswordProtected = Protect(password);
             SshPassphraseProtected = Protect(passphrase);
+            ProxyPasswordProtected = Protect(proxyPassword);
             // 加密成功才清空明文；DPAPI 不可用时保留明文，避免凭据直接丢失
             Password = PasswordProtected.Length > 0 ? "" : password;
             SshPassphrase = SshPassphraseProtected.Length > 0 ? "" : passphrase;
+            ProxyPassword = ProxyPasswordProtected.Length > 0 ? "" : proxyPassword;
             try
             {
                 var json = JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
@@ -108,6 +120,7 @@ public sealed class AppSettings
             {
                 Password = password;
                 SshPassphrase = passphrase;
+                ProxyPassword = proxyPassword;
             }
         }
         catch

@@ -10,7 +10,7 @@
 
 报告中请尽量包含：
 
-- 受影响版本（例如 `0.5.1`）和 Windows 版本
+- 受影响版本（例如 `0.6.0`）和 Windows 版本
 - 复现步骤、实际结果与预期结果
 - 影响范围（凭据泄露、任意代码执行、安装包篡改等）
 - 可选的日志、截图或最小复现仓库
@@ -21,7 +21,7 @@
 
 | 版本 | 安全修复 |
 | --- | --- |
-| 最新 Release（当前 `0.5.x`） | 支持 |
+| 最新 Release（当前 `0.6.x`） | 支持 |
 | 更早版本 | 建议先升级到最新版 |
 
 ## 已知的安全边界
@@ -45,7 +45,7 @@ Include the affected version, Windows version, reproduction steps, impact, and a
 
 ### Supported versions
 
-Only the latest release (currently `0.5.x`) receives security fixes. Older versions should be upgraded.
+Only the latest release (currently `0.6.x`) receives security fixes. Older versions should be upgraded.
 
 ### Known security boundaries
 

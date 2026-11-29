@@ -27,6 +27,9 @@ internal static class GitCli
         if (!GitEnvironment.IsAvailable)
             throw new GitException(Loc.T("Git_SystemGitMissing"));
 
+        var command = args[0];
+        // 手动代理用 git -c 参数覆盖仓库/全局配置；禁用代理时显式清空，避免继承环境代理
+        var effectiveArgs = ProxyService.PrependGitArgs(args);
         var psi = new ProcessStartInfo(GitEnvironment.Executable)
         {
             RedirectStandardOutput = true,
@@ -38,13 +41,15 @@ internal static class GitCli
         };
         if (!string.IsNullOrWhiteSpace(workDir) && Directory.Exists(workDir))
             psi.WorkingDirectory = workDir;
-        foreach (var a in args) psi.ArgumentList.Add(a);
+        foreach (var a in effectiveArgs) psi.ArgumentList.Add(a);
 
         // 禁止交互式密码提示，避免后台线程挂死
         psi.Environment["GIT_TERMINAL_PROMPT"] = "0";
         // --continue 可能要求编辑提交信息；用 true 接受默认信息，避免弹出控制台编辑器
         psi.Environment["GIT_EDITOR"] = "true";
         psi.Environment["GIT_SEQUENCE_EDITOR"] = "true";
+        // 代理环境变量供 HTTPS 远程与 GCM 使用；SSH 远程不受 HTTP 代理影响
+        ProxyService.ApplyEnvironment(psi);
 
         // 系统 git 不读 GitDesk 的 settings.json，继续 merge/cherry-pick 时需要显式注入提交身份
         var (authorName, authorEmail) = AppSettings.Current.EffectiveSignature();
@@ -76,13 +81,13 @@ internal static class GitCli
         if (!p.WaitForExit(timeoutSeconds * 1000))
         {
             try { p.Kill(true); } catch { }
-            throw new GitException(Loc.F("Git_Timeout", string.Join(" ", args), timeoutSeconds));
+            throw new GitException(Loc.F("Git_Timeout", command, timeoutSeconds));
         }
         p.WaitForExit(); // 等待异步输出读完
 
         var text = output.ToString().Trim();
         if (p.ExitCode != 0)
-            throw new GitException(Loc.F("Git_CommandFailed", args[0], LastLines(text, 4)));
+            throw new GitException(Loc.F("Git_CommandFailed", command, LastLines(text, 4)));
 
         return LastLines(text, 2);
     }

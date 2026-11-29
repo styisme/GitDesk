@@ -659,6 +659,23 @@
   <sys:String x:Key="Settings_ThemeSystem">跟随系统</sys:String>
   <sys:String x:Key="Settings_ThemeHint">深色与高对比会立即生效；跟随系统读取 Windows 的应用主题设置。</sys:String>
 
+  <sys:String x:Key="Settings_Proxy">代理</sys:String>
+  <sys:String x:Key="Settings_ProxySystem">跟随系统</sys:String>
+  <sys:String x:Key="Settings_ProxyNone">不使用代理</sys:String>
+  <sys:String x:Key="Settings_ProxyManual">手动代理</sys:String>
+  <sys:String x:Key="Settings_ProxyHint">用于应用内的 GitHub API、HTTPS 克隆/拉取/推送、更新检查和 Git 下载。跟随系统会读取 Windows 与 Git 配置；SSH 远程不走 HTTP 代理。</sys:String>
+  <sys:String x:Key="Settings_ProxyAddress">代理地址（例如 http://127.0.0.1:7890）</sys:String>
+  <sys:String x:Key="Settings_ProxyUsername">代理用户名（可选）</sys:String>
+  <sys:String x:Key="Settings_ProxyPassword">代理密码（可选）</sys:String>
+  <sys:String x:Key="Settings_ProxyTest">测试连接</sys:String>
+  <sys:String x:Key="Settings_ProxyTesting">正在测试代理…</sys:String>
+  <sys:String x:Key="Settings_ProxyTestOk">代理连接正常。</sys:String>
+  <sys:String x:Key="Settings_ProxyTestFailed">代理测试失败：{0}</sys:String>
+  <sys:String x:Key="Proxy_UrlRequired">手动代理需要填写地址。</sys:String>
+  <sys:String x:Key="Proxy_InvalidUrl">代理地址无效：{0}</sys:String>
+  <sys:String x:Key="Proxy_UnsupportedScheme">仅支持 HTTP/HTTPS 代理，当前协议：{0}</sys:String>
+  <sys:String x:Key="Proxy_TestFailed">GitHub 返回 HTTP {0} {1}</sys:String>
+
   <sys:String x:Key="Palette_Title">命令面板</sys:String>
   <sys:String x:Key="Palette_Empty">没有匹配的命令。</sys:String>
   <sys:String x:Key="Palette_OpenRepo">打开一个本地仓库</sys:String>

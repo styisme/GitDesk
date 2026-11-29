@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -65,6 +66,14 @@ public static class SnapshotMode
             settings.Show();
             await Task.Delay(250);
             Capture(settings, Path.Combine(outDir, "06-settings.png"));
+
+            // 手动代理展开态：验证地址、认证与测试按钮的布局
+            settings.ProxyModeBox.SelectedItem = settings.ProxyModeBox.Items.OfType<ComboBoxItem>()
+                .FirstOrDefault(i => string.Equals(i.Tag as string, ProxyModes.Manual, StringComparison.Ordinal));
+            settings.ProxyUrlBox.Text = "http://127.0.0.1:7890";
+            await Task.Delay(250);
+            // 渲染 ScrollViewer 的完整内容，避免代理设置下半部分被视口裁掉
+            Capture((FrameworkElement)settings.SettingsScroll.Content, Path.Combine(outDir, "06b-settings-proxy.png"));
             settings.Close();
 
             // 关闭询问框（第一次点 X 时出现）

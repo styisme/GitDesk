@@ -47,7 +47,7 @@ public static class GitHubUserService
         if (user.Length == 0 || user.Any(c => !(char.IsLetterOrDigit(c) || c is '-' or '_' or '.')))
             throw new GitException(Loc.F("CloneUser_InvalidUser", user));
 
-        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        using var http = ProxyService.CreateHttpClient(TimeSpan.FromSeconds(30));
         http.DefaultRequestHeaders.UserAgent.ParseAdd("GitDesk-CloneUser");
         http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
 

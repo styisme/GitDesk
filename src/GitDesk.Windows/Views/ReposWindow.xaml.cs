@@ -118,7 +118,11 @@ public partial class ReposWindow : Window
         try
         {
             using var repo = new Repository(path);
-            var fetchOptions = new FetchOptions { CredentialsProvider = CredentialFactory.Provider() };
+            var fetchOptions = new FetchOptions
+            {
+                CredentialsProvider = CredentialFactory.Provider()
+            };
+            ProxyService.Apply(fetchOptions);
             var remotes = repo.Network.Remotes.ToList();
             if (remotes.Count == 0)
                 return new UpdateResult(false, Loc.T("Repos_NoRemote"), "—", "—");
