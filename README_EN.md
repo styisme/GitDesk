@@ -4,7 +4,7 @@
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
-[![Version](https://img.shields.io/badge/version-0.7.0-512BD4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.8.0-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
@@ -29,7 +29,7 @@ This project is developed with AI assistance. AI helps draft and iterate code, U
 
 ## Status
 
-Current version: **0.7.0**, with a Windows installer published. See [CHANGELOG.md](CHANGELOG.md) for history and [docs/ROADMAP.md](docs/ROADMAP.md) for directional next steps. The roadmap is not a release commitment.
+Current version: **0.8.0**, with a Windows installer published. See [CHANGELOG.md](CHANGELOG.md) for history and [docs/ROADMAP.md](docs/ROADMAP.md) for directional next steps. The roadmap is not a release commitment.
 
 ## Features
 
@@ -52,6 +52,7 @@ Current version: **0.7.0**, with a Windows installer published. See [CHANGELOG.m
 - HTTPS username / token; GitHub browser sign-in through Git Credential Manager
 - In-app proxy: system / no proxy / manual HTTP(S) proxy, applied to GitHub API, HTTPS clone/fetch/pull/push, update checks, Git downloads, system Git and GCM sign-in; supports proxy authentication and a connection test
 - GitHub collaboration: create pull requests, remote tags and releases, and download Actions artifacts in-app for the current repository's GitHub remote; reuses the token and proxy from Settings
+- GitHub repository management: create public / private repositories under the signed-in account (optionally initialized with a README), and edit the current repository's description, homepage and Issues / Projects toggles; copy the clone URL or open the repository page
 - First-run Git detection and automatic Git for Windows installation
 - Win11 settings-style Fluent UI with light, dark, and high-contrast palettes; navigation indicator animation, staggered list fade-in, and diff fade
 - Simplified Chinese / English UI: follows the system language on first launch, switchable in Settings without restart
@@ -145,7 +146,7 @@ The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults
 
 - **No telemetry**: there is no usage analytics or crash reporting; only a manual "Check for updates" calls the GitHub Releases API and sends no local repository data.
 - **Encrypted credentials**: HTTPS tokens and SSH passphrases are encrypted with Windows DPAPI (current user) inside `%APPDATA%\GitDesk\settings.json`; only the current Windows user can decrypt them. SSH key paths, repository lists, and other metadata remain plaintext. Do not commit or share this file; use a low-scope token on shared machines.
-- **Network scope**: only Git remote operations, GitHub sign-in through GCM, automatic Git installation, and manual update checks.
+- **Network scope**: only Git remote operations, GitHub sign-in through GCM, GitHub collaboration and repository management, automatic Git installation, and manual update checks.
 - **Unsigned installer**: SmartScreen may warn about an unknown publisher. Download only from GitHub Releases.
 - **Private vulnerability reports**: do not open a public issue; use the GitHub Security Advisories channel in [SECURITY.md](SECURITY.md).
 

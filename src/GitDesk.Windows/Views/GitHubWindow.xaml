@@ -33,13 +33,53 @@
                                        TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Top">
+                            <Button x:Name="NewRepoButton" Content="{DynamicResource GitHub_NewRepoShort}"
+                                    Click="NewRepo_Click" Style="{StaticResource BaseButton}" Padding="12,6"/>
                             <Button x:Name="OpenBrowserButton" Content="{DynamicResource GitHub_OpenBrowser}"
-                                    Click="OpenBrowser_Click" Style="{StaticResource BaseButton}" Padding="12,6"/>
+                                    Click="OpenBrowser_Click" Style="{StaticResource BaseButton}" Padding="12,6"
+                                    Margin="0,6,0,0"/>
                             <Button x:Name="RefreshButton" Content="{DynamicResource GitHub_Refresh}"
                                     Click="Refresh_Click" Style="{StaticResource BaseButton}" Padding="12,6"
                                     Margin="0,6,0,0"/>
                         </StackPanel>
                     </Grid>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource GitHub_RepositorySettings}"
+                                   FontFamily="{StaticResource UiFontSemibold}" FontSize="13"/>
+                        <TextBlock Text="{DynamicResource GitHub_RepositorySettingsDesc}" Style="{StaticResource MutedText}"
+                                   TextWrapping="Wrap" Margin="0,4,0,10"/>
+
+                        <TextBlock Text="{DynamicResource GitHub_Description}" Style="{StaticResource TinyText}"
+                                   Margin="0,0,0,4"/>
+                        <TextBox x:Name="DescriptionBox" Height="58" AcceptsReturn="True" TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto" Padding="8,6"/>
+
+                        <TextBlock Text="{DynamicResource GitHub_Homepage}" Style="{StaticResource TinyText}"
+                                   Margin="0,10,0,4"/>
+                        <TextBox x:Name="HomepageBox" Height="34" VerticalContentAlignment="Center"/>
+
+                        <WrapPanel Margin="0,10,0,0">
+                            <CheckBox x:Name="IssuesCheck" Content="{DynamicResource GitHub_HasIssues}"
+                                      Margin="0,0,18,0" VerticalAlignment="Center"/>
+                            <CheckBox x:Name="ProjectsCheck" Content="{DynamicResource GitHub_HasProjects}"
+                                      VerticalAlignment="Center"/>
+                        </WrapPanel>
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource GitHub_SettingsHint}" Style="{StaticResource TinyText}"
+                                       TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            <Button x:Name="SaveSettingsButton" Grid.Column="1"
+                                    Content="{DynamicResource GitHub_SaveSettings}"
+                                    Click="SaveSettings_Click" Style="{StaticResource BaseButton}" Padding="16,7"/>
+                        </Grid>
+                    </StackPanel>
                 </Border>
 
                 <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12">

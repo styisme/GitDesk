@@ -112,6 +112,7 @@ public partial class GitHubWindow : Window
             FillBranches();
             BindArtifacts();
             BindReleases();
+            FillSettings();
 
             var visibility = _repo.IsPrivate ? Loc.T("GitHub_PrivateRepo") : Loc.T("GitHub_PublicRepo");
             RepoMetaText.Text = Loc.F("GitHub_RepoMeta", _repo.DefaultBranch, visibility,
@@ -143,6 +144,16 @@ public partial class GitHubWindow : Window
         PrHeadCombo.SelectedItem = names.Contains(current) ? current : names.FirstOrDefault();
         PrBaseCombo.SelectedItem = names.Contains(defaultBranch) ? defaultBranch : names.FirstOrDefault();
         ReleaseTargetCombo.SelectedItem = names.Contains(defaultBranch) ? defaultBranch : names.FirstOrDefault();
+    }
+
+    private void FillSettings()
+    {
+        if (_repo is null) return;
+        DescriptionBox.Text = _repo.Description;
+        HomepageBox.Text = _repo.Homepage;
+        IssuesCheck.IsChecked = _repo.HasIssues;
+        ProjectsCheck.IsChecked = _repo.HasProjects;
+        UpdateActionAvailability();
     }
 
     private void BindArtifacts()
@@ -184,6 +195,7 @@ public partial class GitHubWindow : Window
     {
         var canCall = _service is not null && !_loading;
         RefreshButton.IsEnabled = canCall;
+        SaveSettingsButton.IsEnabled = canCall && _repo is not null;
         CreatePrButton.IsEnabled = canCall;
         CreateReleaseButton.IsEnabled = canCall;
         CreateTagButton.IsEnabled = canCall;
@@ -191,6 +203,43 @@ public partial class GitHubWindow : Window
         DownloadButton.IsEnabled = canCall && _selectedArtifact is { Expired: false };
         OpenReleaseButton.IsEnabled = !_loading && _selectedRelease is not null;
         OpenBrowserButton.IsEnabled = _repoRef is not null;
+    }
+
+    private void NewRepo_Click(object sender, RoutedEventArgs e)
+    {
+        new CreateGitHubRepoWindow { Owner = this }.ShowDialog();
+    }
+
+    private async void SaveSettings_Click(object sender, RoutedEventArgs e)
+    {
+        if (_service is null || _repo is null)
+        {
+            Ui.Info(Loc.T("GitHub_SettingsRequiresRepo"));
+            return;
+        }
+
+        SetBusy(true, Loc.T("GitHub_SavingSettings"));
+        try
+        {
+            _repo = await _service.UpdateRepositoryAsync(
+                DescriptionBox.Text.Trim(),
+                HomepageBox.Text.Trim(),
+                IssuesCheck.IsChecked == true,
+                _repo.HasWiki,
+                ProjectsCheck.IsChecked == true);
+            FillSettings();
+            StatusText.Text = Loc.T("GitHub_SettingsSaved");
+            Ui.Info(Loc.T("GitHub_SettingsSaved"));
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = Loc.F("GitHub_LoadFailed", ex.Message);
+            Ui.ShowError(ex);
+        }
+        finally
+        {
+            SetBusy(false, null);
+        }
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await LoadAllAsync();

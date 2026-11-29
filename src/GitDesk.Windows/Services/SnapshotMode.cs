@@ -19,6 +19,7 @@ public static class SnapshotMode
             Directory.CreateDirectory(outDir);
             // 离屏渲染时关闭入场/切页动画：窗口不在屏幕上，动画时钟可能停在起始帧。
             Anim.Suppress = true;
+            var liveGithub = Environment.GetEnvironmentVariable("GITDESK_SNAPSHOT_GITHUB") == "1";
             var window = new MainWindow
             {
                 WindowStartupLocation = WindowStartupLocation.Manual,
@@ -90,13 +91,29 @@ public static class SnapshotMode
                     MaxHeight = 1000
                 };
                 github.Show();
-                if (Environment.GetEnvironmentVariable("GITDESK_SNAPSHOT_GITHUB") == "1")
+                if (liveGithub)
                     await github.LoadDataAsync();
                 else
                     await Task.Delay(250);
                 Capture((FrameworkElement)github.MainScroll.Content, Path.Combine(outDir, "20-github.png"));
                 github.Close();
             }
+
+            // 新建 GitHub 仓库窗口：默认离线展示布局，设置 GITDESK_SNAPSHOT_GITHUB=1 时读取真实账号
+            var createGithub = new Views.CreateGitHubRepoWindow(liveGithub)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -4000,
+                Top = -4000,
+                ShowInTaskbar = false,
+                Width = 600,
+                Height = 700,
+                MaxHeight = 1000
+            };
+            createGithub.Show();
+            await Task.Delay(liveGithub ? 700 : 250);
+            Capture((FrameworkElement)createGithub.MainScroll.Content, Path.Combine(outDir, "21-create-github.png"));
+            createGithub.Close();
 
             // 关闭询问框（第一次点 X 时出现）
             var closeChoice = new Views.CloseChoiceWindow

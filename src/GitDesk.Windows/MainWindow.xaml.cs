@@ -414,6 +414,8 @@ public partial class MainWindow : Window
         }
     }
 
+    private void CreateGitHubRepo_Click(object sender, RoutedEventArgs e) => OpenCreateGitHubRepo();
+
     private void InitRepo_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new OpenFolderDialog { Title = Loc.T("Main_InitializeTitle") };
@@ -498,6 +500,11 @@ public partial class MainWindow : Window
             return;
         }
         new GitHubWindow(GitService.Current.RepoPath!) { Owner = this }.ShowDialog();
+    }
+
+    private void OpenCreateGitHubRepo()
+    {
+        new CreateGitHubRepoWindow { Owner = this }.ShowDialog();
     }
 
     private void RenderRecent()
@@ -653,6 +660,7 @@ public partial class MainWindow : Window
         Add("Common_Refresh", "Palette_Refresh", "Ctrl+R", () => Refresh_Click(this, new RoutedEventArgs()));
         Add("Common_Settings", "Palette_Settings", "", () => Settings_Click(this, new RoutedEventArgs()));
         Add("GitHub_Title", "Palette_GitHub", "", OpenGitHubTools);
+        Add("GitHub_NewRepo", "Palette_GitHubNewRepo", "", OpenCreateGitHubRepo);
         Add("Main_CloseRepo", "Palette_CloseRepo", "", () => CloseRepo_Click(this, new RoutedEventArgs()));
 
         Add("Nav_Changes", "Palette_GoChanges", "Alt+1", () => SelectPage("status"));

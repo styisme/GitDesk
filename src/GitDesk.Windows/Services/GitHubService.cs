@@ -49,10 +49,13 @@ public sealed record GitHubRepoRef(string Owner, string Name)
 }
 
 public sealed record GitHubRepositoryInfo(
-    string Owner, string Name, string DefaultBranch, string HtmlUrl, bool IsPrivate)
+    string Owner, string Name, string DefaultBranch, string HtmlUrl, string CloneUrl, bool IsPrivate,
+    string Description, string Homepage, bool HasIssues, bool HasWiki, bool HasProjects)
 {
     public string FullName => $"{Owner}/{Name}";
 }
+
+public sealed record GitHubUserInfo(string Login, string Name, string HtmlUrl);
 
 public sealed record GitHubBranchInfo(string Name, string Sha);
 
@@ -101,12 +104,77 @@ public sealed class GitHubService
     public GitHubService(GitHubRepoRef repo)
     {
         Repo = repo;
-        _token = AppSettings.Current.Password.Trim();
-        if (_token.Length == 0)
+        _token = RequireToken();
+    }
+
+    private static string RequireToken()
+    {
+        var token = AppSettings.Current.Password.Trim();
+        if (token.Length == 0)
             throw new GitException(Loc.T("GitHub_TokenRequired"));
+        return token;
     }
 
     private string RepoApi => $"{ApiRoot}/repos/{Uri.EscapeDataString(Repo.Owner)}/{Uri.EscapeDataString(Repo.Name)}";
+
+    /// <summary>读取当前 Token 对应的 GitHub 账号，用于新建仓库时确认归属。</summary>
+    public static async Task<GitHubUserInfo> GetUserAsync()
+    {
+        var token = RequireToken();
+        using var client = CreateClient(token);
+        using var response = await client.GetAsync($"{ApiRoot}/user");
+        await EnsureSuccessAsync(response, Loc.T("GitHub_ActionUser"));
+        await using var stream = await response.Content.ReadAsStreamAsync();
+        using var doc = await JsonDocument.ParseAsync(stream);
+        var root = doc.RootElement;
+        return new GitHubUserInfo(
+            JsonString(root, "login"),
+            JsonString(root, "name"),
+            JsonString(root, "html_url"));
+    }
+
+    /// <summary>在当前登录账号下创建仓库；不依赖已打开仓库。</summary>
+    public static async Task<GitHubRepositoryInfo> CreateRepositoryAsync(
+        string name, string description, bool isPrivate, bool autoInit)
+    {
+        var token = RequireToken();
+        var payload = new
+        {
+            name,
+            description,
+            @private = isPrivate,
+            auto_init = autoInit,
+            has_issues = true,
+            has_wiki = true,
+            has_projects = true
+        };
+        using var client = CreateClient(token);
+        using var response = await PostJsonAsync(client, $"{ApiRoot}/user/repos", payload);
+        await EnsureSuccessAsync(response, Loc.T("GitHub_ActionCreateRepo"));
+        await using var stream = await response.Content.ReadAsStreamAsync();
+        using var doc = await JsonDocument.ParseAsync(stream);
+        return ParseRepository(doc.RootElement, "", name);
+    }
+
+    /// <summary>更新当前仓库的简介、主页与基础功能开关。</summary>
+    public async Task<GitHubRepositoryInfo> UpdateRepositoryAsync(
+        string description, string homepage, bool hasIssues, bool hasWiki, bool hasProjects)
+    {
+        var payload = new
+        {
+            description,
+            homepage,
+            has_issues = hasIssues,
+            has_wiki = hasWiki,
+            has_projects = hasProjects
+        };
+        using var client = CreateClient();
+        using var response = await PatchJsonAsync(client, RepoApi, payload);
+        await EnsureSuccessAsync(response, Loc.T("GitHub_ActionUpdateRepo"));
+        await using var stream = await response.Content.ReadAsStreamAsync();
+        using var doc = await JsonDocument.ParseAsync(stream);
+        return ParseRepository(doc.RootElement, Repo.Owner, Repo.Name);
+    }
 
     public async Task<GitHubRepositoryInfo> GetRepoAsync()
     {
@@ -115,13 +183,7 @@ public sealed class GitHubService
         await EnsureSuccessAsync(response, Loc.T("GitHub_ActionRepo"));
         await using var stream = await response.Content.ReadAsStreamAsync();
         using var doc = await JsonDocument.ParseAsync(stream);
-        var root = doc.RootElement;
-        return new GitHubRepositoryInfo(
-            Repo.Owner,
-            Repo.Name,
-            JsonString(root, "default_branch"),
-            JsonString(root, "html_url"),
-            root.TryGetProperty("private", out var p) && p.ValueKind == JsonValueKind.True);
+        return ParseRepository(doc.RootElement, Repo.Owner, Repo.Name);
     }
 
     public async Task<List<GitHubBranchInfo>> GetBranchesAsync()
@@ -290,12 +352,15 @@ public sealed class GitHubService
     }
 
     private HttpClient CreateClient(bool allowRedirects = true, TimeSpan? timeout = null)
+        => CreateClient(_token, allowRedirects, timeout);
+
+    private static HttpClient CreateClient(string token, bool allowRedirects = true, TimeSpan? timeout = null)
     {
         var client = ProxyService.CreateHttpClient(timeout ?? TimeSpan.FromSeconds(30), null, allowRedirects);
         client.DefaultRequestHeaders.UserAgent.ParseAdd($"GitDesk-GitHub/{UpdateService.CurrentVersion}");
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return client;
     }
 
@@ -303,6 +368,16 @@ public sealed class GitHubService
         HttpClient client, string url, object payload)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
+        };
+        return await client.SendAsync(request);
+    }
+
+    private static async Task<HttpResponseMessage> PatchJsonAsync(
+        HttpClient client, string url, object payload)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Patch, url)
         {
             Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
         };
@@ -326,6 +401,31 @@ public sealed class GitHubService
         }
         if (detail.Length > 240) detail = detail[..240];
         throw new GitException(Loc.F("GitHub_ApiError", action, (int)response.StatusCode, detail));
+    }
+
+    private static GitHubRepositoryInfo ParseRepository(
+        JsonElement root, string fallbackOwner, string fallbackName)
+    {
+        var owner = fallbackOwner;
+        var name = JsonString(root, "name");
+        if (name.Length == 0) name = fallbackName;
+        if (root.TryGetProperty("owner", out var ownerNode))
+        {
+            var login = JsonString(ownerNode, "login");
+            if (login.Length > 0) owner = login;
+        }
+        return new GitHubRepositoryInfo(
+            owner,
+            name,
+            JsonString(root, "default_branch"),
+            JsonString(root, "html_url"),
+            JsonString(root, "clone_url"),
+            root.TryGetProperty("private", out var p) && p.ValueKind == JsonValueKind.True,
+            JsonString(root, "description"),
+            JsonString(root, "homepage"),
+            root.TryGetProperty("has_issues", out var i) && i.ValueKind == JsonValueKind.True,
+            root.TryGetProperty("has_wiki", out var w) && w.ValueKind == JsonValueKind.True,
+            root.TryGetProperty("has_projects", out var pr) && pr.ValueKind == JsonValueKind.True);
     }
 
     private static GitHubReleaseInfo ParseRelease(JsonElement root)

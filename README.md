@@ -4,7 +4,7 @@
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
-[![Version](https://img.shields.io/badge/version-0.7.0-512BD4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.8.0-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
@@ -29,7 +29,7 @@
 
 ## 版本与状态
 
-当前版本 **0.7.0**，已发布 Windows 安装包。完整历史见 [CHANGELOG.md](CHANGELOG.md)；下一阶段方向见 [docs/ROADMAP.md](docs/ROADMAP.md)。这是方向性清单，不是版本承诺。
+当前版本 **0.8.0**，已发布 Windows 安装包。完整历史见 [CHANGELOG.md](CHANGELOG.md)；下一阶段方向见 [docs/ROADMAP.md](docs/ROADMAP.md)。这是方向性清单，不是版本承诺。
 
 ## 功能
 
@@ -52,6 +52,7 @@
 - HTTPS 用户名 / Token；「用 GitHub 登录…」借系统 GCM 走浏览器 OAuth，token 自动读回
 - 软件内代理：设置页可选跟随系统 / 不使用代理 / 手动 HTTP(S) 代理，统一作用于 GitHub API、HTTPS 克隆与拉取推送、更新检查、Git 下载、系统 Git 和 GCM 登录；支持代理认证与连接测试
 - GitHub 协作：当前仓库的 GitHub 远程可创建 Pull Request、远程 Tag、Release，并在软件内下载 Actions 构建产物；沿用设置中的 Token 与代理
+- GitHub 仓库管理：在当前账号下新建公开 / 私有仓库（可自动初始化 README），并修改当前仓库的描述、主页、Issues / Projects 开关；复制克隆地址或打开仓库页面
 - 首次启动检查系统 Git，缺失时询问并自动安装（winget → 官方安装包）；拒绝后隐藏依赖 Git 的入口
 - 设置页式 Fluent 外观：灰底白卡、细分隔线、导航胶囊；支持浅色 / 深色 / 高对比，导航蓝色指示条滑动、列表行错峰淡入、diff 切换淡入
 - 中英双语界面：首次启动跟随系统语言，也可在「设置 → 语言」手动切换，保存后立即生效
@@ -226,7 +227,7 @@ Copy-Item "$out\*.png" .\docs\screenshots -Force
 
 - **无遥测**：没有使用统计或崩溃上报；只有手动点「检查更新」时请求 GitHub Releases API，不上传本地仓库信息。
 - **凭据加密**：HTTPS Token 与 SSH 口令在 `%APPDATA%\GitDesk\settings.json` 中通过 Windows DPAPI 加密，只有当前 Windows 用户能解密；SSH 私钥路径、仓库列表等元数据仍是明文。不要把该文件提交到仓库或发给他人；共用电脑建议用低权限 Token。
-- **联网范围**：只发生在 Git 远程操作、GitHub 登录（GCM）、自动安装 Git 和手动检查更新时。
+- **联网范围**：只发生在 Git 远程操作、GitHub 登录（GCM）、GitHub 协作与仓库管理、自动安装 Git 和手动检查更新时。
 - **安装包未签名**：SmartScreen 可能提示“未知发布者”；请从 GitHub Releases 下载。
 - **私密报告漏洞**：不要开公开 Issue，走 [SECURITY.md](SECURITY.md) 里的 GitHub Security Advisories。
 

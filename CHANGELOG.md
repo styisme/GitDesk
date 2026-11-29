@@ -5,6 +5,16 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.8.0] - 2026-11-29
+
+### Added
+
+- 新建 GitHub 仓库：在当前登录账号下创建公开 / 私有仓库，可填写描述、选择是否用 README 初始化；创建后展示克隆地址，支持复制和打开仓库页面。欢迎页、命令面板与 GitHub 协作窗口均可进入
+- 仓库设置：GitHub 协作窗口可修改当前仓库的描述、主页，以及 Issues、Projects 开关；保存后通过 GitHub API 立即同步，刷新后回读实际状态
+- 新增 GitHub 账号读取、`POST /user/repos` 创建仓库与 `PATCH /repos/{owner}/{repo}` 设置更新封装，沿用设置中的 Token 与软件内代理
+
+[0.8.0]: https://github.com/styisme/GitDesk/releases/tag/v0.8.0
+
 ## [0.7.0] - 2026-11-29
 
 ### Added
