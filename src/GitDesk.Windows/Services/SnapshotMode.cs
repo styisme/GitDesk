@@ -140,6 +140,62 @@ public static class SnapshotMode
                     hunks.Close();
                 }
 
+                var diffFile = GitService.Current.Status().Unstaged
+                    .FirstOrDefault(f => !f.Untracked && !GitService.IsImagePath(f.Path));
+                if (diffFile is not null)
+                {
+                    var diffWindow = new Views.DiffWindow(diffFile.Path, Loc.T("Status_WorkSuffix"),
+                        ignore => GitService.Current.DiffForPath(diffFile.Path, false, false, ignore))
+                    {
+                        WindowStartupLocation = WindowStartupLocation.Manual,
+                        Left = -4000,
+                        Top = -4000,
+                        ShowInTaskbar = false
+                    };
+                    diffWindow.Show();
+                    await Task.Delay(300);
+                    diffWindow.SetSideBySide(true);
+                    await Task.Delay(250);
+                    Capture(diffWindow, Path.Combine(outDir, "16-diff-side.png"));
+                    diffWindow.Close();
+                }
+
+                if (GitService.Current.ConflictPaths().Count > 0)
+                {
+                    var conflictWindow = new Views.ConflictWindow
+                    {
+                        WindowStartupLocation = WindowStartupLocation.Manual,
+                        Left = -4000,
+                        Top = -4000,
+                        ShowInTaskbar = false
+                    };
+                    conflictWindow.Show();
+                    await Task.Delay(300);
+                    Capture(conflictWindow, Path.Combine(outDir, "17-conflict.png"));
+                    conflictWindow.Close();
+                }
+
+                var recent = GitService.Current.Log(1);
+                if (recent.Count > 0)
+                {
+                    var detail = GitService.Current.Detail(recent[0].Sha);
+                    var historyFile = detail.Files.FirstOrDefault();
+                    if (historyFile is not null)
+                    {
+                        var history = new Views.FileHistoryWindow(historyFile.Path)
+                        {
+                            WindowStartupLocation = WindowStartupLocation.Manual,
+                            Left = -4000,
+                            Top = -4000,
+                            ShowInTaskbar = false
+                        };
+                        history.Show();
+                        await Task.Delay(300);
+                        Capture(history, Path.Combine(outDir, "18-file-history.png"));
+                        history.Close();
+                    }
+                }
+
                 var reflog = new Views.ReflogWindow
                 {
                     WindowStartupLocation = WindowStartupLocation.Manual,

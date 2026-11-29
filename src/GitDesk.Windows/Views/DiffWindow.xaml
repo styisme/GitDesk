@@ -1,0 +1,88 @@
+<Window x:Class="GitDesk.Windows.Views.DiffWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Diff_WindowTitle}" Width="1120" Height="780"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource BgBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock x:Name="TitleText" Style="{StaticResource PageTitle}" FontSize="22" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="SubtitleText" Style="{StaticResource MutedText}" Margin="0,4,0,10"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <CheckBox x:Name="IgnoreWhitespaceBox" Content="{DynamicResource Diff_IgnoreWhitespace}"
+                      VerticalAlignment="Center" Margin="0,0,16,0" Checked="RenderOptions_Changed" Unchecked="RenderOptions_Changed"/>
+            <Button x:Name="SideButton" Content="{DynamicResource Diff_ShowSide}" Click="ToggleSide_Click"
+                    Style="{StaticResource BaseButton}" Margin="0"/>
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid x:Name="TextPanel">
+                <RichTextBox x:Name="UnifiedBox" Style="{StaticResource DiffCard}"/>
+                <Grid x:Name="SideGrid" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,1,0" Padding="0,0,4,0">
+                        <RichTextBox x:Name="LeftBox" Style="{StaticResource DiffCard}" BorderThickness="0"/>
+                    </Border>
+                    <Border Grid.Column="1" Padding="4,0,0,0">
+                        <RichTextBox x:Name="RightBox" Style="{StaticResource DiffCard}" BorderThickness="0"/>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <Grid x:Name="ImagePanel" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,8,0" Padding="10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{DynamicResource Diff_OldVersion}" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+                        <Border Grid.Row="1" Background="{DynamicResource BgAltBrush}" CornerRadius="6">
+                            <Grid>
+                                <Image x:Name="OldImage" Stretch="Uniform" StretchDirection="DownOnly" Margin="8"/>
+                                <TextBlock x:Name="OldImageEmpty" Text="{DynamicResource Diff_ImageEmpty}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource TinyText}"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,0" Padding="10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="{DynamicResource Diff_NewVersion}" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+                        <Border Grid.Row="1" Background="{DynamicResource BgAltBrush}" CornerRadius="6">
+                            <Grid>
+                                <Image x:Name="NewImage" Stretch="Uniform" StretchDirection="DownOnly" Margin="8"/>
+                                <TextBlock x:Name="NewImageEmpty" Text="{DynamicResource Diff_ImageEmpty}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource TinyText}"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="{DynamicResource Common_Close}" Click="Close_Click" Style="{StaticResource BaseButton}" Margin="0"/>
+        </StackPanel>
+    </Grid>
+</Window>

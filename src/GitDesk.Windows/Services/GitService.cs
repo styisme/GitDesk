@@ -16,6 +16,9 @@ public sealed record CommitItem(string Sha, string ShortSha, string Summary, str
 /// <summary>提交中的一个文件改动（含 unified diff 文本）。</summary>
 public sealed record FileChange(string Path, string StatusLabel, int Added, int Deleted, string Patch);
 
+public sealed record ConflictFile(string Path, string OursText, string TheirsText,
+    bool HasOurs, bool HasTheirs, bool IsBinary);
+
 public sealed record CommitDetail(string Sha, string Message, string Author, string When, string Parents,
     IReadOnlyList<FileChange> Files);
 
@@ -271,7 +274,7 @@ public sealed class GitService
     private Tree? HeadTree => Repo.Head.Tip?.Tree;
 
     /// <summary>单个文件的 unified diff。staged=true 看暂存区 vs HEAD，否则看工作区 vs 暂存区。</summary>
-    public string DiffForPath(string path, bool staged, bool untracked)
+    public string DiffForPath(string path, bool staged, bool untracked, bool ignoreWhitespace = false)
     {
         try
         {
@@ -280,6 +283,14 @@ public sealed class GitService
 
             if (staged && HeadTree is null)
                 return Loc.T("Git_UnbornDiff");
+
+            if (ignoreWhitespace && GitEnvironment.IsAvailable)
+            {
+                var args = staged
+                    ? new[] { "diff", "--cached", "--no-color", "-w", "--", path }
+                    : new[] { "diff", "--no-color", "-w", "--", path };
+                return GitCli.Run(RepoPath, args);
+            }
 
             Patch patch = staged
                 ? Repo.Diff.Compare<Patch>(HeadTree, DiffTargets.Index, new[] { path })
@@ -292,6 +303,64 @@ public sealed class GitService
         {
             return Loc.F("Git_DiffError", ex.Message);
         }
+    }
+
+    /// <summary>某个提交里单文件的 diff；ignoreWhitespace 走系统 Git。</summary>
+    public string DiffForCommit(string sha, string path, bool ignoreWhitespace = false)
+    {
+        var c = Repo.Lookup<Commit>(sha) ?? throw new GitException(Loc.T("Git_CommitNotFound"));
+        var parent = c.Parents.FirstOrDefault();
+        if (ignoreWhitespace && GitEnvironment.IsAvailable)
+        {
+            var args = parent is null
+                ? new[] { "show", "--format=", "--no-color", "-w", sha, "--", path }
+                : new[] { "diff", "--no-color", "-w", parent.Sha, sha, "--", path };
+            return GitCli.Run(RepoPath, args);
+        }
+
+        var patch = parent is null
+            ? Repo.Diff.Compare<Patch>(null, c.Tree, new[] { path })
+            : Repo.Diff.Compare<Patch>(parent.Tree, c.Tree, new[] { path });
+        var text = string.Join("\n", patch.Select(p => p.Patch));
+        return string.IsNullOrEmpty(text) ? Loc.T("Git_NoTextDiff") : text;
+    }
+
+    public static bool IsImagePath(string path)
+    {
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        return ext is ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".ico" or ".webp";
+    }
+
+    private static byte[]? BlobBytes(Blob? blob)
+    {
+        if (blob is null) return null;
+        using var stream = blob.GetContentStream();
+        using var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        return memory.ToArray();
+    }
+
+    private byte[]? TreeBytes(Tree? tree, string path)
+        => tree?[path]?.Target is Blob b ? BlobBytes(b) : null;
+
+    public byte[]? HeadBytes(string path) => TreeBytes(Repo.Head.Tip?.Tree, path);
+
+    public byte[]? IndexBytes(string path)
+    {
+        var entry = Repo.Index[path];
+        return entry is null ? null : BlobBytes(Repo.Lookup<Blob>(entry.Id));
+    }
+
+    public byte[]? CommitBytes(string sha, string path)
+        => TreeBytes(Repo.Lookup<Commit>(sha)?.Tree, path);
+
+    public byte[]? ParentBytes(string sha, string path)
+        => TreeBytes(Repo.Lookup<Commit>(sha)?.Parents.FirstOrDefault()?.Tree, path);
+
+    public byte[]? WorktreeBytes(string path)
+    {
+        var full = Path.Combine(RepoPath!, path.Replace('/', Path.DirectorySeparatorChar));
+        return File.Exists(full) ? File.ReadAllBytes(full) : null;
     }
 
     /// <summary>把未暂存的单文件 diff 拆成 hunk，供逐块暂存。</summary>
@@ -755,6 +824,72 @@ public sealed class GitService
         return paths;
     }
 
+    public List<ConflictFile> Conflicts()
+    {
+        var list = new List<ConflictFile>();
+        foreach (var conflict in Repo.Index.Conflicts)
+        {
+            var path = conflict.Ours?.Path ?? conflict.Theirs?.Path ?? conflict.Ancestor?.Path;
+            if (string.IsNullOrEmpty(path) || list.Any(c => c.Path == path)) continue;
+            list.Add(new ConflictFile(path,
+                ConflictText(conflict.Ours),
+                ConflictText(conflict.Theirs),
+                conflict.Ours is not null,
+                conflict.Theirs is not null,
+                IsBinaryEntry(conflict.Ours) || IsBinaryEntry(conflict.Theirs)));
+        }
+        return list;
+    }
+
+    private bool IsBinaryEntry(IndexEntry? entry)
+    {
+        if (entry is null) return false;
+        var blob = Repo.Lookup<Blob>(entry.Id);
+        return blob?.IsBinary == true;
+    }
+
+    private string ConflictText(IndexEntry? entry)
+    {
+        if (entry is null) return "";
+        var blob = Repo.Lookup<Blob>(entry.Id);
+        if (blob is null) return "";
+        if (blob.IsBinary) return Loc.T("Conflict_BinaryPlaceholder");
+        try { return blob.GetContentText(); }
+        catch { return Loc.T("Conflict_BinaryPlaceholder"); }
+    }
+
+    /// <summary>整文件采用“我的”或“对方”版本，并 git add 标记已解决；该侧不存在时删除文件。</summary>
+    public string ResolveConflictWholeFile(string path, bool useOurs)
+    {
+        var conflict = Repo.Index.Conflicts[path]
+                       ?? throw new GitException(Loc.F("Git_BranchNotFound", path));
+        var entry = useOurs ? conflict.Ours : conflict.Theirs;
+        var fullPath = Path.Combine(Repo.Info.WorkingDirectory, path);
+
+        try
+        {
+            if (entry is null)
+            {
+                if (File.Exists(fullPath)) File.Delete(fullPath);
+            }
+            else
+            {
+                var blob = Repo.Lookup<Blob>(entry.Id) ?? throw new GitException(Loc.T("Git_CommitNotFound"));
+                Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+                using var source = blob.GetContentStream();
+                using var target = File.Create(fullPath);
+                source.CopyTo(target);
+            }
+
+            Commands.Stage(Repo, path);
+        }
+        catch (IOException ex) { throw new GitException(Loc.F("Git_ConflictWriteFailed", ex.Message), ex); }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_ConflictResolveFailed", ex.Message), ex); }
+
+        RefreshRepository();
+        return Loc.F("Conflict_ResolvedFile", path, useOurs ? Loc.T("Conflict_Ours") : Loc.T("Conflict_Theirs"));
+    }
+
     /// <summary>把冲突文件当前内容写入索引，等价于 git add，标记为已解决。</summary>
     public string MarkResolved(IEnumerable<string> paths)
     {
@@ -789,6 +924,25 @@ public sealed class GitService
 
         try { return GitCli.Run(RepoPath, args); }
         catch (GitException) { throw; }
+    }
+
+    /// <summary>中止当前 merge / cherry-pick / revert / rebase，恢复到操作前。</summary>
+    public string AbortOperation()
+    {
+        var op = Repo.Info.CurrentOperation;
+        var args = op switch
+        {
+            CurrentOperation.Merge => new[] { "merge", "--abort" },
+            CurrentOperation.CherryPick or CurrentOperation.CherryPickSequence => new[] { "cherry-pick", "--abort" },
+            CurrentOperation.Revert or CurrentOperation.RevertSequence => new[] { "revert", "--abort" },
+            CurrentOperation.Rebase or CurrentOperation.RebaseInteractive or CurrentOperation.RebaseMerge
+                => new[] { "rebase", "--abort" },
+            _ => throw new GitException(Loc.T("Git_NoOperation"))
+        };
+
+        GitCli.Run(RepoPath, args);
+        RefreshRepository();
+        return Loc.T("Git_AbortDone");
     }
 
     // ── 历史 ───────────────────────────────────────────────
@@ -891,19 +1045,24 @@ public sealed class GitService
     {
         // Commit 上没有 Refs 属性，改为先扫一遍 refs 建 sha → 标签映射
         var refMap = BuildRefMap();
-        var list = new List<CommitItem>();
-        foreach (var c in Repo.Commits.Take(take))
-        {
-            list.Add(new CommitItem(
-                c.Sha,
-                c.Sha.Substring(0, Math.Min(8, c.Sha.Length)),
-                FirstLine(c.MessageShort),
-                c.Author.Name,
-                c.Author.When.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
-                refMap.TryGetValue(c.Sha, out var labels) ? string.Join(" · ", labels) : ""));
-        }
-        return list;
+        return Repo.Commits.Take(take).Select(c => ToCommitItem(c, refMap)).ToList();
     }
+
+    /// <summary>只包含修改过指定路径的提交，用于单文件历史。</summary>
+    public List<CommitItem> LogForPath(string path, int take = 300)
+    {
+        var refMap = BuildRefMap();
+        return Repo.Commits.QueryBy(path).Take(take).Select(e => ToCommitItem(e.Commit, refMap)).ToList();
+    }
+
+    private static CommitItem ToCommitItem(Commit c, Dictionary<string, List<string>> refMap)
+        => new(
+            c.Sha,
+            c.Sha.Substring(0, Math.Min(8, c.Sha.Length)),
+            FirstLine(c.MessageShort),
+            c.Author.Name,
+            c.Author.When.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
+            refMap.TryGetValue(c.Sha, out var labels) ? string.Join(" · ", labels) : "");
 
     private Dictionary<string, List<string>> BuildRefMap()
     {
@@ -1057,6 +1216,34 @@ public sealed class GitService
         catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_DeleteBranchFailed", ex.Message), ex); }
     }
 
+    public string RenameBranch(string friendlyName, string newName)
+    {
+        newName = newName.Trim();
+        if (string.IsNullOrWhiteSpace(newName)) throw new GitException(Loc.T("Git_BranchNameRequired"));
+        if (newName == friendlyName) return newName;
+        if (Repo.Branches[friendlyName] is null) throw new GitException(Loc.F("Git_BranchNotFound", friendlyName));
+        if (Repo.Branches[newName] is not null) throw new GitException(Loc.F("Git_BranchExists", newName));
+
+        try
+        {
+            Repo.Branches.Rename(friendlyName, newName);
+            return newName;
+        }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_RenameBranchFailed", ex.Message), ex); }
+    }
+
+    /// <summary>fetch 所有远程并清理已删除的远程跟踪分支；SSH 也由系统 Git 处理。</summary>
+    public string PruneRemotes()
+    {
+        if (!GitEnvironment.IsAvailable) throw new GitException(Loc.T("Git_SystemGitMissing"));
+        try
+        {
+            GitCli.Run(RepoPath, new[] { "fetch", "--all", "--prune" }, _ => { });
+            return Loc.T("Git_PruneDone");
+        }
+        catch (GitException ex) { throw new GitException(Loc.F("Git_PruneFailed", ex.Message), ex); }
+    }
+
     /// <summary>
     /// 删除远程分支。friendlyName 形如 origin/feature；SSH 远程交给系统 git，
     /// HTTPS 走 libgit2 的空源 refspec（push :refs/heads/xxx）。
@@ -1171,8 +1358,11 @@ public sealed class GitService
         catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_RemoveRemoteFailed", ex.Message), ex); }
     }
 
-    public void Fetch(string remoteName, IProgress<string>? progress = null)
-    {
+    /// <summary>取默认远程（优先 origin），用于启动时自动 fetch。</summary>
+    public string? DefaultRemoteName()
+        => Repo.Network.Remotes["origin"]?.Name ?? Repo.Network.Remotes.FirstOrDefault()?.Name;
+
+    public void Fetch(string remoteName, IProgress<string>? progress = null)    {
         var remote = Repo.Network.Remotes[remoteName] ?? throw new GitException(Loc.F("Git_RemoteNotFound", remoteName));
 
         if (GitCli.LooksSsh(remote.Url))

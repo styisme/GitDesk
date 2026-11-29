@@ -41,6 +41,8 @@
   <sys:String x:Key="Main_NotRepoInit">"{0}" is not a Git repository. Initialize a new repository here?</sys:String>
   <sys:String x:Key="Main_InitializeTitle">Choose a folder to initialize</sys:String>
   <sys:String x:Key="Main_Opened">Opened {0}</sys:String>
+  <sys:String x:Key="Main_AutoFetching">Auto-fetching {0}…</sys:String>
+  <sys:String x:Key="Main_AutoFetchDone">Remote branches updated for {0}</sys:String>
   <sys:String x:Key="Main_Initialized">Initialized {0}</sys:String>
   <sys:String x:Key="Main_Cloned">Cloned {0}</sys:String>
   <sys:String x:Key="Main_Closed">Repository closed</sys:String>
@@ -301,6 +303,9 @@
   <sys:String x:Key="Git_RootCommit">(root commit)</sys:String>
   <sys:String x:Key="Git_BranchNameRequired">Branch name cannot be empty</sys:String>
   <sys:String x:Key="Git_BranchExists">Branch already exists: {0}</sys:String>
+  <sys:String x:Key="Git_RenameBranchFailed">Rename branch failed: {0}</sys:String>
+  <sys:String x:Key="Git_PruneDone">Fetched all remotes and pruned stale remote-tracking branches.</sys:String>
+  <sys:String x:Key="Git_PruneFailed">Prune remote branches failed: {0}</sys:String>
   <sys:String x:Key="Git_NoCommitBranch">The current branch has no commits yet; cannot create a branch</sys:String>
   <sys:String x:Key="Git_CreateBranchFailed">Create branch failed: {0}</sys:String>
   <sys:String x:Key="Git_BranchNotFound">Branch not found: {0}</sys:String>
@@ -365,6 +370,16 @@
 
   <sys:String x:Key="Diff_Empty">(No diff to display)</sys:String>
   <sys:String x:Key="Diff_TooLong">… diff too long; showing the first {0} of {1} lines</sys:String>
+  <sys:String x:Key="Diff_WindowTitle">Diff viewer</sys:String>
+  <sys:String x:Key="Diff_IgnoreWhitespace">Ignore whitespace</sys:String>
+  <sys:String x:Key="Diff_ShowSide">Side by side</sys:String>
+  <sys:String x:Key="Diff_ShowUnified">Unified view</sys:String>
+  <sys:String x:Key="Diff_OldVersion">Old version</sys:String>
+  <sys:String x:Key="Diff_NewVersion">New version</sys:String>
+  <sys:String x:Key="Diff_ImageEmpty">(no image in this version)</sys:String>
+  <sys:String x:Key="Diff_Enhance">Side / image</sys:String>
+  <sys:String x:Key="Diff_NoFile">Select a file first.</sys:String>
+  <sys:String x:Key="Diff_CommitSubtitle">Commit {0}</sys:String>
 
   <sys:String x:Key="GitEnv_NotFound">Git not detected</sys:String>
   <sys:String x:Key="GitEnv_NoCommand">Git command not found</sys:String>
@@ -468,6 +483,11 @@
   <sys:String x:Key="Log_LoadMore">Load more</sys:String>
   <sys:String x:Key="Log_LoadedCount">{0} commits loaded</sys:String>
   <sys:String x:Key="Log_SelectCommitFirst">Select a commit on the left first.</sys:String>
+  <sys:String x:Key="Log_FileHistory">File history</sys:String>
+  <sys:String x:Key="Log_FileHistoryTitle">File history</sys:String>
+  <sys:String x:Key="Log_FileHistorySubtitle">Commits that changed {0}. Double-click one to return to the history page.</sys:String>
+  <sys:String x:Key="Log_FileHistoryEmpty">No commits touch this file yet.</sys:String>
+  <sys:String x:Key="Log_FileHistoryOpen">View commit</sys:String>
 
   <sys:String x:Key="Branch_DeleteRemote">Delete remote branch</sys:String>
   <sys:String x:Key="Branch_SetUpstream">Set upstream</sys:String>
@@ -478,6 +498,14 @@
   <sys:String x:Key="Branch_SelectLocalForUpstream">Select a local branch above and a remote branch below.</sys:String>
   <sys:String x:Key="Branch_UpstreamConfirm">Set upstream of {0} to {1}?</sys:String>
   <sys:String x:Key="Branch_UpstreamSet">Upstream set to {0}</sys:String>
+  <sys:String x:Key="Branch_Rename">Rename</sys:String>
+  <sys:String x:Key="Branch_Prune">Prune remotes</sys:String>
+  <sys:String x:Key="Branch_RenameTitle">Rename branch</sys:String>
+  <sys:String x:Key="Branch_RenamePrompt">New branch name</sys:String>
+  <sys:String x:Key="Branch_RenameDone">Branch renamed to {0}</sys:String>
+  <sys:String x:Key="Branch_SelectRename">Select a local branch above to rename.</sys:String>
+  <sys:String x:Key="Branch_PruneBusy">Fetching and pruning remotes…</sys:String>
+  <sys:String x:Key="Branch_PruneNoGit">Remote pruning needs Git for Windows; install it from Settings first.</sys:String>
 
   <sys:String x:Key="Git_OpMerge">Merge</sys:String>
   <sys:String x:Key="Git_OpCherryPick">Cherry-pick</sys:String>
@@ -493,7 +521,27 @@
   <sys:String x:Key="Status_ConflictContinue">Continue</sys:String>
   <sys:String x:Key="Status_ConflictContinueBusy">Continuing {0}…</sys:String>
   <sys:String x:Key="Status_ConflictNoGit">Git for Windows is required to continue</sys:String>
+  <sys:String x:Key="Status_ConflictMergeView">Merge view</sys:String>
+  <sys:String x:Key="Conflict_Title">Conflicted files</sys:String>
+  <sys:String x:Key="Conflict_Subtitle">Pick “ours” or “theirs” per file; the choice is staged automatically, and you can continue once no conflicts remain.</sys:String>
+  <sys:String x:Key="Conflict_Ours">Ours</sys:String>
+  <sys:String x:Key="Conflict_Theirs">Theirs</sys:String>
+  <sys:String x:Key="Conflict_UseOurs">Use ours</sys:String>
+  <sys:String x:Key="Conflict_UseTheirs">Use theirs</sys:String>
+  <sys:String x:Key="Conflict_ResolvedFile">Resolved {0} using {1}</sys:String>
+  <sys:String x:Key="Conflict_SideMissing">This side has no file; choosing it deletes the file.</sys:String>
+  <sys:String x:Key="Conflict_SideAbsent">No file on this side</sys:String>
+  <sys:String x:Key="Conflict_BinaryPlaceholder">(binary file, preview unavailable)</sys:String>
+  <sys:String x:Key="Conflict_BinaryHint">This file is binary; choose one side for the whole file.</sys:String>
+  <sys:String x:Key="Conflict_SelectFirst">Select a conflicted file on the left first.</sys:String>
+  <sys:String x:Key="Conflict_Empty">No unresolved conflicts.</sys:String>
+  <sys:String x:Key="Conflict_Count">{0} conflicted file(s)</sys:String>
+  <sys:String x:Key="Git_ConflictWriteFailed">Failed to write conflicted file: {0}</sys:String>
   <sys:String x:Key="Status_ConflictContinueDone">Continued {0}</sys:String>
+  <sys:String x:Key="Status_ConflictAbort">Abort</sys:String>
+  <sys:String x:Key="Status_AbortConfirm">Abort {0} and restore the pre-operation state? Uncommitted conflict edits will be lost.</sys:String>
+  <sys:String x:Key="Status_AbortBusy">Aborting {0}…</sys:String>
+  <sys:String x:Key="Git_AbortDone">Operation aborted; the repository was restored.</sys:String>
 
   <sys:String x:Key="Git_NoHunks">This file has no textual hunks to stage</sys:String>
   <sys:String x:Key="Git_HunkStaged">Staged hunk {0}</sys:String>
@@ -553,6 +601,8 @@
   <sys:String x:Key="Settings_PullRebase">Rebase</sys:String>
   <sys:String x:Key="Settings_PullFfOnly">Fast-forward only</sys:String>
   <sys:String x:Key="Settings_PullHint">How to handle diverged history when pulling; rebase rewrites local commits.</sys:String>
+  <sys:String x:Key="Settings_AutoFetch">Fetch automatically when opening a repository</sys:String>
+  <sys:String x:Key="Settings_AutoFetchHint">Silently refresh remote-tracking branches in the background without touching the worktree. Only applies when a remote exists.</sys:String>
 
   <sys:String x:Key="Settings_Theme">Theme</sys:String>
   <sys:String x:Key="Settings_ThemeLight">Light</sys:String>

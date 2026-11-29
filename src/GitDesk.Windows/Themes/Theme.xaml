@@ -30,6 +30,8 @@
     <SolidColorBrush x:Key="DiffDelFgBrush" Color="#A40E26"/>
     <SolidColorBrush x:Key="DiffHunkBgBrush" Color="#EAF2FA"/>
     <SolidColorBrush x:Key="DiffMetaFgBrush" Color="#8A8A8A"/>
+    <SolidColorBrush x:Key="DiffWordAddBgBrush" Color="#C6F0D0"/>
+    <SolidColorBrush x:Key="DiffWordDelBgBrush" Color="#FFC9C6"/>
     <SolidColorBrush x:Key="MonoBrush" Color="#24292F"/>
 
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI</FontFamily>

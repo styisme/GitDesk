@@ -39,6 +39,9 @@ public sealed class AppSettings
     /// </summary>
     public string CloseBehavior { get; set; } = CloseModes.Ask;
 
+    /// <summary>打开仓库后是否自动 fetch 一次（默认关闭，避免无网络时启动卡顿）。</summary>
+    public bool AutoFetchOnOpen { get; set; }
+
     public string SshPrivateKeyPath { get; set; } = string.Empty;
     public string SshPublicKeyPath { get; set; } = string.Empty;
     public string SshPassphrase { get; set; } = string.Empty;

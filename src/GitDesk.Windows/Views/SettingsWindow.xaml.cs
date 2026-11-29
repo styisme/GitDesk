@@ -40,6 +40,8 @@ public partial class SettingsWindow : Window
                 ThemeBox.SelectedItem = item;
         if (ThemeBox.SelectedItem is null) ThemeBox.SelectedIndex = 0;
 
+        AutoFetchBox.IsChecked = s.AutoFetchOnOpen;
+
         NameBox.Text = s.AuthorName;
         EmailBox.Text = s.AuthorEmail;
         UserBox.Text = s.Username;
@@ -108,6 +110,7 @@ public partial class SettingsWindow : Window
         s.SshPublicKeyPath = SshPubBox.Text.Trim();
         s.SshPassphrase = SshPassBox.Password;
         s.PullStrategy = (PullStrategyBox.SelectedItem as ComboBoxItem)?.Tag as string ?? PullStrategies.Merge;
+        s.AutoFetchOnOpen = AutoFetchBox.IsChecked == true;
         s.Theme = Themes.Normalize((ThemeBox.SelectedItem as ComboBoxItem)?.Tag as string);
         var language = (LanguageBox.SelectedItem as ComboBoxItem)?.Tag as string ?? Loc.Auto;
         var languageChanged = !string.Equals(s.Language, language, StringComparison.OrdinalIgnoreCase);

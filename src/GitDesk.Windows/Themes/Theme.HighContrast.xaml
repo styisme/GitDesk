@@ -29,5 +29,7 @@
     <SolidColorBrush x:Key="DiffDelFgBrush" Color="#FF5555"/>
     <SolidColorBrush x:Key="DiffHunkBgBrush" Color="#333300"/>
     <SolidColorBrush x:Key="DiffMetaFgBrush" Color="#FFFF00"/>
+    <SolidColorBrush x:Key="DiffWordAddBgBrush" Color="#004400"/>
+    <SolidColorBrush x:Key="DiffWordDelBgBrush" Color="#660000"/>
     <SolidColorBrush x:Key="MonoBrush" Color="#FFFFFF"/>
 </ResourceDictionary>

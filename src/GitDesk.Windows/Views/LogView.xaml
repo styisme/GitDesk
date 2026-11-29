@@ -86,7 +86,12 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock x:Name="FilesHeader" Grid.Row="0" Text="{DynamicResource Log_ChangesHeader}" Style="{StaticResource SectionTitle}"/>
+                    <Grid Grid.Row="0">
+                        <TextBlock x:Name="FilesHeader" Text="{DynamicResource Log_ChangesHeader}" Style="{StaticResource SectionTitle}"/>
+                        <Button x:Name="FileHistoryButton" Content="{DynamicResource Log_FileHistory}" Click="FileHistory_Click"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-4,0,2"
+                                Style="{StaticResource BaseButton}" IsEnabled="False"/>
+                    </Grid>
                     <ListBox x:Name="FilesList" Grid.Row="1" Style="{StaticResource ListCardBox}"
                              MaxHeight="176" VerticalAlignment="Top"
                              SelectionChanged="FilesList_SelectionChanged">
@@ -112,7 +117,12 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="{DynamicResource Log_DiffHeader}" Style="{StaticResource SectionTitle}"/>
+                    <Grid Grid.Row="0">
+                        <TextBlock Text="{DynamicResource Log_DiffHeader}" Style="{StaticResource SectionTitle}"/>
+                        <Button x:Name="EnhancePatchButton" Content="{DynamicResource Diff_Enhance}" Click="EnhancePatch_Click"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-4,0,2"
+                                Style="{StaticResource BaseButton}" IsEnabled="False"/>
+                    </Grid>
                     <Grid Grid.Row="1">
                         <RichTextBox x:Name="PatchBox" Style="{StaticResource DiffCard}"/>
                         <TextBlock x:Name="PatchHint" Text="{DynamicResource Log_PatchHint}"

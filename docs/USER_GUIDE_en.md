@@ -53,7 +53,8 @@ Click "Initialize repository", choose an empty directory, and GitDesk runs `git 
 The Changes page has staged and unstaged columns:
 
 - Double-click a file to stage or unstage it
-- Selecting a file shows a line-level diff on the right
+- Selecting a file shows a line-level diff on the right; the "Side-by-side / Image" buttons switch views, ignore whitespace, and preview image diffs
+- When conflicts exist, the banner opens a side-by-side window to take ours or theirs for each whole file and auto-stage it; you can also stage all, continue, or abort
 - "Discard changes" reverts that file in the working tree after confirmation
 - Enter a commit message at the bottom and click Commit; Commit and push also pushes the current branch
 
@@ -63,14 +64,15 @@ Commit name and email are configured under Settings → Commit identity. If empt
 
 - The left column lists the latest 300 commits
 - The right pane shows details, author, time, parents, and changed files
-- Click a changed file to view its diff against the parent
+- Click a changed file to view its diff against the parent; File history lists only commits that touched that path
 - Use Cherry-pick to apply a commit to the current branch; resolve conflicts on the Changes page, then commit
 
 ## Branches
 
 - Local branches show the current branch and upstream
 - Double-click a local branch to check it out; double-click a remote branch to create a local tracking branch
-- New branch, delete, and merge are available in the toolbar
+- New branch, delete, merge, rebase, and rename are available in the toolbar
+- Prune remotes runs `fetch --all --prune` to drop remote-tracking branches deleted on the server
 - The current branch cannot be deleted. Switching with uncommitted changes may be rejected by Git; commit or stash first
 
 ## Remotes
@@ -106,7 +108,7 @@ Configuration lives in `%APPDATA%\GitDesk\settings.json`. HTTPS tokens and SSH p
 
 **SSH failures?** Make sure Git for Windows is installed, the key path is correct, and the key is readable. GitDesk runs SSH through system Git and never writes the key into a repository.
 
-**Pull / merge conflicts?** GitDesk reports conflicts but never overwrites silently. Resolve the files on the Changes page with an external editor, then commit.
+**Pull / merge conflicts?** Check the conflicted files on the Changes page; simple cases can use the side-by-side window to take one side for the whole file, while complex ones need an external editor. Stage, then Continue, or Abort the operation.
 
 **Rebase or tag management?** Not implemented as dedicated pages. Tags appear in the history ref labels; use an external Git tool for rebase.
 

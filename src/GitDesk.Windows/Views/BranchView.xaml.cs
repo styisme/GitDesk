@@ -90,6 +90,47 @@ public partial class BranchView : UserControl
         catch (Exception ex) { Ui.ShowError(ex); }
     }
 
+    private void Rename_Click(object sender, RoutedEventArgs e)
+    {
+        if (LocalList.SelectedItem is not BranchItem item)
+        {
+            Ui.Info(Loc.T("Branch_SelectRename"));
+            return;
+        }
+
+        var dlg = new PromptWindow(Loc.T("Branch_RenameTitle"), Loc.T("Branch_RenamePrompt"), item.FriendlyName)
+        {
+            Owner = Window.GetWindow(this)
+        };
+        if (dlg.ShowDialog() != true) return;
+
+        try
+        {
+            var name = Git.RenameBranch(item.FriendlyName, dlg.Value);
+            RefreshData();
+            Host?.UpdateShell();
+            Host?.SetStatus(Loc.F("Branch_RenameDone", name));
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
+
+    private void Prune_Click(object sender, RoutedEventArgs e)
+    {
+        if (!GitEnvironment.IsAvailable)
+        {
+            Ui.Info(Loc.T("Branch_PruneNoGit"));
+            return;
+        }
+
+        _ = Host?.RunBackgroundAsync(Loc.T("Branch_PruneBusy"),
+            () => Git.PruneRemotes(),
+            () =>
+            {
+                RefreshData();
+                Host?.UpdateShell();
+            });
+    }
+
     private void Merge_Click(object sender, RoutedEventArgs e)
     {
         if (LocalList.SelectedItem is not BranchItem item)

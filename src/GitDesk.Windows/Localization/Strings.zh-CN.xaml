@@ -41,6 +41,8 @@
   <sys:String x:Key="Main_NotRepoInit">“{0}” 不是一个 Git 仓库，是否在此初始化一个新仓库？</sys:String>
   <sys:String x:Key="Main_InitializeTitle">选择要初始化的目录</sys:String>
   <sys:String x:Key="Main_Opened">已打开 {0}</sys:String>
+  <sys:String x:Key="Main_AutoFetching">正在自动 fetch {0}…</sys:String>
+  <sys:String x:Key="Main_AutoFetchDone">已自动更新 {0} 的远程分支</sys:String>
   <sys:String x:Key="Main_Initialized">已初始化 {0}</sys:String>
   <sys:String x:Key="Main_Cloned">已克隆 {0}</sys:String>
   <sys:String x:Key="Main_Closed">已关闭仓库</sys:String>
@@ -301,6 +303,9 @@
   <sys:String x:Key="Git_RootCommit">（根提交）</sys:String>
   <sys:String x:Key="Git_BranchNameRequired">分支名不能为空</sys:String>
   <sys:String x:Key="Git_BranchExists">分支已存在：{0}</sys:String>
+  <sys:String x:Key="Git_RenameBranchFailed">重命名分支失败：{0}</sys:String>
+  <sys:String x:Key="Git_PruneDone">已 fetch 所有远程并清理失效的远程跟踪分支。</sys:String>
+  <sys:String x:Key="Git_PruneFailed">清理远程分支失败：{0}</sys:String>
   <sys:String x:Key="Git_NoCommitBranch">当前分支还没有提交，无法创建新分支</sys:String>
   <sys:String x:Key="Git_CreateBranchFailed">创建分支失败：{0}</sys:String>
   <sys:String x:Key="Git_BranchNotFound">找不到分支：{0}</sys:String>
@@ -365,6 +370,16 @@
 
   <sys:String x:Key="Diff_Empty">（没有可显示的差异）</sys:String>
   <sys:String x:Key="Diff_TooLong">… 差异过长，仅显示前 {0} 行（共 {1} 行）</sys:String>
+  <sys:String x:Key="Diff_WindowTitle">差异查看</sys:String>
+  <sys:String x:Key="Diff_IgnoreWhitespace">忽略空白</sys:String>
+  <sys:String x:Key="Diff_ShowSide">并排视图</sys:String>
+  <sys:String x:Key="Diff_ShowUnified">统一视图</sys:String>
+  <sys:String x:Key="Diff_OldVersion">旧版本</sys:String>
+  <sys:String x:Key="Diff_NewVersion">新版本</sys:String>
+  <sys:String x:Key="Diff_ImageEmpty">（这个版本没有图片）</sys:String>
+  <sys:String x:Key="Diff_Enhance">并排 / 图片</sys:String>
+  <sys:String x:Key="Diff_NoFile">先选择一个文件。</sys:String>
+  <sys:String x:Key="Diff_CommitSubtitle">提交 {0}</sys:String>
 
   <sys:String x:Key="GitEnv_NotFound">未检测到 Git</sys:String>
   <sys:String x:Key="GitEnv_NoCommand">未检测到 Git 命令</sys:String>
@@ -468,6 +483,11 @@
   <sys:String x:Key="Log_LoadMore">加载更多</sys:String>
   <sys:String x:Key="Log_LoadedCount">已加载 {0} 条</sys:String>
   <sys:String x:Key="Log_SelectCommitFirst">先在左侧选择一条提交。</sys:String>
+  <sys:String x:Key="Log_FileHistory">文件历史</sys:String>
+  <sys:String x:Key="Log_FileHistoryTitle">文件历史</sys:String>
+  <sys:String x:Key="Log_FileHistorySubtitle">只显示修改过 {0} 的提交，双击可回到历史页。</sys:String>
+  <sys:String x:Key="Log_FileHistoryEmpty">这个文件还没有提交记录。</sys:String>
+  <sys:String x:Key="Log_FileHistoryOpen">查看提交</sys:String>
 
   <sys:String x:Key="Branch_DeleteRemote">删除远程分支</sys:String>
   <sys:String x:Key="Branch_SetUpstream">设为上游</sys:String>
@@ -477,6 +497,14 @@
   <sys:String x:Key="Branch_DeleteRemoteBusy">正在删除远程分支 {0}…</sys:String>  <sys:String x:Key="Branch_SelectLocalForUpstream">先在上方选择本地分支，再在下方选择远程分支。</sys:String>
   <sys:String x:Key="Branch_UpstreamConfirm">把 {0} 的上游设为 {1}？</sys:String>
   <sys:String x:Key="Branch_UpstreamSet">已设置上游 {0}</sys:String>
+  <sys:String x:Key="Branch_Rename">重命名</sys:String>
+  <sys:String x:Key="Branch_Prune">清理远程</sys:String>
+  <sys:String x:Key="Branch_RenameTitle">重命名分支</sys:String>
+  <sys:String x:Key="Branch_RenamePrompt">新的分支名</sys:String>
+  <sys:String x:Key="Branch_RenameDone">分支已重命名为 {0}</sys:String>
+  <sys:String x:Key="Branch_SelectRename">先在上方选择要重命名的本地分支。</sys:String>
+  <sys:String x:Key="Branch_PruneBusy">正在 fetch 并清理远程分支…</sys:String>
+  <sys:String x:Key="Branch_PruneNoGit">清理远程分支需要 Git for Windows，请先在“设置”里安装 Git。</sys:String>
 
   <sys:String x:Key="Git_OpMerge">合并</sys:String>
   <sys:String x:Key="Git_OpCherryPick">拣选</sys:String>
@@ -492,7 +520,27 @@
   <sys:String x:Key="Status_ConflictContinue">继续</sys:String>
   <sys:String x:Key="Status_ConflictContinueBusy">正在继续{0}…</sys:String>
   <sys:String x:Key="Status_ConflictNoGit">需要 Git for Windows 才能继续操作</sys:String>
+  <sys:String x:Key="Status_ConflictMergeView">双栏合并</sys:String>
+  <sys:String x:Key="Conflict_Title">冲突文件</sys:String>
+  <sys:String x:Key="Conflict_Subtitle">逐文件选择采用“我的”或“对方”版本；解决后自动暂存，冲突清零后即可继续操作。</sys:String>
+  <sys:String x:Key="Conflict_Ours">我的版本</sys:String>
+  <sys:String x:Key="Conflict_Theirs">对方版本</sys:String>
+  <sys:String x:Key="Conflict_UseOurs">采用我的版本</sys:String>
+  <sys:String x:Key="Conflict_UseTheirs">采用对方版本</sys:String>
+  <sys:String x:Key="Conflict_ResolvedFile">已解决 {0}（采用{1}）</sys:String>
+  <sys:String x:Key="Conflict_SideMissing">这一侧没有文件；选择它会删除该文件。</sys:String>
+  <sys:String x:Key="Conflict_SideAbsent">此侧无文件</sys:String>
+  <sys:String x:Key="Conflict_BinaryPlaceholder">（二进制文件，无法预览）</sys:String>
+  <sys:String x:Key="Conflict_BinaryHint">该文件是二进制，只能整文件选用一侧。</sys:String>
+  <sys:String x:Key="Conflict_SelectFirst">先在左边选择一个冲突文件。</sys:String>
+  <sys:String x:Key="Conflict_Empty">没有未解决的冲突。</sys:String>
+  <sys:String x:Key="Conflict_Count">冲突文件 {0} 个</sys:String>
+  <sys:String x:Key="Git_ConflictWriteFailed">写入冲突文件失败：{0}</sys:String>
   <sys:String x:Key="Status_ConflictContinueDone">已继续{0}</sys:String>
+  <sys:String x:Key="Status_ConflictAbort">中止</sys:String>
+  <sys:String x:Key="Status_AbortConfirm">中止{0}并恢复到操作前？未提交的冲突修改会丢失。</sys:String>
+  <sys:String x:Key="Status_AbortBusy">正在中止{0}…</sys:String>
+  <sys:String x:Key="Git_AbortDone">已中止当前操作，仓库已恢复。</sys:String>
 
   <sys:String x:Key="Git_NoHunks">这个文件没有可分块的文本改动</sys:String>
   <sys:String x:Key="Git_HunkStaged">已暂存第 {0} 块</sys:String>
@@ -552,6 +600,8 @@
   <sys:String x:Key="Settings_PullRebase">变基（rebase）</sys:String>
   <sys:String x:Key="Settings_PullFfOnly">仅快进（ff-only）</sys:String>
   <sys:String x:Key="Settings_PullHint">拉取遇到分叉历史时的处理方式；rebase 会改写本地提交。</sys:String>
+  <sys:String x:Key="Settings_AutoFetch">打开仓库时自动 fetch</sys:String>
+  <sys:String x:Key="Settings_AutoFetchHint">在后台静默更新远程跟踪分支，不会改动工作区；有远程仓库时才生效。</sys:String>
 
   <sys:String x:Key="Settings_Theme">主题</sys:String>
   <sys:String x:Key="Settings_ThemeLight">浅色</sys:String>

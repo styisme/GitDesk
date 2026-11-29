@@ -67,6 +67,11 @@ public static class SelfTest
             var branch = sw.Checkout("feature");
             log.AppendLine($"branch   checkout -> {branch}");
 
+            sw.CreateBranch("rename-me");
+            sw.Checkout("rename-me");
+            log.AppendLine($"rename   {sw.RenameBranch("rename-me", "renamed-me")}");
+            sw.Checkout("feature");
+
             // 冲突闭环：两个分支改同一行，合并后标记已解决并用系统 git 继续
             sw.CreateBranch("conflict-a");
             sw.Checkout("conflict-a");
@@ -85,8 +90,14 @@ public static class SelfTest
             log.AppendLine($"operation active={operation.Active} kind={operation.Kind} conflicts={operation.Conflicts}");
             var conflictPaths = sw.ConflictPaths();
             log.AppendLine($"conflicts {string.Join(",", conflictPaths)}");
-            File.WriteAllText(Path.Combine(temp, "hello.txt"), "resolved\n");
-            log.AppendLine($"resolve  {sw.MarkResolved(conflictPaths)}");
+            var conflictViews = sw.Conflicts();
+            if (conflictViews.Count > 0)
+            {
+                var first = conflictViews[0];
+                log.AppendLine($"conflict-view path={first.Path} ours={first.OursText.Replace("\r", "").Replace("\n", "|")} theirs={first.TheirsText.Replace("\r", "").Replace("\n", "|")} binary={first.IsBinary}");
+            }
+            log.AppendLine($"resolve-ours {sw.ResolveConflictWholeFile("hello.txt", true)}");
+            log.AppendLine($"conflict-after {sw.ConflictPaths().Count}");
             if (GitEnvironment.IsAvailable)
             {
                 log.AppendLine($"continue {sw.ContinueOperation()}");

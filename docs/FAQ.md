@@ -28,7 +28,7 @@ Windows 11 不允许安装程序静默固定任务栏。打开开始菜单，右
 
 ### 6. pull / merge / cherry-pick 冲突了怎么办？
 
-变更页会显示冲突横幅和冲突文件。用编辑器解决文件内容后，点“暂存全部冲突文件”或逐个暂存，再点“继续”完成 merge / cherry-pick / revert。GitDesk 没有内置三方合并编辑器，复杂冲突建议先用外部工具处理。
+变更页会显示冲突横幅和冲突文件。简单冲突可直接打开“双栏合并”，逐文件整文件采用“我的”或“对方”并自动暂存；复杂冲突用编辑器解决文件内容后，点“暂存全部冲突文件”或逐个暂存，再点“继续”完成 merge / cherry-pick / revert，也可以点“中止”放弃本次操作。双栏视图不是逐行合并编辑器，复杂冲突建议先用外部工具处理。
 
 ### 7. 设置和 Token 存在哪里？会上传吗？
 
@@ -76,7 +76,7 @@ GitDesk checks for system Git on first launch. Use “Install Git automatically�
 
 ### 6. How do I resolve a pull / merge / cherry-pick conflict?
 
-The Changes page shows a conflict banner and conflicted files. Resolve the file contents in an editor, then stage all conflict files or stage them individually, and click Continue to finish the merge / cherry-pick / revert. GitDesk has no built-in three-way merge editor; use an external tool for complex conflicts.
+The Changes page shows a conflict banner and conflicted files. For simple cases, open Merge view and take ours or theirs for each whole file; it is staged automatically. For complex cases, resolve the contents in an editor, stage all or one by one, then click Continue. You can also Abort the operation. The side-by-side view is not a line-level merge editor; use an external tool for complex conflicts.
 
 ### 7. Where are settings and tokens stored? Are they uploaded?
 

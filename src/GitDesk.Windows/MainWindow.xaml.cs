@@ -200,6 +200,12 @@ public partial class MainWindow : Window
         Git.Open(path);
         SetStatus(Loc.F("Main_Opened", Git.RepoPath));
         UpdateShell();
+
+        if (AppSettings.Current.AutoFetchOnOpen && Git.DefaultRemoteName() is { } remote)
+        {
+            _ = RunBackgroundAsync(Loc.F("Main_AutoFetching", remote),
+                () => { Git.Fetch(remote); return Loc.F("Main_AutoFetchDone", remote); });
+        }
     }
 
     /// <summary>供离屏渲染/脚本调用：切到指定页面。</summary>

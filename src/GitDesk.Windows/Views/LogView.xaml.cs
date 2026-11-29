@@ -9,6 +9,7 @@ public partial class LogView : UserControl
 {
     private List<CommitItem> _all = new();
     private CommitDetail? _detail;
+    private FileChange? _patchFile;
     private string _currentSha = "";
     private bool _loading;
     private int _take = 300;
@@ -77,6 +78,9 @@ public partial class LogView : UserControl
     {
         _detail = null;
         _currentSha = "";
+        _patchFile = null;
+        EnhancePatchButton.IsEnabled = false;
+        FileHistoryButton.IsEnabled = false;
         CherryPickButton.IsEnabled = false;
         TagButton.IsEnabled = false;
         RevertButton.IsEnabled = false;
@@ -145,12 +149,47 @@ public partial class LogView : UserControl
 
     private void FilesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (FilesList.SelectedItem is not FileChange file) return;
+        if (FilesList.SelectedItem is not FileChange file)
+        {
+            _patchFile = null;
+            EnhancePatchButton.IsEnabled = false;
+            FileHistoryButton.IsEnabled = false;
+            return;
+        }
+        _patchFile = file;
+        EnhancePatchButton.IsEnabled = true;
+        FileHistoryButton.IsEnabled = true;
         var hasPatch = !string.IsNullOrWhiteSpace(file.Patch);
         DiffRenderer.Fill(PatchBox, hasPatch ? file.Patch : Loc.T("Log_NoPatch"));
         TogglePatchHint(!hasPatch);
         PatchBox.ScrollToHome();
         Anim.FadeIn(PatchBox, 170);
+    }
+
+    private void FileHistory_Click(object sender, RoutedEventArgs e)
+    {
+        if (_patchFile is null) return;
+        new FileHistoryWindow(_patchFile.Path) { Owner = Window.GetWindow(this) }.ShowDialog();
+    }
+
+    private void EnhancePatch_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detail is null || _patchFile is null)
+        {
+            Ui.Info(Loc.T("Diff_NoFile"));
+            return;
+        }
+
+        var file = _patchFile;
+        var sha = _detail.Sha;
+        var oldImage = GitService.IsImagePath(file.Path) ? Git.ParentBytes(sha, file.Path) : null;
+        var newImage = GitService.IsImagePath(file.Path) ? Git.CommitBytes(sha, file.Path) : null;
+        var window = new DiffWindow(file.Path, Loc.F("Diff_CommitSubtitle", sha[..8]),
+            ignore => Git.DiffForCommit(sha, file.Path, ignore), oldImage, newImage)
+        {
+            Owner = Window.GetWindow(this)
+        };
+        window.ShowDialog();
     }
 
     private void CherryPick_Click(object sender, RoutedEventArgs e)

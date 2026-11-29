@@ -18,6 +18,8 @@ public partial class StatusView : UserControl
     private List<ChangeItem> _staged = new();
     private List<ChangeItem> _unstaged = new();
     private bool _suppressDiffLoad;
+    private ChangeItem? _diffItem;
+    private bool _diffStaged;
 
     public void RefreshData()
     {
@@ -35,6 +37,8 @@ public partial class StatusView : UserControl
             StageConflictsButton.IsEnabled = operation.Conflicts > 0;
             ContinueButton.IsEnabled = GitEnvironment.IsAvailable;
             ContinueButton.ToolTip = GitEnvironment.IsAvailable ? null : Loc.T("Status_ConflictNoGit");
+            AbortButton.IsEnabled = GitEnvironment.IsAvailable;
+            AbortButton.ToolTip = GitEnvironment.IsAvailable ? null : Loc.T("Status_ConflictNoGit");
         }
 
         StagedList.ItemsSource = _staged;
@@ -53,6 +57,9 @@ public partial class StatusView : UserControl
         DiffHint.Visibility = Visibility.Visible;
         DiffHeader.Text = Loc.T("Status_DiffTitle");
         DiffRenderer.Fill(DiffBox, "", emptyText: "");
+        _diffItem = null;
+        _diffStaged = false;
+        EnhanceDiffButton.IsEnabled = false;
         if (AmendButton is not null) AmendButton.IsEnabled = Git.HasHead;
     }
 
@@ -63,14 +70,55 @@ public partial class StatusView : UserControl
             DiffRenderer.Fill(DiffBox, "", emptyText: "");
             DiffHint.Visibility = Visibility.Visible;
             DiffHeader.Text = Loc.T("Status_DiffTitle");
+            _diffItem = null;
+            EnhanceDiffButton.IsEnabled = false;
             return;
         }
         DiffHint.Visibility = Visibility.Collapsed;
+        _diffItem = item;
+        _diffStaged = staged;
+        EnhanceDiffButton.IsEnabled = true;
         var suffix = staged ? Loc.T("Status_StagedSuffix") : Loc.T("Status_WorkSuffix");
         DiffHeader.Text = $"{item.Path}  ({item.StatusLabel}{suffix})";
         DiffRenderer.Fill(DiffBox, Git.DiffForPath(item.Path, staged, item.Untracked));
         DiffBox.ScrollToHome();
         Anim.FadeIn(DiffBox, 170);
+    }
+
+    private void EnhanceDiff_Click(object sender, RoutedEventArgs e)
+    {
+        if (_diffItem is null)
+        {
+            Ui.Info(Loc.T("Diff_NoFile"));
+            return;
+        }
+
+        var item = _diffItem;
+        var staged = _diffStaged;
+        byte[]? oldImage = null;
+        byte[]? newImage = null;
+        if (GitService.IsImagePath(item.Path))
+        {
+            if (staged)
+            {
+                oldImage = Git.HeadBytes(item.Path);
+                newImage = Git.IndexBytes(item.Path);
+            }
+            else
+            {
+                oldImage = item.Untracked ? null : Git.IndexBytes(item.Path);
+                newImage = Git.WorktreeBytes(item.Path);
+            }
+        }
+
+        var suffix = staged ? Loc.T("Status_StagedSuffix") : Loc.T("Status_WorkSuffix");
+        var window = new DiffWindow(item.Path, $"{item.StatusLabel}{suffix}",
+            ignore => Git.DiffForPath(item.Path, staged, item.Untracked, ignore),
+            oldImage, newImage)
+        {
+            Owner = Window.GetWindow(this)
+        };
+        window.ShowDialog();
     }
 
     private void StagedList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -215,6 +263,23 @@ public partial class StatusView : UserControl
         catch (Exception ex) { Ui.ShowError(ex); }
     }
 
+    private void MergeView_Click(object sender, RoutedEventArgs e)
+    {
+        if (Git.ConflictPaths().Count == 0)
+        {
+            Ui.Info(Loc.T("Conflict_Empty"));
+            return;
+        }
+
+        var window = new ConflictWindow { Owner = Window.GetWindow(this) };
+        window.ShowDialog();
+        if (window.Changed)
+        {
+            RefreshData();
+            Host?.UpdateShell();
+        }
+    }
+
     private void Continue_Click(object sender, RoutedEventArgs e)
     {
         if (!GitEnvironment.IsAvailable)
@@ -240,8 +305,33 @@ public partial class StatusView : UserControl
             });
     }
 
-    private void Amend_Click(object sender, RoutedEventArgs e)
+    private void Abort_Click(object sender, RoutedEventArgs e)
     {
+        if (!GitEnvironment.IsAvailable)
+        {
+            Ui.Info(Loc.T("Status_ConflictNoGit"));
+            return;
+        }
+
+        var operation = Git.Operation();
+        if (!operation.Active)
+        {
+            Ui.Info(Loc.T("Git_NoOperation"));
+            return;
+        }
+        if (!Ui.Confirm(Loc.F("Status_AbortConfirm", operation.Label))) return;
+
+        _ = Host?.RunBackgroundAsync(Loc.F("Status_AbortBusy", operation.Label),
+            () => Git.AbortOperation(),
+            () =>
+            {
+                RefreshData();
+                Host?.UpdateShell();
+                Host?.SetStatus(Loc.T("Git_AbortDone"));
+            });
+    }
+
+    private void Amend_Click(object sender, RoutedEventArgs e)    {
         if (!Git.HasHead)
         {
             Ui.Info(Loc.T("Status_AmendNoHead"));

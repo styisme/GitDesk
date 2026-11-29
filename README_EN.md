@@ -35,11 +35,15 @@ Current version: **0.4.0**, with a Windows installer published. See [CHANGELOG.m
 
 - Open a local repository, initialize one, or clone with progress
 - Changes page with staged / unstaged columns, double-click staging, line-level diff, discard changes; stage by hunk or by line
-- Commit and commit-and-push; configurable author name and email
-- History, commit details, per-file patch against the parent, cherry-pick
-- Branches: create, checkout, delete, merge; remote branches create local tracking branches
+- Enhanced diff: side-by-side / unified views, ignore whitespace, synchronized scrolling, word-level highlights; image diffs show both versions
+- Conflict handling: the banner lists conflicts; a side-by-side window resolves each file by taking ours or theirs and auto-stages it, and you can stage all, continue, or abort merge / cherry-pick / revert / rebase
+- Commit and commit-and-push; amend, soft reset, revert, reflog; configurable author name and email
+- History, commit details, per-file patch against the parent, cherry-pick; 300 commits by default with load-more, search by message / author, single-file history and blame
+- Branches: create, checkout, rename, delete, merge, rebase; remote branches create local tracking branches; delete remote branches, set upstream, prune stale remote-tracking branches
+- Stash and tags: create / apply / pop / drop stash, create / delete / push tags
 - Remotes: add / remove, fetch, pull, push, ahead / behind counts
-- Multi-repository manager: add, scan, batch fetch + pull, remove from list, delete local repository; open one repository in a new window
+- Multi-repository manager: add, scan, batch fetch + pull, remove from list, delete local repository; each row shows branch / ahead-behind / change count and can open in a new window
+- Auto fetch: an option to fetch in the background when opening a repository, updating remote-tracking branches without touching the worktree
 - Themes: light / dark / high contrast / follow system, applied instantly from Settings
 - Command palette and shortcuts: `Ctrl+K` to search and run commands, `Ctrl+O` to open, `Ctrl+R`/F5 to refresh, `Alt+1..4` to switch pages
 - Update check: "Check for updates" in the palette reads GitHub Releases and can download and launch the installer
@@ -145,7 +149,7 @@ The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults
 ## Known limitations
 
 1. **SSH**: LibGit2Sharp 0.32 has no SSH key credential; `git@` / `ssh://` URLs use system Git with `GIT_SSH_COMMAND` and `GIT_TERMINAL_PROMPT=0`. HTTPS uses libgit2.
-2. **Conflicts**: the Changes page lists conflicted files, marks them resolved, and continues merge / cherry-pick / revert; there is no built-in three-way merge editor, so complex conflicts still need an external tool.
+2. **Conflicts**: the Changes page lists conflicted files and opens a side-by-side view where you take ours or theirs for the whole file and auto-stage it; you can also stage all, continue, or abort merge / cherry-pick / revert / rebase. It is not a line-level merge editor, so complex conflicts still need an external tool.
 3. **Rebase**: libgit2 has no matching API, so Branches → "Rebase onto selection" shells out to system `git rebase`; conflicts stop on the Changes page and resume with Continue.
 4. **Large repositories**: History loads 300 commits by default with a Load more button; search filters only the loaded commits, not the whole repository.
 5. **Tags**: a dedicated tag dialog can create lightweight/annotated tags, delete local tags, and push a selected tag to the remote.
