@@ -28,6 +28,12 @@ public partial class SettingsWindow : Window
                 CloseBehaviorBox.SelectedItem = item;
         if (CloseBehaviorBox.SelectedItem is null) CloseBehaviorBox.SelectedIndex = 0;
 
+        var pull = PullStrategies.Normalize(s.PullStrategy);
+        foreach (var item in PullStrategyBox.Items.OfType<ComboBoxItem>())
+            if (string.Equals(item.Tag as string, pull, StringComparison.OrdinalIgnoreCase))
+                PullStrategyBox.SelectedItem = item;
+        if (PullStrategyBox.SelectedItem is null) PullStrategyBox.SelectedIndex = 0;
+
         NameBox.Text = s.AuthorName;
         EmailBox.Text = s.AuthorEmail;
         UserBox.Text = s.Username;
@@ -95,6 +101,7 @@ public partial class SettingsWindow : Window
         s.SshPrivateKeyPath = SshKeyBox.Text.Trim();
         s.SshPublicKeyPath = SshPubBox.Text.Trim();
         s.SshPassphrase = SshPassBox.Password;
+        s.PullStrategy = (PullStrategyBox.SelectedItem as ComboBoxItem)?.Tag as string ?? PullStrategies.Merge;
         var language = (LanguageBox.SelectedItem as ComboBoxItem)?.Tag as string ?? Loc.Auto;
         var languageChanged = !string.Equals(s.Language, language, StringComparison.OrdinalIgnoreCase);
         s.Language = language;

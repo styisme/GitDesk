@@ -142,10 +142,11 @@ The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults
 
 1. **SSH**: LibGit2Sharp 0.32 has no SSH key credential; `git@` / `ssh://` URLs use system Git with `GIT_SSH_COMMAND` and `GIT_TERMINAL_PROMPT=0`. HTTPS uses libgit2.
 2. **Conflicts**: the Changes page lists conflicted files, marks them resolved, and continues merge / cherry-pick / revert; there is no built-in three-way merge editor, so complex conflicts still need an external tool.
-3. **Rebase**: not implemented because libgit2 has no matching API.
+3. **Rebase**: libgit2 has no matching API, so Branches → "Rebase onto selection" shells out to system `git rebase`; conflicts stop on the Changes page and resume with Continue.
 4. **Large repositories**: History loads 300 commits by default with a Load more button; search filters only the loaded commits, not the whole repository.
-5. **Tags**: a dedicated tag dialog can create lightweight/annotated tags and delete local tags; pushing tags still needs the remote page or command line.
+5. **Tags**: a dedicated tag dialog can create lightweight/annotated tags, delete local tags, and push a selected tag to the remote.
 6. **Hunk staging**: unstaged files can be staged hunk by hunk (select the file on Changes → "Stage hunks"), writing only the index; it requires system Git and does not yet support line-level or per-hunk unstaging.
+7. **Pull strategy**: merge / rebase / ff-only in Settings; rebase and SSH remotes use system Git.
 
 ## FAQ
 

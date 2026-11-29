@@ -139,6 +139,35 @@ public static class SnapshotMode
                     Capture(hunks, Path.Combine(outDir, "12-hunks.png"));
                     hunks.Close();
                 }
+
+                var reflog = new Views.ReflogWindow
+                {
+                    WindowStartupLocation = WindowStartupLocation.Manual,
+                    Left = -4000,
+                    Top = -4000,
+                    ShowInTaskbar = false
+                };
+                reflog.Show();
+                await Task.Delay(250);
+                Capture(reflog, Path.Combine(outDir, "13-reflog.png"));
+                reflog.Close();
+
+                var blamePath = GitService.Current.Status().Staged.FirstOrDefault()?.Path
+                                ?? unstaged?.Path;
+                if (blamePath is not null)
+                {
+                    var blame = new Views.BlameWindow(blamePath)
+                    {
+                        WindowStartupLocation = WindowStartupLocation.Manual,
+                        Left = -4000,
+                        Top = -4000,
+                        ShowInTaskbar = false
+                    };
+                    blame.Show();
+                    await Task.Delay(250);
+                    Capture(blame, Path.Combine(outDir, "14-blame.png"));
+                    blame.Close();
+                }
             }
 
             // 没有 Git 时的安装引导（用 GITDESK_NO_GIT=1 预览/截图）

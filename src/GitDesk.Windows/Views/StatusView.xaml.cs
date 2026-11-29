@@ -155,6 +155,27 @@ public partial class StatusView : UserControl
         catch (Exception ex) { Ui.ShowError(ex); }
     }
 
+    private void Blame_Click(object sender, RoutedEventArgs e)
+    {
+        var item = UnstagedList.SelectedItem as ChangeItem ?? StagedList.SelectedItem as ChangeItem;
+        if (item is null)
+        {
+            Ui.Info(Loc.T("Status_HunkSelectFile"));
+            return;
+        }
+        if (item.Untracked)
+        {
+            Ui.Info(Loc.T("Blame_Empty"));
+            return;
+        }
+
+        try
+        {
+            new BlameWindow(item.Path) { Owner = Window.GetWindow(this) }.ShowDialog();
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
+
     private void HunkStage_Click(object sender, RoutedEventArgs e)
     {
         if (UnstagedList.SelectedItem is not ChangeItem item)

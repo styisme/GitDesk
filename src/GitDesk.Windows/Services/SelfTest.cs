@@ -126,6 +126,46 @@ public static class SelfTest
                 log.AppendLine("hunk staging skipped (system git unavailable)");
             }
 
+            if (GitEnvironment.IsAvailable)
+            {
+                var original = sw.CurrentBranchName;
+                sw.CreateBranch("rebase-side");
+                sw.Checkout("rebase-side");
+                File.WriteAllText(Path.Combine(temp, "side.txt"), "side\n");
+                sw.Stage(new[] { "side.txt" });
+                sw.Commit("rebase side");
+
+                sw.Checkout(original);
+                File.WriteAllText(Path.Combine(temp, "mainline.txt"), "main\n");
+                sw.Stage(new[] { "mainline.txt" });
+                sw.Commit("rebase main");
+                log.AppendLine($"rebase {sw.Rebase("rebase-side")}");
+                log.AppendLine($"rebase-top {sw.Log(2)[0].Summary}");
+            }
+            else
+            {
+                log.AppendLine("rebase skipped (system git unavailable)");
+            }
+
+            if (GitEnvironment.IsAvailable)
+            {
+                var headBefore = sw.Log(1)[0].Sha;
+                File.WriteAllText(Path.Combine(temp, "reset.txt"), "soft reset\n");
+                sw.Stage(new[] { "reset.txt" });
+                sw.Commit("reset test");
+                log.AppendLine($"reset-soft {sw.ResetSoft(headBefore)}");
+                log.AppendLine($"reset-head match={sw.Log(1)[0].Sha == headBefore} staged={sw.Status().Staged.Count}");
+
+                var reflog = sw.Reflog(10);
+                log.AppendLine($"reflog count={reflog.Count} top={reflog.FirstOrDefault()?.Message}");
+                var blame = sw.Blame("hello.txt");
+                log.AppendLine($"blame lines={blame.Count} first={blame.FirstOrDefault()?.ShortSha}/{blame.FirstOrDefault()?.Author}");
+            }
+            else
+            {
+                log.AppendLine("reset/reflog/blame skipped (system git unavailable)");
+            }
+
             sw.Close();
 
             if (!string.IsNullOrWhiteSpace(externalRepo) && Directory.Exists(externalRepo))

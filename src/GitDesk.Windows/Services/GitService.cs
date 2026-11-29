@@ -42,6 +42,12 @@ public sealed record DiffHunk(int Index, string Header, string Body, int Added, 
     public string Preview => Header + "\n" + Body;
 }
 
+/// <summary>reflog 中的一条 HEAD 移动记录。</summary>
+public sealed record ReflogItem(string Sha, string ShortSha, string Message, string When);
+
+/// <summary>blame 结果中的一行。</summary>
+public sealed record BlameLine(int Line, string Sha, string ShortSha, string Author, string When, string Text);
+
 /// <summary>仓库顶部的状态栏快照。</summary>
 public sealed record RepoSnapshot(string Path, string Branch, int Ahead, int Behind, bool Detached, bool HasUpstream);
 
@@ -523,6 +529,28 @@ public sealed class GitService
         catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_TagDeleteFailed", ex.Message), ex); }
     }
 
+    /// <summary>把本地标签推到远程；SSH 远程交给系统 git。</summary>
+    public string PushTag(string name)
+    {
+        if (Repo.Tags[name] is null) throw new GitException(Loc.F("Git_TagNotFound", name));
+        var remote = Repo.Head.TrackedBranch?.RemoteName
+                     ?? Repo.Network.Remotes["origin"]?.Name
+                     ?? Repo.Network.Remotes.FirstOrDefault()?.Name;
+        if (remote is null) throw new GitException(Loc.T("Git_NoRemote"));
+
+        try
+        {
+            var refspec = $"refs/tags/{name}:refs/tags/{name}";
+            if (GitCli.LooksSsh(Repo.Network.Remotes[remote]!.Url))
+                GitCli.Run(RepoPath, new[] { "push", remote, refspec });
+            else
+                Repo.Network.Push(Repo.Network.Remotes[remote], refspec,
+                    new PushOptions { CredentialsProvider = CredentialFactory.Provider() });
+            return Loc.F("Git_TagPushed", name, remote);
+        }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_TagPushFailed", ex.Message), ex); }
+    }
+
     /// <summary>当前 merge / cherry-pick / revert 等中间状态，供变更页显示“继续”横幅。</summary>
     public OperationState Operation()
     {
@@ -598,6 +626,97 @@ public sealed class GitService
     }
 
     // ── 历史 ───────────────────────────────────────────────
+
+    /// <summary>软重置：只移动 HEAD，暂存区和工作区都不动，改动会留在“已暂存”。</summary>
+    public string ResetSoft(string sha)
+    {
+        var commit = Repo.Lookup<Commit>(sha) ?? throw new GitException(Loc.T("Git_CommitNotFound"));
+        try
+        {
+            Repo.Reset(ResetMode.Soft, commit);
+            return Loc.F("Git_ResetSoftDone", commit.Sha[..Math.Min(8, commit.Sha.Length)]);
+        }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_ResetFailed", ex.Message), ex); }
+    }
+
+    /// <summary>读取 .git/logs/HEAD，按时间倒序返回最近 HEAD 移动记录。</summary>
+    public List<ReflogItem> Reflog(int take = 100)
+    {
+        var list = new List<ReflogItem>();
+        var path = Path.Combine(Repo.Info.Path, "logs", "HEAD");
+        if (!File.Exists(path)) return list;
+
+        var regex = new System.Text.RegularExpressions.Regex(
+            @"^(?<old>[0-9a-f]{40}) (?<new>[0-9a-f]{40}) (?<rest>.*) (?<ts>\d+) (?<tz>[+-]\d{4})$");
+        foreach (var line in File.ReadAllLines(path).Reverse())
+        {
+            var tab = line.IndexOf('\t');
+            if (tab < 0) continue;
+            var left = line[..tab];
+            var message = line[(tab + 1)..].Trim();
+            var m = regex.Match(left);
+            if (!m.Success) continue;
+
+            var sha = m.Groups["new"].Value;
+            if (sha.All(c => c == '0')) continue; // 初始 HEAD 指向全零
+            var when = DateTimeOffset.FromUnixTimeSeconds(long.Parse(m.Groups["ts"].Value))
+                .ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+            list.Add(new ReflogItem(sha, sha[..8], message, when));
+            if (list.Count >= take) break;
+        }
+        return list;
+    }
+
+    /// <summary>逐行作者：文件名相对仓库根目录。</summary>
+    public List<BlameLine> Blame(string path)
+    {
+        var fullPath = Path.Combine(RepoPath ?? "", path.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(fullPath)) throw new GitException(Loc.F("Git_FileNotFound", path));
+
+        var lines = File.ReadAllLines(fullPath);
+        var result = new List<BlameLine>();
+        try
+        {
+            foreach (var hunk in Repo.Blame(path))
+            {
+                var commit = hunk.FinalCommit;
+                if (commit is null) continue;
+                var author = hunk.FinalSignature?.Name ?? commit.Author.Name;
+                var when = commit.Author.When.ToLocalTime().ToString("yyyy-MM-dd");
+                var start = hunk.FinalStartLineNumber; // LibGit2Sharp 返回 0 基行号
+                for (var i = 0; i < hunk.LineCount; i++)
+                {
+                    var index = start + i;
+                    if (index < 0 || index >= lines.Length) continue;
+                    result.Add(new BlameLine(index + 1, commit.Sha, commit.Sha[..8], author, when, lines[index]));
+                }
+            }
+        }
+        catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_BlameFailed", ex.Message), ex); }
+
+        return result.OrderBy(l => l.Line).ToList();
+    }
+
+    /// <summary>把当前分支变基到某个提交/分支；libgit2 没有 rebase API，走系统 git。</summary>
+    public string Rebase(string onto)
+    {
+        if (string.IsNullOrWhiteSpace(onto)) throw new GitException(Loc.T("Git_RebaseTargetRequired"));
+        if (ConflictPaths().Count > 0) throw new GitException(Loc.T("Git_ConflictsRemaining"));
+
+        try
+        {
+            GitCli.Run(RepoPath, new[] { "rebase", onto }, line => { });
+            return Loc.F("Git_RebaseDone", onto);
+        }
+        catch (GitException)
+        {
+            // rebase 冲突时 git 会停下来保留中间状态，这里转成“去解决冲突”的提示
+            if (Repo.Info.CurrentOperation is CurrentOperation.Rebase
+                or CurrentOperation.RebaseInteractive or CurrentOperation.RebaseMerge)
+                return Loc.F("Git_RebasePaused", onto);
+            throw;
+        }
+    }
 
     /// <summary>当前分支可枚举的提交总数，用于判断“加载更多”是否还有内容。</summary>
     public int CommitCount() => Repo.Commits.Count();
@@ -919,13 +1038,33 @@ public sealed class GitService
         var head = Repo.Head;
         if (!head.IsTracking) throw new GitException(Loc.T("Git_PullNoUpstream"));
 
-        // SSH 远程交给系统 git，libgit2 的托管层没有 SSH 私钥凭据
+        var strategy = PullStrategies.Normalize(AppSettings.Current.PullStrategy);
         var trackingRemote = head.TrackedBranch?.RemoteName;
-        if (trackingRemote is not null && Repo.Network.Remotes[trackingRemote] is { } remote &&
-            GitCli.LooksSsh(remote.Url))
+        var isSsh = trackingRemote is not null && Repo.Network.Remotes[trackingRemote] is { } remote &&
+                    GitCli.LooksSsh(remote.Url);
+
+        // rebase 和 SSH 远程都交给系统 git：libgit2 没有 rebase 托管 API，也没有 SSH 私钥凭据
+        if (strategy == PullStrategies.Rebase || isSsh)
         {
-            GitCli.Run(RepoPath, new[] { "pull" }, line => { });
-            return Loc.T("Git_PullSystem");
+            var args = strategy switch
+            {
+                PullStrategies.Rebase => new[] { "pull", "--rebase" },
+                PullStrategies.FastForwardOnly => new[] { "pull", "--ff-only" },
+                _ => new[] { "pull" }
+            };
+
+            try
+            {
+                GitCli.Run(RepoPath, args, line => { });
+                return Loc.T("Git_PullSystem");
+            }
+            catch (GitException)
+            {
+                if (Repo.Info.CurrentOperation is CurrentOperation.Rebase
+                    or CurrentOperation.RebaseInteractive or CurrentOperation.RebaseMerge)
+                    return Loc.T("Git_RebasePausedUpstream");
+                throw;
+            }
         }
 
         var (name, email) = AppSettings.Current.EffectiveSignature();
@@ -935,7 +1074,12 @@ public sealed class GitService
             var result = Commands.Pull(Repo, new Signature(name, email, DateTimeOffset.Now), new PullOptions
             {
                 FetchOptions = new FetchOptions { CredentialsProvider = CredentialFactory.Provider(), Prune = true },
-                MergeOptions = new MergeOptions { FastForwardStrategy = FastForwardStrategy.Default }
+                MergeOptions = new MergeOptions
+                {
+                    FastForwardStrategy = strategy == PullStrategies.FastForwardOnly
+                        ? FastForwardStrategy.FastForwardOnly
+                        : FastForwardStrategy.Default
+                }
             });
             return result.Status switch
             {
@@ -945,6 +1089,10 @@ public sealed class GitService
                 MergeStatus.Conflicts => Loc.T("Git_PullConflicts"),
                 _ => result.Status.ToString()
             };
+        }
+        catch (LibGit2SharpException ex) when (strategy == PullStrategies.FastForwardOnly)
+        {
+            throw new GitException(Loc.F("Git_PullNotFastForward", ex.Message), ex);
         }
         catch (LibGit2SharpException ex) { throw new GitException(Loc.F("Git_PullFailed", ex.Message), ex); }
     }

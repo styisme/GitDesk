@@ -103,6 +103,30 @@ public partial class BranchView : UserControl
             () => { RefreshData(); Host?.UpdateShell(); });
     }
 
+    private void Rebase_Click(object sender, RoutedEventArgs e)
+    {
+        var item = LocalList.SelectedItem as BranchItem ?? RemoteList.SelectedItem as BranchItem;
+        if (item is null)
+        {
+            Ui.Info(Loc.T("Branch_RebaseNoTarget"));
+            return;
+        }
+        if (item.IsCurrent)
+        {
+            Ui.Info(Loc.T("Branch_RebaseSelf"));
+            return;
+        }
+        if (!Ui.Confirm(Loc.F("Branch_RebaseConfirm", item.FriendlyName))) return;
+
+        try
+        {
+            Host?.SetStatus(Git.Rebase(item.FriendlyName));
+            RefreshData();
+            Host?.UpdateShell();
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
+
     private void DeleteRemote_Click(object sender, RoutedEventArgs e)
     {
         if (RemoteList.SelectedItem is not BranchItem item)

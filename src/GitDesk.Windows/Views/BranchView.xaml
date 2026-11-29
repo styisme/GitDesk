@@ -17,6 +17,7 @@
             <Button Content="{DynamicResource Branch_New}" Click="CreateBranch_Click" Style="{StaticResource BaseButton}"/>
             <Button Content="{DynamicResource Branch_Checkout}" Click="Checkout_Click" Style="{StaticResource PrimaryButton}"/>
             <Button Content="{DynamicResource Branch_Merge}" Click="Merge_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Branch_Rebase}" Click="Rebase_Click" Style="{StaticResource BaseButton}"/>
             <Button Content="{DynamicResource Branch_DeleteRemote}" Click="DeleteRemote_Click" Style="{StaticResource DangerButton}"/>
             <Button Content="{DynamicResource Branch_SetUpstream}" Click="SetUpstream_Click" Style="{StaticResource BaseButton}"/>
             <Button Content="{DynamicResource Common_Delete}" Click="Delete_Click" Style="{StaticResource DangerButton}"/>

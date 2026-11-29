@@ -37,6 +37,19 @@
             </StackPanel>
         </Border>
 
+        <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource Settings_PullStrategy}" FontFamily="{StaticResource UiFontSemibold}" FontSize="13"/>
+                <ComboBox x:Name="PullStrategyBox" Width="240" HorizontalAlignment="Left" Margin="0,8,0,0">
+                    <ComboBoxItem Content="{DynamicResource Settings_PullMerge}" Tag="merge"/>
+                    <ComboBoxItem Content="{DynamicResource Settings_PullRebase}" Tag="rebase"/>
+                    <ComboBoxItem Content="{DynamicResource Settings_PullFfOnly}" Tag="ff-only"/>
+                </ComboBox>
+                <TextBlock Text="{DynamicResource Settings_PullHint}" Style="{StaticResource MutedText}"
+                           TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+
         <Border x:Name="GitMissingCard" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,16"
                 Visibility="Collapsed">
             <Grid>

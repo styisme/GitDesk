@@ -508,4 +508,45 @@
   <sys:String x:Key="Hunk_Staged">已暂存第 {0} 块</sys:String>
   <sys:String x:Key="Hunk_NoGit">需要 Git for Windows 才能逐块暂存</sys:String>
   <sys:String x:Key="Hunk_File">文件：{0}</sys:String>
+
+  <sys:String x:Key="Tag_Push">推送到远程</sys:String>
+  <sys:String x:Key="Tag_SelectFirst">先在列表里选中一个标签。</sys:String>
+  <sys:String x:Key="Git_NoRemote">当前仓库没有配置远程。</sys:String>
+  <sys:String x:Key="Git_TagPushed">已推送标签 {0} 到 {1}</sys:String>
+  <sys:String x:Key="Git_TagPushFailed">推送标签失败：{0}</sys:String>
+
+  <sys:String x:Key="Log_ResetSoft">软重置</sys:String>
+  <sys:String x:Key="Log_Reflog">reflog</sys:String>
+  <sys:String x:Key="Log_ResetConfirm">把 HEAD 软重置到 {0}？暂存区和工作区改动都会保留。</sys:String>
+  <sys:String x:Key="Git_ResetSoftDone">已软重置到 {0}</sys:String>
+  <sys:String x:Key="Git_ResetFailed">重置失败：{0}</sys:String>
+
+  <sys:String x:Key="Reflog_Title">HEAD 移动记录</sys:String>
+  <sys:String x:Key="Reflog_Subtitle">reflog 记录了提交、重置、切换分支等操作；可以软重置回任意一条记录。</sys:String>
+  <sys:String x:Key="Reflog_Empty">没有 reflog 记录。</sys:String>
+  <sys:String x:Key="Reflog_Reset">软重置到选中</sys:String>
+  <sys:String x:Key="Reflog_ResetConfirm">软重置到 {0}（{1}）？暂存区和工作区改动都会保留。</sys:String>
+
+  <sys:String x:Key="Blame_Title">逐行作者</sys:String>
+  <sys:String x:Key="Blame_File">文件：{0}</sys:String>
+  <sys:String x:Key="Blame_Empty">这个文件没有可显示的 blame 记录。</sys:String>
+  <sys:String x:Key="Blame_Button">逐行作者</sys:String>
+  <sys:String x:Key="Git_BlameFailed">读取 blame 失败：{0}</sys:String>
+  <sys:String x:Key="Git_FileNotFound">文件不存在：{0}</sys:String>
+
+  <sys:String x:Key="Branch_Rebase">变基到选中</sys:String>
+  <sys:String x:Key="Branch_RebaseConfirm">把当前分支变基到 {0}？这会改写当前分支的提交历史。</sys:String>
+  <sys:String x:Key="Branch_RebaseNoTarget">先选中一个本地或远程分支。</sys:String>
+  <sys:String x:Key="Branch_RebaseSelf">不能变基到当前分支自身。</sys:String>
+  <sys:String x:Key="Git_RebaseDone">已变基到 {0}</sys:String>
+  <sys:String x:Key="Git_RebasePaused">变基到 {0} 时遇到冲突，请解决后点“继续”。</sys:String>
+  <sys:String x:Key="Git_RebasePausedUpstream">拉取时变基遇到冲突，请解决后点“继续”。</sys:String>
+  <sys:String x:Key="Git_RebaseTargetRequired">请选择变基目标。</sys:String>
+  <sys:String x:Key="Git_PullNotFastForward">无法快进合并：{0}</sys:String>
+
+  <sys:String x:Key="Settings_PullStrategy">拉取策略</sys:String>
+  <sys:String x:Key="Settings_PullMerge">合并（merge）</sys:String>
+  <sys:String x:Key="Settings_PullRebase">变基（rebase）</sys:String>
+  <sys:String x:Key="Settings_PullFfOnly">仅快进（ff-only）</sys:String>
+  <sys:String x:Key="Settings_PullHint">拉取遇到分叉历史时的处理方式；rebase 会改写本地提交。</sys:String>
 </ResourceDictionary>

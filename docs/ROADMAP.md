@@ -7,7 +7,7 @@
 ## 当前状态
 
 - **0.4.0** 已发布：变更/历史/分支/远程、多仓库管理、Git 自动安装、中英双语、后台托盘、单实例、品牌化安装包。
-- 开发中（未发布）：储藏、标签管理、amend/revert、冲突继续、远程分支管理、历史“加载更多”、DPAPI 凭据加密、逐块暂存。
+- 开发中（未发布）：储藏、标签管理、amend/revert、冲突继续、远程分支管理、历史“加载更多”、DPAPI 凭据加密、逐块暂存、软重置/reflog、blame、rebase、拉取策略。
 - 质量门禁：Debug/Release 编译、`--selftest`、`--snapshot`、Windows CI 和 Release 工作流。
 
 ## 下一阶段候选
@@ -16,10 +16,9 @@
 
 1. **冲突处理闭环的深水区**：内置三方合并编辑器与逐块选择；当前已能标记解决并继续，但复杂冲突仍需外部工具。
 2. **逐行暂存**：hunk 级已支持，下一步细化到 line，并支持取消暂存单个 hunk。
-3. **历史后端搜索与 blame**：当前搜索只过滤已加载的提交；下一步做全库搜索和逐行作者。
-4. **rebase**：libgit2 没有直接 API，需要评估“调用系统 Git”还是等待上游能力；在方案确定前不承诺。
-5. **代码签名**：减少 SmartScreen “未知发布者”提示；需要证书和持续签名流程。
-6. **便携模式**：配置与仓库列表可选放在程序目录，方便 U 盘/多环境使用。
+3. **历史后端搜索**：当前搜索只过滤已加载的提交；下一步做全库搜索。
+4. **代码签名**：减少 SmartScreen “未知发布者”提示；需要证书和持续签名流程。
+5. **便携模式**：配置与仓库列表可选放在程序目录，方便 U 盘/多环境使用。
 
 ## 非目标
 
@@ -42,7 +41,7 @@ This is a directional list, not a delivery promise. Versions and timing will cha
 ### Current state
 
 - **0.4.0** is released: changes/history/branches/remotes, multi-repository management, automatic Git installation, Chinese/English UI, tray mode, single instance, and a branded installer.
-- In development (unreleased): stash, tag management, amend/revert, conflict continue, remote branch management, history Load more, DPAPI credential encryption, and hunk staging.
+- In development (unreleased): stash, tag management, amend/revert, conflict continue, remote branch management, history Load more, DPAPI credential encryption, hunk staging, soft reset/reflog, blame, rebase, and pull strategy.
 - Quality gates: Debug/Release builds, `--selftest`, `--snapshot`, Windows CI, and the release workflow.
 
 ### Next candidates
@@ -51,10 +50,9 @@ Ordered by priority; blocking workflow issues come first:
 
 1. **Deeper conflict workflow**: a built-in three-way merge editor and per-hunk selection. Today conflicts can be marked resolved and continued, but complex ones still need external tools.
 2. **Line staging**: hunk-level staging is in place; next is line-level selection and unstaging a single hunk.
-3. **Backend history search and blame**: search currently filters only loaded commits; next is repository-wide search and per-line authorship.
-4. **Rebase**: libgit2 has no direct API. Evaluate calling system Git versus waiting for upstream support; no promise until the approach is settled.
-5. **Code signing**: reduce the SmartScreen “unknown publisher” warning; requires a certificate and a signing pipeline.
-6. **Portable mode**: optionally keep settings and the repository list beside the executable for USB/multi-environment use.
+3. **Backend history search**: search currently filters only loaded commits; next is repository-wide search.
+4. **Code signing**: reduce the SmartScreen “unknown publisher” warning; requires a certificate and a signing pipeline.
+5. **Portable mode**: optionally keep settings and the repository list beside the executable for USB/multi-environment use.
 
 ### Non-goals
 

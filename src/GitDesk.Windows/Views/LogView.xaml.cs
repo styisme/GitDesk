@@ -80,6 +80,7 @@ public partial class LogView : UserControl
         CherryPickButton.IsEnabled = false;
         TagButton.IsEnabled = false;
         RevertButton.IsEnabled = false;
+        ResetButton.IsEnabled = false;
         MessageText.Text = "";
         MetaText.Text = "";
         FilesHeader.Text = Loc.T("Log_ChangesHeader");
@@ -94,6 +95,7 @@ public partial class LogView : UserControl
         CherryPickButton.IsEnabled = true;
         TagButton.IsEnabled = true;
         RevertButton.IsEnabled = true;
+        ResetButton.IsEnabled = true;
         try
         {
             _detail = Git.Detail(item.Sha);
@@ -187,5 +189,36 @@ public partial class LogView : UserControl
         if (!Ui.Confirm(Loc.F("Log_RevertConfirm", _detail.Sha[..8]))) return;
 
         _ = Host?.RunBackgroundAsync(Loc.T("Log_RevertBusy"), () => Git.Revert(_detail.Sha), RefreshData);
+    }
+
+    private void ResetSoft_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detail is null)
+        {
+            Ui.Info(Loc.T("Log_SelectCommitFirst"));
+            return;
+        }
+        if (!Ui.Confirm(Loc.F("Log_ResetConfirm", _detail.Sha[..8]))) return;
+
+        try
+        {
+            var shortSha = _detail.Sha[..8];
+            Git.ResetSoft(_detail.Sha);
+            RefreshData();
+            Host?.UpdateShell();
+            Host?.SetStatus(Loc.F("Git_ResetSoftDone", shortSha));
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
+
+    private void Reflog_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            new ReflogWindow { Owner = Window.GetWindow(this) }.ShowDialog();
+            RefreshData();
+            Host?.UpdateShell();
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
     }
 }

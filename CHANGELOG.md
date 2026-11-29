@@ -18,7 +18,11 @@
 - 历史分页：默认加载 300 条，新增“加载更多”
 - 凭据加密：HTTPS Token 与 SSH 口令使用 Windows DPAPI（CurrentUser）保存，旧版明文配置下次保存时自动迁移
 - 逐块暂存：未暂存文件可打开分块对话框，只把选中的 hunk 写入索引，工作区不变（依赖系统 Git）
-- 自测扩展：`--selftest` 覆盖 stash、tag、amend、revert、冲突标记与继续、hunk 暂存；`--snapshot` 增加储藏/标签/逐块暂存截图
+- 软重置与 reflog：历史页可把 HEAD 软重置到选中提交，并查看 HEAD 移动记录
+- 逐行作者：变更页选中文件可查看 blame，显示每行的提交、作者与日期
+- 变基与拉取策略：分支页可把当前分支变基到选中分支；设置页可选 merge / rebase / ff-only
+- 标签推送：标签对话框可把选中标签推到远程
+- 自测扩展：`--selftest` 覆盖 stash、tag、amend、revert、冲突标记与继续、hunk 暂存、rebase、软重置、reflog、blame；`--snapshot` 增加储藏/标签/逐块暂存/reflog/blame 截图
 
 ## [0.4.0] - 2026-11-29
 

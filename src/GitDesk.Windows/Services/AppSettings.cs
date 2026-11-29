@@ -27,6 +27,12 @@ public sealed class AppSettings
     /// <summary>界面语言：auto / zh-CN / en-US。空值等同 auto。</summary>
     public string Language { get; set; } = "auto";
 
+    /// <summary>Pull 策略：merge / rebase / ff-only；旧配置默认 merge。</summary>
+    public string PullStrategy { get; set; } = PullStrategies.Merge;
+
+    /// <summary>界面主题：light / dark / system；旧配置默认 light（保持 0.4.0 外观）。</summary>
+    public string Theme { get; set; } = "light";
+
     /// <summary>
     /// 点击窗口右上角 X 时的行为：ask（每次询问）、background（隐藏到托盘继续运行）、exit（直接退出）。
     /// 旧版配置没有这个字段，默认按首次询问处理。
@@ -221,5 +227,21 @@ public static class CloseModes
             Background => Background,
             Exit => Exit,
             _ => Ask
+        };
+}
+
+/// <summary>Pull 时如何处理分叉历史。</summary>
+public static class PullStrategies
+{
+    public const string Merge = "merge";
+    public const string Rebase = "rebase";
+    public const string FastForwardOnly = "ff-only";
+
+    public static string Normalize(string? value) =>
+        value switch
+        {
+            Rebase => Rebase,
+            FastForwardOnly => FastForwardOnly,
+            _ => Merge
         };
 }

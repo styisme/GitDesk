@@ -49,6 +49,21 @@ public partial class TagsWindow : Window
         catch (Exception ex) { Ui.ShowError(ex); }
     }
 
+    private void Push_Click(object sender, RoutedEventArgs e)
+    {
+        if (TagList.SelectedItem is not TagItem item)
+        {
+            Ui.Info(Loc.T("Tag_SelectFirst"));
+            return;
+        }
+
+        try
+        {
+            StatusText.Text = Git.PushTag(item.Name);
+        }
+        catch (Exception ex) { Ui.ShowError(ex); }
+    }
+
     private void Delete_Click(object sender, RoutedEventArgs e)
     {
         if (TagList.SelectedItem is not TagItem item)

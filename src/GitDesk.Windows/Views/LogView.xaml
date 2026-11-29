@@ -28,7 +28,10 @@
             <Button x:Name="TagButton" Content="{DynamicResource Log_Tag}" Click="Tag_Click"
                     Style="{StaticResource BaseButton}" IsEnabled="False" Margin="0,0,8,0"/>
             <Button x:Name="RevertButton" Content="{DynamicResource Log_Revert}" Click="Revert_Click"
-                    Style="{StaticResource BaseButton}" IsEnabled="False" Margin="0"/>
+                    Style="{StaticResource BaseButton}" IsEnabled="False" Margin="0,0,8,0"/>
+            <Button x:Name="ResetButton" Content="{DynamicResource Log_ResetSoft}" Click="ResetSoft_Click"
+                    Style="{StaticResource BaseButton}" IsEnabled="False" Margin="0,0,8,0"/>
+            <Button Content="{DynamicResource Log_Reflog}" Click="Reflog_Click" Style="{StaticResource BaseButton}" Margin="0"/>
         </StackPanel>
 
         <Grid Grid.Row="2">

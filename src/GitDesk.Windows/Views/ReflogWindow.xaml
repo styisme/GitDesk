@@ -1,0 +1,53 @@
+<Window x:Class="GitDesk.Windows.Views.ReflogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Reflog_Title}" Width="760" Height="620"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BgBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="{DynamicResource Reflog_Title}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="{DynamicResource Reflog_Subtitle}" Style="{StaticResource MutedText}"
+                       TextWrapping="Wrap" Margin="0,4,0,12"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <ListBox x:Name="ReflogList" Style="{StaticResource ListCardBox}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="76"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="120"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding ShortSha}" FontFamily="{StaticResource MonoFont}"
+                                       Foreground="{StaticResource AccentBrush}" FontSize="12"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Message}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Grid.Column="2" Text="{Binding When}" Style="{StaticResource TinyText}"
+                                       HorizontalAlignment="Right"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock x:Name="EmptyHint" Text="{DynamicResource Reflog_Empty}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
+                       Style="{StaticResource TinyText}"/>
+        </Grid>
+
+        <TextBlock x:Name="StatusText" Grid.Row="2" Style="{StaticResource TinyText}" Margin="0,10,0,0"/>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button x:Name="ResetButton" Content="{DynamicResource Reflog_Reset}" Click="Reset_Click"
+                    Style="{StaticResource DangerButton}" IsEnabled="False"/>
+            <Button Content="{DynamicResource Common_Close}" Click="Close_Click" Style="{StaticResource BaseButton}" Margin="0"/>
+        </StackPanel>
+    </Grid>
+</Window>

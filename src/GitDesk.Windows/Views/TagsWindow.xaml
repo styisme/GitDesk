@@ -73,6 +73,7 @@
 
         <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
             <Button Content="{DynamicResource Tag_Create}" Click="Create_Click" Style="{StaticResource PrimaryButton}"/>
+            <Button Content="{DynamicResource Tag_Push}" Click="Push_Click" Style="{StaticResource BaseButton}"/>
             <Button Content="{DynamicResource Tag_Delete}" Click="Delete_Click" Style="{StaticResource DangerButton}"/>
             <Button Content="{DynamicResource Common_Close}" Click="Close_Click" Style="{StaticResource BaseButton}" Margin="0"/>
         </StackPanel>

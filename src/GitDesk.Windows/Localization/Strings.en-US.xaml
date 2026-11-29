@@ -509,4 +509,45 @@
   <sys:String x:Key="Hunk_Staged">Staged hunk {0}</sys:String>
   <sys:String x:Key="Hunk_NoGit">Git for Windows is required for hunk staging</sys:String>
   <sys:String x:Key="Hunk_File">File: {0}</sys:String>
+
+  <sys:String x:Key="Tag_Push">Push to remote</sys:String>
+  <sys:String x:Key="Tag_SelectFirst">Select a tag in the list first.</sys:String>
+  <sys:String x:Key="Git_NoRemote">This repository has no remote configured.</sys:String>
+  <sys:String x:Key="Git_TagPushed">Pushed tag {0} to {1}</sys:String>
+  <sys:String x:Key="Git_TagPushFailed">Push tag failed: {0}</sys:String>
+
+  <sys:String x:Key="Log_ResetSoft">Soft reset</sys:String>
+  <sys:String x:Key="Log_Reflog">reflog</sys:String>
+  <sys:String x:Key="Log_ResetConfirm">Soft reset HEAD to {0}? The index and working tree changes are kept.</sys:String>
+  <sys:String x:Key="Git_ResetSoftDone">Soft reset to {0}</sys:String>
+  <sys:String x:Key="Git_ResetFailed">Reset failed: {0}</sys:String>
+
+  <sys:String x:Key="Reflog_Title">HEAD movements</sys:String>
+  <sys:String x:Key="Reflog_Subtitle">The reflog records commits, resets and branch switches; you can soft reset back to any entry.</sys:String>
+  <sys:String x:Key="Reflog_Empty">No reflog entries.</sys:String>
+  <sys:String x:Key="Reflog_Reset">Soft reset to selection</sys:String>
+  <sys:String x:Key="Reflog_ResetConfirm">Soft reset to {0} ({1})? Index and working tree changes are kept.</sys:String>
+
+  <sys:String x:Key="Blame_Title">Line authors</sys:String>
+  <sys:String x:Key="Blame_File">File: {0}</sys:String>
+  <sys:String x:Key="Blame_Empty">No blame entries to show for this file.</sys:String>
+  <sys:String x:Key="Blame_Button">Line authors</sys:String>
+  <sys:String x:Key="Git_BlameFailed">Blame failed: {0}</sys:String>
+  <sys:String x:Key="Git_FileNotFound">File not found: {0}</sys:String>
+
+  <sys:String x:Key="Branch_Rebase">Rebase onto selection</sys:String>
+  <sys:String x:Key="Branch_RebaseConfirm">Rebase the current branch onto {0}? This rewrites the current branch history.</sys:String>
+  <sys:String x:Key="Branch_RebaseNoTarget">Select a local or remote branch first.</sys:String>
+  <sys:String x:Key="Branch_RebaseSelf">Cannot rebase a branch onto itself.</sys:String>
+  <sys:String x:Key="Git_RebaseDone">Rebased onto {0}</sys:String>
+  <sys:String x:Key="Git_RebasePaused">Rebase onto {0} hit conflicts; resolve them and click Continue.</sys:String>
+  <sys:String x:Key="Git_RebasePausedUpstream">Pull --rebase hit conflicts; resolve them and click Continue.</sys:String>
+  <sys:String x:Key="Git_RebaseTargetRequired">Select a rebase target.</sys:String>
+  <sys:String x:Key="Git_PullNotFastForward">Cannot fast-forward: {0}</sys:String>
+
+  <sys:String x:Key="Settings_PullStrategy">Pull strategy</sys:String>
+  <sys:String x:Key="Settings_PullMerge">Merge</sys:String>
+  <sys:String x:Key="Settings_PullRebase">Rebase</sys:String>
+  <sys:String x:Key="Settings_PullFfOnly">Fast-forward only</sys:String>
+  <sys:String x:Key="Settings_PullHint">How to handle diverged history when pulling; rebase rewrites local commits.</sys:String>
 </ResourceDictionary>
