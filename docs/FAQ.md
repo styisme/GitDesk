@@ -1,0 +1,99 @@
+# 常见问题 / FAQ
+
+**简体中文** | [English](#english)
+
+## 中文
+
+### 1. 支持哪些 Windows 版本？
+
+Windows 10（建议 1809 及以上）和 Windows 11，x64。安装包自带 .NET 运行时，目标机器不需要预装 .NET；但 SSH 地址需要系统 Git。
+
+### 2. 安装时提示“未知发布者”怎么办？
+
+当前安装包没有代码签名，SmartScreen 会拦截。确认文件来自 [GitHub Releases](https://github.com/styisme/GitDesk/releases) 后，点“更多信息 → 仍要运行”。不要从第三方网盘或转载站下载。
+
+### 3. 安装后任务栏没有 GitDesk 图标？
+
+Windows 11 不允许安装程序静默固定任务栏。打开开始菜单，右键 GitDesk，选择“固定到任务栏”；安装完成页也有同样提示。桌面和任务栏快捷方式在安装时是可选任务。
+
+### 4. 提示找不到 Git，SSH 和 GitHub 登录入口也不见了？
+
+首次启动会检查系统 Git。没装时可以点“自动安装 Git”（先走 winget，失败后下载官方安装包）；也可以自己装 Git for Windows 后重启 GitDesk。选择“暂不安装”时，依赖 Git 的 SSH / GitHub 登录入口会隐藏，本地和 HTTPS 功能仍可用。
+
+### 5. clone / pull 提示认证失败？
+
+- HTTPS：在“设置”里填用户名和 Personal Access Token，或点“用 GitHub 登录…”走 GCM 浏览器授权。
+- SSH：确认 `git@...` 地址、私钥路径和系统 `git` 可用；GitDesk 以 `GIT_TERMINAL_PROMPT=0` 调用系统 Git，不会弹终端让你输密码。
+- 公司网络需要代理时，先确认系统 Git 的代理配置可用。
+
+### 6. pull / merge / cherry-pick 冲突了怎么办？
+
+当前版本只提示冲突，不提供内置合并编辑器。请在“变更”页或外部工具解决冲突、暂存并提交；也可以先用命令行完成合并，再回到 GitDesk 提交。
+
+### 7. 设置和 Token 存在哪里？会上传吗？
+
+`%APPDATA%\GitDesk\settings.json`，包括提交身份、HTTPS Token、SSH 私钥路径、语言、关闭行为和仓库列表。当前是明文保存，没有系统凭据库加密；不会上传到任何服务器。共用电脑建议用低权限 Token，且不要把这个文件提交到仓库。
+
+### 8. 为什么安装包约 45 MB？
+
+安装包是自包含发布，带 .NET 10 运行时和 WPF 依赖，所以比“框架依赖”版本大；换来的是目标机器不用预装 .NET。
+
+### 9. README 或仓库里的截图显示不出来？
+
+GitHub 会把 README 的相对图片指向 `raw.githubusercontent.com`，部分网络访问该域名会超时。README 已改用 jsDelivr CDN 绝对地址；如果仍破图，可按 `Ctrl+F5` 刷新。直接打开 `blob/.../xxx.png` 的文件页仍走 raw 主机，可能继续破图，用 README 里的 CDN 链接即可。
+
+### 10. 卸载后配置还在吗？
+
+在。卸载不会删除 `%APPDATA%\GitDesk\settings.json`，重装后提交身份和仓库列表仍保留。要彻底清理，手动删除该目录。
+
+### 11. 怎么反馈问题？
+
+普通 Bug 和功能请求请用 [Issues](https://github.com/styisme/GitDesk/issues/new/choose)，并按模板附版本、Windows 版本和复现步骤。安全漏洞不要开公开 Issue，走 [SECURITY.md](../SECURITY.md) 里的私密渠道。
+
+## English
+
+### 1. Which Windows versions are supported?
+
+Windows 10 (1809 or later recommended) and Windows 11, x64. The installer is self-contained and does not require .NET on the target machine; SSH URLs do require system Git.
+
+### 2. SmartScreen says “unknown publisher”. What should I do?
+
+The installer is not code-signed yet. After confirming it came from [GitHub Releases](https://github.com/styisme/GitDesk/releases), choose “More info → Run anyway”. Do not download from third-party mirrors.
+
+### 3. GitDesk is missing from the taskbar after installation.
+
+Windows 11 does not allow an installer to pin silently. Open the Start menu, right-click GitDesk, and choose “Pin to taskbar”. The installer’s finish page shows the same hint. Desktop and taskbar shortcuts are optional install tasks.
+
+### 4. Git is not found and the SSH / GitHub sign-in entries disappeared.
+
+GitDesk checks for system Git on first launch. Use “Install Git automatically” (winget first, then the official installer), or install Git for Windows yourself and restart GitDesk. If you choose “Not now”, Git-dependent SSH and GitHub sign-in entries are hidden; local and HTTPS features still work.
+
+### 5. Clone or pull fails with an authentication error.
+
+- HTTPS: enter a username and Personal Access Token in Settings, or use “Sign in with GitHub…” through GCM.
+- SSH: check the `git@...` URL, key path, and that system `git` works. GitDesk calls system Git with `GIT_TERMINAL_PROMPT=0`, so it will not open a terminal prompt.
+- Behind a corporate proxy, make sure system Git’s proxy settings work first.
+
+### 6. How do I resolve a pull / merge / cherry-pick conflict?
+
+The current version only reports the conflict and has no built-in merge editor. Resolve it on the Changes page or in an external tool, stage, and commit; you can also finish the merge in a terminal and return to GitDesk to commit.
+
+### 7. Where are settings and tokens stored? Are they uploaded?
+
+`%APPDATA%\GitDesk\settings.json` stores author identity, HTTPS tokens, SSH key paths, language, close behavior, and the repository list. It is stored in plaintext, not in the Windows credential vault, and is never uploaded. Use a low-scope token on shared machines and never commit this file.
+
+### 8. Why is the installer about 45 MB?
+
+It is a self-contained build with the .NET 10 runtime and WPF dependencies. That makes it larger, but the target machine does not need .NET preinstalled.
+
+### 9. README or repository screenshots do not render.
+
+GitHub points relative README images at `raw.githubusercontent.com`, which some networks cannot reach. The README now uses absolute jsDelivr CDN URLs; press `Ctrl+F5` if an old broken image is cached. Opening a `blob/.../xxx.png` file page still uses the raw host and may stay broken; use the CDN link in the README.
+
+### 10. Are settings kept after uninstall?
+
+Yes. Uninstalling does not delete `%APPDATA%\GitDesk\settings.json`, so author identity and the repository list survive a reinstall. Delete that folder manually for a full cleanup.
+
+### 11. How do I report a problem?
+
+Use [Issues](https://github.com/styisme/GitDesk/issues/new/choose) for normal bugs and feature requests, including the version, Windows version, and reproduction steps. Do not open a public issue for security problems; use the private channel in [SECURITY.md](../SECURITY.md).

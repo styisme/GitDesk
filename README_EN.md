@@ -13,11 +13,23 @@ A native Windows Git client built with **.NET 10 + WPF + LibGit2Sharp**. Light F
 
 Git work is provided by libgit2 (LibGit2Sharp 0.32). HTTPS uses libgit2 directly; SSH URLs are handled by system Git.
 
+**Download the latest release**: [GitDesk Releases](https://github.com/styisme/GitDesk/releases/latest) · Windows 10/11 x64 · about 45 MB · self-contained .NET runtime
+
 ## AI disclosure
 
 This project is developed with AI assistance. AI helps draft and iterate code, UI, and documentation. Requirements, real Windows testing, installer acceptance, and release decisions are handled by the maintainer. See [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) for scope; development rules are in [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md) (Chinese).
 
-Current version: **0.4.0**. History: [CHANGELOG.md](CHANGELOG.md).
+## Why GitDesk
+
+- **Native and light**: .NET 10 + WPF, no Electron or WebView shell; the installer is self-contained, so the target machine does not need .NET.
+- **Everyday work in one window**: open, clone, stage, commit, history, branches, and remotes without switching to a terminal.
+- **Multi-repository friendly**: add, scan, and batch fetch + pull across projects.
+- **Tray resident**: close to the tray and restore the existing window on the next launch, without a second tray icon.
+- **Bilingual UI**: follows the system language on first launch and switches instantly in Settings.
+
+## Status
+
+Current version: **0.4.0**, with a Windows installer published. See [CHANGELOG.md](CHANGELOG.md) for history and [docs/ROADMAP.md](docs/ROADMAP.md) for directional next steps. The roadmap is not a release commitment.
 
 ## Features
 
@@ -39,14 +51,49 @@ Current version: **0.4.0**. History: [CHANGELOG.md](CHANGELOG.md).
 
 ## Screenshots
 
-`--snapshot` offscreen rendering (not desktop screenshots):
+`--snapshot` offscreen rendering (not desktop screenshots). The GIF gives a quick tour; the grid below covers each page. Images use jsDelivr CDN so they do not depend on GitHub's raw host.
 
-![Welcome](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/01-welcome.png)
-![Changes](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/02-status.png)
-![History](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/03-log.png)
-![Settings](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/06-settings.png)
-![Close prompt](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/09-close-choice.png)
-![Repositories](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/07-repos.png)
+<p align="center">
+  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/gitdesk-overview.gif" width="860" alt="GitDesk UI tour">
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/01-welcome.png" width="420" alt="Welcome"><br><b>Welcome</b><br>Open, clone, or initialize a repository</td>
+    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/02-status.png" width="420" alt="Changes"><br><b>Changes</b><br>Staged / unstaged and line-level diff</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/03-log.png" width="420" alt="History"><br><b>History</b><br>Commit details, patches, and cherry-pick</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/04-branch.png" width="420" alt="Branches"><br><b>Branches</b><br>Create, checkout, merge, delete</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/05-remote.png" width="420" alt="Remotes"><br><b>Remotes</b><br>fetch / pull / push with ahead-behind</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/06-settings.png" width="420" alt="Settings"><br><b>Settings</b><br>Identity, credentials, language, close behavior</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/07-repos.png" width="420" alt="Repositories"><br><b>Repositories</b><br>Add, scan, and batch update</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/08-git-setup.png" width="420" alt="Git setup"><br><b>Git setup</b><br>First-run detection and automatic install</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/09-close-choice.png" width="420" alt="Close prompt"><br><b>Close prompt</b><br>Background or exit, with a remember option</td>
+    <td></td>
+  </tr>
+</table>
+
+If images still look broken, press `Ctrl+F5`. Opening a `blob/.../xxx.png` file page still uses GitHub's raw host and may stay broken; use the CDN URL above.
+
+## Install
+
+Requirements: Windows 10 (1809 or later recommended) or Windows 11, x64. The installer is self-contained; SSH URLs still require system Git.
+
+1. Download `GitDesk-0.4.0-x64-setup.exe` from [Releases](https://github.com/styisme/GitDesk/releases/latest).
+2. Run it. The default is a per-user install under `%LOCALAPPDATA%\Programs\GitDesk` without UAC; the wizard also offers an all-users install.
+3. On first launch, GitDesk checks for system Git. Use “Install Git automatically” (winget first, then the official installer), or install Git for Windows yourself and restart.
+4. A Start menu shortcut is always created; desktop and taskbar shortcuts are optional. Windows 11 does not allow an installer to pin silently. If GitDesk is missing from the taskbar, right-click it in the Start menu and choose “Pin to taskbar”.
+
+> The installer is not code-signed yet, so SmartScreen may warn about an unknown publisher. Download only from this repository's Releases; after confirming the source, choose “More info → Run anyway”.
+
+Settings live in `%APPDATA%\GitDesk\settings.json`. Uninstalling does not delete it, so author identity and the repository list survive a reinstall. Delete the folder manually for a full cleanup. See [docs/FAQ.md](docs/FAQ.md) for install, SmartScreen, taskbar, Git detection, and authentication questions.
 
 ## Build
 
@@ -83,6 +130,14 @@ The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults
 - `windows-build.yml`: normal push / PR, compiles Release, runs the service self-test, builds the installer, and uploads an artifact
 - `windows-release.yml`: triggered by `CHANGELOG.md` changes or manually; reads the version at the top of CHANGELOG, builds the installer, creates a tag if missing, and publishes a GitHub Release
 
+## Security and privacy
+
+- **No telemetry**: the current version has no usage analytics, crash reporting, or update callbacks.
+- **Plaintext credentials**: HTTPS tokens and SSH key paths are stored in `%APPDATA%\GitDesk\settings.json`, not in the Windows credential vault. Do not commit or share this file; use a low-scope token on shared machines.
+- **Network scope**: only Git remote operations, GitHub sign-in through GCM, and automatic Git installation.
+- **Unsigned installer**: SmartScreen may warn about an unknown publisher. Download only from GitHub Releases.
+- **Private vulnerability reports**: do not open a public issue; use the GitHub Security Advisories channel in [SECURITY.md](SECURITY.md).
+
 ## Known limitations
 
 1. **SSH**: LibGit2Sharp 0.32 has no SSH key credential; `git@` / `ssh://` URLs use system Git with `GIT_SSH_COMMAND` and `GIT_TERMINAL_PROMPT=0`. HTTPS uses libgit2.
@@ -91,14 +146,27 @@ The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults
 4. **Large repositories**: History reads 300 commits at a time with no pagination.
 5. **Tags**: shown only as refs in history; no dedicated tag manager.
 
+## FAQ
+
+- **SmartScreen says unknown publisher**: the installer is unsigned; after confirming it came from Releases, choose “More info → Run anyway”.
+- **No taskbar icon**: Windows 11 does not allow silent pinning; right-click GitDesk in the Start menu → Pin to taskbar.
+- **Screenshots do not render**: the README uses jsDelivr CDN; press `Ctrl+F5`. File pages may still depend on the raw host.
+- **Pull / merge conflicts**: the app reports them only; resolve on the Changes page or in an external tool, then commit.
+
+Full answers: [docs/FAQ.md](docs/FAQ.md).
+
 ## Documentation
 
 - [docs/USER_GUIDE_en.md](docs/USER_GUIDE_en.md) / [docs/USER_GUIDE_zh.md](docs/USER_GUIDE_zh.md)
 - [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) / [CONTRIBUTING.md](CONTRIBUTING.md)
+- [docs/FAQ.md](docs/FAQ.md)
+- [docs/ROADMAP.md](docs/ROADMAP.md)
 - [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md)
 - [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md)
 - [docs/DEVELOPMENT_CONSTRAINTS.md](docs/DEVELOPMENT_CONSTRAINTS.md)
+- [SECURITY.md](SECURITY.md)
+- [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+GitDesk itself is MIT licensed; see [LICENSE](LICENSE). Bundled third-party components such as libgit2, llhttp, and Inno Setup keep their own licenses; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

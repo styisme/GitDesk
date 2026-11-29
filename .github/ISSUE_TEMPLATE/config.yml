@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞（私密报告）
+    url: https://github.com/styisme/GitDesk/security/advisories/new
+    about: 不要在公开 Issue 里披露漏洞细节；请通过 GitHub Security Advisories 私密报告。
+  - name: 使用问题与常见故障
+    url: https://github.com/styisme/GitDesk/blob/main/docs/FAQ.md
+    about: 安装、SmartScreen、任务栏、Git 检测、认证和冲突的常见处理。

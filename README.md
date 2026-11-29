@@ -13,13 +13,23 @@
 
 底层 Git 能力由 libgit2（LibGit2Sharp 0.32）提供；HTTPS 走原生实现，SSH 地址交给系统 Git 完成。
 
+**下载最新版**：[GitDesk Releases](https://github.com/styisme/GitDesk/releases/latest) · Windows 10/11 x64 · 约 45 MB · 自带 .NET 运行时
+
 ## AI 生成声明
 
 本项目由 AI 辅助开发。AI 参与代码、界面与文档的起草和迭代；需求定义、Windows 真机验证、安装包验收与发布决策由维护者负责。详细范围见 [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md)，开发规则见 [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md)。
 
-## 版本
+## 为什么是 GitDesk
 
-当前版本 **0.4.0**。完整历史见 [CHANGELOG.md](CHANGELOG.md)。
+- **原生轻量**：.NET 10 + WPF，没有 Electron / WebView 外壳；安装包自带运行时，目标机器不用装 .NET。
+- **常用操作集中**：打开、克隆、暂存、提交、历史、分支、远程都在一个窗口完成，不用来回切终端。
+- **多仓库省事**：添加、扫描、批量 fetch + pull，适合同时维护多个项目。
+- **后台常驻**：关闭可留在托盘，再次启动会唤醒原窗口，不会出现第二个托盘图标。
+- **中英双语**：首次启动跟随系统语言，设置里切换后立即生效。
+
+## 版本与状态
+
+当前版本 **0.4.0**，已发布 Windows 安装包。完整历史见 [CHANGELOG.md](CHANGELOG.md)；下一阶段方向见 [docs/ROADMAP.md](docs/ROADMAP.md)。这是方向性清单，不是版本承诺。
 
 ## 功能
 
@@ -40,15 +50,36 @@
 
 ## 截图
 
-`--snapshot` 离屏渲染（非桌面截屏）：
+`--snapshot` 离屏渲染（非桌面截屏）。先看界面巡览，再看各页面静态图；图片走 jsDelivr CDN，避免 GitHub raw 域名在部分网络不可达。
 
-![欢迎页](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/01-welcome.png)
-![变更页](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/02-status.png)
-![历史页](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/03-log.png)
-![设置页](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/06-settings.png)
-![关闭询问](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/09-close-choice.png)
-![仓库管理页](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/07-repos.png)
-![无 Git 时的安装引导](https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/08-git-setup.png)
+<p align="center">
+  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/gitdesk-overview.gif" width="860" alt="GitDesk 界面巡览">
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/01-welcome.png" width="420" alt="欢迎页"><br><b>欢迎页</b><br>打开、克隆或初始化仓库</td>
+    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/02-status.png" width="420" alt="变更页"><br><b>变更页</b><br>暂存 / 未暂存与行级 diff</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/03-log.png" width="420" alt="历史页"><br><b>历史页</b><br>提交详情、补丁与 cherry-pick</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/04-branch.png" width="420" alt="分支页"><br><b>分支页</b><br>新建、切换、合并、删除</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/05-remote.png" width="420" alt="远程页"><br><b>远程页</b><br>fetch / pull / push 与领先落后</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/06-settings.png" width="420" alt="设置页"><br><b>设置页</b><br>身份、凭据、语言与关闭行为</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/07-repos.png" width="420" alt="仓库管理页"><br><b>仓库管理页</b><br>添加、扫描与批量更新</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/08-git-setup.png" width="420" alt="无 Git 时的安装引导"><br><b>Git 安装引导</b><br>首次启动检测与自动安装</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/09-close-choice.png" width="420" alt="关闭询问"><br><b>关闭询问</b><br>后台运行 / 退出，支持记住选择</td>
+    <td></td>
+  </tr>
+</table>
+
+如果图片仍显示为破图，按 `Ctrl+F5` 刷新；直接打开 `blob/.../xxx.png` 的文件页仍走 GitHub raw 主机，可能继续破图，用上面的 CDN 地址即可。
 
 ## 技术栈与结构
 
@@ -99,6 +130,19 @@ src/GitDesk.Windows/
 - **单仓库单例**：`GitService.Current` 持有当前 `Repository`，切换仓库即释放旧实例
 - **服务层与界面解耦**：页面只调用 `GitService`，可预期的失败统一抛 `GitException`
 - **耗时操作**：克隆、fetch、pull、push、合并、拣选都放到线程池，主窗口进入忙碌态
+
+## 安装
+
+系统要求：Windows 10（建议 1809 及以上）或 Windows 11，x64。安装包自带 .NET 运行时；SSH 地址仍需要系统 Git。
+
+1. 从 [Releases](https://github.com/styisme/GitDesk/releases/latest) 下载 `GitDesk-0.4.0-x64-setup.exe`。
+2. 双击安装。默认按当前用户装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；向导里也可以选“为所有用户安装”。
+3. 首次启动会检查系统 Git。没装时可以点“自动安装 Git”（先走 winget，失败后下载官方安装包）；也可以自己装 Git for Windows 后重启 GitDesk。
+4. 开始菜单快捷方式始终创建；桌面和任务栏快捷方式在安装时可选。Windows 11 不允许安装程序静默固定任务栏，若任务栏没有 GitDesk，打开开始菜单右键 GitDesk，选择“固定到任务栏”。
+
+> 安装包当前没有代码签名，SmartScreen 可能提示“未知发布者”。请只从本仓库的 Releases 下载，确认来源后点“更多信息 → 仍要运行”。
+
+配置保存在 `%APPDATA%\GitDesk\settings.json`；卸载不会删除它，重装后提交身份和仓库列表还在。要彻底清理，手动删除该目录。安装、SmartScreen、任务栏、Git 检测和认证问题见 [docs/FAQ.md](docs/FAQ.md)。
 
 ## 构建与运行
 
@@ -165,6 +209,14 @@ Copy-Item "$out\*.png" .\docs\screenshots -Force
 
 输出目录不要放在仓库内：截图程序会先清空目录，若正好瞄准 `docs/screenshots`，打开仓库时这些图片会先被当成「已删除」。
 
+## 安全与隐私
+
+- **无遥测**：当前版本没有使用统计、崩溃上报或自动更新回传。
+- **凭据明文保存**：HTTPS Token、SSH 私钥路径等保存在 `%APPDATA%\GitDesk\settings.json`，没有系统凭据库加密。不要提交或分享这个文件；共用电脑建议用低权限 Token。
+- **联网范围**：只发生在 Git 远程操作、GitHub 登录（GCM）和自动安装 Git 时。
+- **安装包未签名**：SmartScreen 可能提示“未知发布者”；请从 GitHub Releases 下载。
+- **私密报告漏洞**：不要开公开 Issue，走 [SECURITY.md](SECURITY.md) 里的 GitHub Security Advisories。
+
 ## 已知限制
 
 1. **SSH**：LibGit2Sharp 0.32 没有 SSH 私钥凭据，`git@` / `ssh://` 地址走系统 `git` 子进程（`GIT_SSH_COMMAND` 注入私钥，`GIT_TERMINAL_PROMPT=0` 防止挂死）；HTTPS 走原生 libgit2。
@@ -173,15 +225,28 @@ Copy-Item "$out\*.png" .\docs\screenshots -Force
 4. **大仓库**：历史页一次读取 300 条提交，没有分页。
 5. **标签**：tag 只出现在历史的引用标签里，没有独立管理页。
 
+## 常见问题
+
+- **安装提示未知发布者**：安装包未签名；确认来自 Releases 后点“更多信息 → 仍要运行”。
+- **任务栏没有图标**：Windows 11 不允许安装程序静默固定；开始菜单右键 GitDesk → 固定到任务栏。
+- **截图显示不出来**：README 已走 jsDelivr CDN；按 `Ctrl+F5` 刷新，文件页仍可能受 raw 域名影响。
+- **pull / merge 冲突**：当前只提示，需要在“变更”页或外部工具解决后提交。
+
+完整回答见 [docs/FAQ.md](docs/FAQ.md)。
+
 ## 关联文档
 
 - [CHANGELOG.md](CHANGELOG.md) —— 版本记录，也是云编译读取版本号的唯一来源
 - [CONTRIBUTING.md](CONTRIBUTING.md) / [CONTRIBUTING_EN.md](CONTRIBUTING_EN.md) —— 贡献指南与提交规范
 - [docs/USER_GUIDE_zh.md](docs/USER_GUIDE_zh.md) / [docs/USER_GUIDE_en.md](docs/USER_GUIDE_en.md) —— 完整使用手册
+- [docs/FAQ.md](docs/FAQ.md) —— 安装、认证、冲突与常见故障
+- [docs/ROADMAP.md](docs/ROADMAP.md) —— 当前状态与下一阶段候选
 - [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md) —— AI 参与范围与人工验收说明
 - [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md) —— AI 生成、审阅、验证与披露规则
 - [docs/DEVELOPMENT_CONSTRAINTS.md](docs/DEVELOPMENT_CONSTRAINTS.md) —— 开发环境、测试与已知技术约束
+- [SECURITY.md](SECURITY.md) —— 安全边界与私密报告渠道
+- [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) —— 第三方组件与许可证
 
 ## 许可
 
-MIT，见 `LICENSE`。
+GitDesk 自身采用 MIT 协议，见 [LICENSE](LICENSE)。安装包包含的 libgit2、llhttp、Inno Setup 等第三方组件按各自许可证分发，详见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
