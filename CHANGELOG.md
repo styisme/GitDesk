@@ -5,6 +5,14 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.5.1] - 2026-11-29
+
+### Fixed
+
+- 修复全局 TextBox 自定义模板重复计算 Padding，导致输入框内容视口被压成一条线、文字不可见或无法正常输入；影响批量克隆的用户名 / 目标路径、设置页等所有单行输入框
+
+[0.5.1]: https://github.com/styisme/GitDesk/releases/tag/v0.5.1
+
 ## [0.5.0] - 2026-11-29
 
 批量克隆 GitHub 用户仓库，并完成一批工作流与界面增强。

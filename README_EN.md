@@ -4,7 +4,7 @@
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
-[![Version](https://img.shields.io/badge/version-0.5.0-512BD4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.1-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
@@ -29,7 +29,7 @@ This project is developed with AI assistance. AI helps draft and iterate code, U
 
 ## Status
 
-Current version: **0.5.0**, with a Windows installer published. See [CHANGELOG.md](CHANGELOG.md) for history and [docs/ROADMAP.md](docs/ROADMAP.md) for directional next steps. The roadmap is not a release commitment.
+Current version: **0.5.1**, with a Windows installer published. See [CHANGELOG.md](CHANGELOG.md) for history and [docs/ROADMAP.md](docs/ROADMAP.md) for directional next steps. The roadmap is not a release commitment.
 
 ## Features
 
@@ -95,7 +95,7 @@ If images still look broken, press `Ctrl+F5`. Opening a `blob/.../xxx.png` file 
 
 Requirements: Windows 10 (1809 or later recommended) or Windows 11, x64. The installer is self-contained; SSH URLs still require system Git.
 
-1. Download `GitDesk-<version>-x64-setup.exe` (currently `0.5.0`) from [Releases](https://github.com/styisme/GitDesk/releases/latest).
+1. Download `GitDesk-<version>-x64-setup.exe` (currently `0.5.1`) from [Releases](https://github.com/styisme/GitDesk/releases/latest).
 2. Run it. The default is a per-user install under `%LOCALAPPDATA%\Programs\GitDesk` without UAC; the wizard also offers an all-users install.
 3. On first launch, GitDesk checks for system Git. Use “Install Git automatically” (winget first, then the official installer), or install Git for Windows yourself and restart.
 4. A Start menu shortcut is always created; desktop and taskbar shortcuts are optional. Windows 11 does not allow an installer to pin silently. If GitDesk is missing from the taskbar, right-click it in the Start menu and choose “Pin to taskbar”.
@@ -130,7 +130,7 @@ winget install --id JRSoftware.InnoSetup -e
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-Output: `dist\GitDesk-<version>-x64-setup.exe`, about 45 MB, no .NET required on the target machine. Use `-SkipPublish` to rebuild only the installer after a previous publish. `-Version 0.5.0` overrides the version explicitly (CI passes the CHANGELOG version).
+Output: `dist\GitDesk-<version>-x64-setup.exe`, about 45 MB, no .NET required on the target machine. Use `-SkipPublish` to rebuild only the installer after a previous publish. `-Version 0.5.1` overrides the version explicitly (CI passes the CHANGELOG version).
 
 The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults to a per-user install under `%LOCALAPPDATA%\Programs\GitDesk` without UAC; the wizard also offers an all-users install. A Start menu shortcut is always created; desktop and taskbar shortcuts are optional. Windows 11 does not allow an installer to pin to the taskbar silently: if GitDesk does not appear there, right-click GitDesk in the Start menu and choose “Pin to taskbar”; the finished page shows this hint. Uninstalling keeps `%APPDATA%\GitDesk\settings.json`. The installer is not code-signed yet, so SmartScreen may warn about an unknown publisher.
 

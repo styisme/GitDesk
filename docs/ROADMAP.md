@@ -6,6 +6,7 @@
 
 ## 当前状态
 
+- **0.5.1** 已发布（补丁）：修复自定义 TextBox 模板重复计算 Padding 导致输入框文字不可见；功能范围同 0.5.0。
 - **0.5.0** 已发布：在 0.4.0 基础上新增批量克隆 GitHub 用户仓库，并包含储藏、标签、逐块/逐行暂存、reflog、blame、变基、主题、命令面板、Diff 增强、冲突双栏、单文件历史、分支维护等功能。
 - 质量门禁：Debug/Release 编译、`--selftest`、`--snapshot`、Windows CI 和 Release 工作流。
 
@@ -39,6 +40,7 @@ This is a directional list, not a delivery promise. Versions and timing will cha
 
 ### Current state
 
+- **0.5.1** is released (patch): fixes the custom TextBox template double-applying Padding, which hid input text; feature scope is the same as 0.5.0.
 - **0.5.0** is released: bulk cloning a GitHub user's repositories, plus stash, tags, hunk/line staging, reflog, blame, rebase, themes, command palette, enhanced diff, conflict side-by-side view, single-file history, and branch maintenance on top of 0.4.0.
 - Quality gates: Debug/Release builds, `--selftest`, `--snapshot`, Windows CI, and the release workflow.
 
