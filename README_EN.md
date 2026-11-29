@@ -69,36 +69,36 @@ Current version: **0.9.0**, with a Windows installer published. See [CHANGELOG.m
 `--snapshot` offscreen rendering (not desktop screenshots). The GIF gives a quick tour; the grid below covers each page. Images use jsDelivr CDN so they do not depend on GitHub's raw host.
 
 <p align="center">
-  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/gitdesk-overview-0.9.0.gif" width="860" alt="GitDesk UI tour">
+  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/gitdesk-overview-0.9.0.gif" width="860" alt="GitDesk UI tour">
 </p>
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/01-welcome.png" width="420" alt="Welcome"><br><b>Welcome</b><br>Open, clone, or initialize a repository</td>
-    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/02-status.png" width="420" alt="Changes"><br><b>Changes</b><br>Staged / unstaged and line-level diff</td>
+    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/01-welcome.png" width="420" alt="Welcome"><br><b>Welcome</b><br>Open, clone, or initialize a repository</td>
+    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/02-status.png" width="420" alt="Changes"><br><b>Changes</b><br>Staged / unstaged and line-level diff</td>
   </tr>
   <tr>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/03-log.png" width="420" alt="History"><br><b>History</b><br>Commit details, patches, and cherry-pick</td>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/04-branch.png" width="420" alt="Branches"><br><b>Branches</b><br>Create, checkout, merge, delete</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/03-log.png" width="420" alt="History"><br><b>History</b><br>Commit details, patches, and cherry-pick</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/04-branch.png" width="420" alt="Branches"><br><b>Branches</b><br>Create, checkout, merge, delete</td>
   </tr>
   <tr>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/05-remote.png" width="420" alt="Remotes"><br><b>Remotes</b><br>fetch / pull / push with ahead-behind</td>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/06-settings.png" width="420" alt="Settings"><br><b>Settings</b><br>Identity, credentials, language, close behavior</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/05-remote.png" width="420" alt="Remotes"><br><b>Remotes</b><br>fetch / pull / push with ahead-behind</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/06-settings.png" width="420" alt="Settings"><br><b>Settings</b><br>Identity, credentials, language, close behavior</td>
   </tr>
   <tr>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/20-github.png" width="420" alt="GitHub tools"><br><b>GitHub tools</b><br>PRs / tags / releases / Actions artifacts / repository settings</td>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/21-create-github.png" width="420" alt="New GitHub repository"><br><b>New GitHub repository</b><br>Create a public or private repository under the account or an organization</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/20-github.png" width="420" alt="GitHub tools"><br><b>GitHub tools</b><br>PRs / tags / releases / Actions artifacts / repository settings</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/21-create-github.png" width="420" alt="New GitHub repository"><br><b>New GitHub repository</b><br>Create a public or private repository under the account or an organization</td>
   </tr>
   <tr>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/22-github-settings.png" width="420" alt="Repository advanced settings"><br><b>Repository settings</b><br>Topics, default branch, collaborators, branch protection</td>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/25-github-actions.png" width="420" alt="Actions runs"><br><b>Actions runs</b><br>Runs, rerun, logs, and manual dispatch</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/22-github-settings.png" width="420" alt="Repository advanced settings"><br><b>Repository settings</b><br>Topics, default branch, collaborators, branch protection</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/25-github-actions.png" width="420" alt="Actions runs"><br><b>Actions runs</b><br>Runs, rerun, logs, and manual dispatch</td>
   </tr>
   <tr>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/07-repos.png" width="420" alt="Repositories"><br><b>Repositories</b><br>Add, scan, and batch update</td>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/08-git-setup.png" width="420" alt="Git setup"><br><b>Git setup</b><br>First-run detection and automatic install</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/07-repos.png" width="420" alt="Repositories"><br><b>Repositories</b><br>Add, scan, and batch update</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/08-git-setup.png" width="420" alt="Git setup"><br><b>Git setup</b><br>First-run detection and automatic install</td>
   </tr>
   <tr>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@40d47c7/docs/screenshots/09-close-choice.png" width="420" alt="Close prompt"><br><b>Close prompt</b><br>Background or exit, with a remember option</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@20367f6/docs/screenshots/09-close-choice.png" width="420" alt="Close prompt"><br><b>Close prompt</b><br>Background or exit, with a remember option</td>
     <td></td>
   </tr>
 </table>
