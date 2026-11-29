@@ -5,6 +5,16 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.7.0] - 2026-11-29
+
+### Added
+
+- GitHub 协作窗口：基于当前仓库的 GitHub 远程创建 Pull Request、远程 Tag 与 Release，并在软件内下载 Actions 构建产物（zip）；命令面板和远程页均可进入
+- GitHub 协作沿用设置中的 Token 与软件内代理；仓库地址支持 HTTPS、SSH 与 `git@github.com:owner/repo` 形式
+- 构建产物下载会处理 GitHub 的 302 签名地址，避免把 Token 带到第三方下载域名
+
+[0.7.0]: https://github.com/styisme/GitDesk/releases/tag/v0.7.0
+
 ## [0.6.0] - 2026-11-29
 
 ### Added

@@ -236,6 +236,14 @@ public static class SelfTest
                 log.AppendLine("proxy-reject-socks ok");
             }
 
+            // GitHub 远程解析：HTTPS / SSH / scp 风格都应得到同一个 owner/repo
+            var ghHttps = GitHubRepoRef.TryParseRemote("https://github.com/styisme/GitDesk.git");
+            var ghSsh = GitHubRepoRef.TryParseRemote("git@github.com:styisme/GitDesk.git");
+            var ghSshUrl = GitHubRepoRef.TryParseRemote("ssh://git@github.com/styisme/GitDesk.git");
+            log.AppendLine($"github-parse https={ghHttps?.FullName ?? "null"} ssh={ghSsh?.FullName ?? "null"} ssh-url={ghSshUrl?.FullName ?? "null"}");
+            log.AppendLine($"github-parse-match {ghHttps == ghSsh && ghSsh == ghSshUrl}");
+            log.AppendLine($"github-parse-reject {GitHubRepoRef.TryParseRemote("https://gitlab.com/styisme/GitDesk.git") is null}");
+
             if (!string.IsNullOrWhiteSpace(externalRepo) && Directory.Exists(externalRepo))
             {
                 sw.Open(externalRepo);

@@ -17,6 +17,7 @@
             <Button Content="{DynamicResource Remote_Fetch}" Click="Fetch_Click" Style="{StaticResource BaseButton}"/>
             <Button Content="{DynamicResource Remote_Pull}" Click="Pull_Click" Style="{StaticResource PrimaryButton}"/>
             <Button Content="{DynamicResource Remote_Push}" Click="Push_Click" Style="{StaticResource BaseButton}" Margin="0"/>
+            <Button Content="{DynamicResource Remote_GitHub}" Click="GitHub_Click" Style="{StaticResource BaseButton}" Margin="8,0,0,0"/>
         </StackPanel>
 
         <ListView Grid.Row="2" x:Name="RemoteList" Style="{StaticResource ListCard}" SelectionMode="Single"

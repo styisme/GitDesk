@@ -490,6 +490,16 @@ public partial class MainWindow : Window
         RenderRecent();
     }
 
+    private void OpenGitHubTools()
+    {
+        if (!GitService.Current.IsOpen || string.IsNullOrEmpty(GitService.Current.RepoPath))
+        {
+            Ui.Info(Loc.T("GitHub_OpenRepoFirst"));
+            return;
+        }
+        new GitHubWindow(GitService.Current.RepoPath!) { Owner = this }.ShowDialog();
+    }
+
     private void RenderRecent()
     {
         RecentList.ItemsSource = null;
@@ -642,6 +652,7 @@ public partial class MainWindow : Window
         Add("Main_ManageRepos", "Palette_ManageRepos", "", () => ManageRepos_Click(this, new RoutedEventArgs()));
         Add("Common_Refresh", "Palette_Refresh", "Ctrl+R", () => Refresh_Click(this, new RoutedEventArgs()));
         Add("Common_Settings", "Palette_Settings", "", () => Settings_Click(this, new RoutedEventArgs()));
+        Add("GitHub_Title", "Palette_GitHub", "", OpenGitHubTools);
         Add("Main_CloseRepo", "Palette_CloseRepo", "", () => CloseRepo_Click(this, new RoutedEventArgs()));
 
         Add("Nav_Changes", "Palette_GoChanges", "Alt+1", () => SelectPage("status"));

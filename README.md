@@ -4,7 +4,7 @@
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
-[![Version](https://img.shields.io/badge/version-0.6.0-512BD4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.7.0-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
@@ -29,7 +29,7 @@
 
 ## 版本与状态
 
-当前版本 **0.6.0**，已发布 Windows 安装包。完整历史见 [CHANGELOG.md](CHANGELOG.md)；下一阶段方向见 [docs/ROADMAP.md](docs/ROADMAP.md)。这是方向性清单，不是版本承诺。
+当前版本 **0.7.0**，已发布 Windows 安装包。完整历史见 [CHANGELOG.md](CHANGELOG.md)；下一阶段方向见 [docs/ROADMAP.md](docs/ROADMAP.md)。这是方向性清单，不是版本承诺。
 
 ## 功能
 
@@ -51,6 +51,7 @@
 - 资源管理器右键：安装包注册「Open in GitDesk」，在文件夹或文件夹空白处直接打开当前目录
 - HTTPS 用户名 / Token；「用 GitHub 登录…」借系统 GCM 走浏览器 OAuth，token 自动读回
 - 软件内代理：设置页可选跟随系统 / 不使用代理 / 手动 HTTP(S) 代理，统一作用于 GitHub API、HTTPS 克隆与拉取推送、更新检查、Git 下载、系统 Git 和 GCM 登录；支持代理认证与连接测试
+- GitHub 协作：当前仓库的 GitHub 远程可创建 Pull Request、远程 Tag、Release，并在软件内下载 Actions 构建产物；沿用设置中的 Token 与代理
 - 首次启动检查系统 Git，缺失时询问并自动安装（winget → 官方安装包）；拒绝后隐藏依赖 Git 的入口
 - 设置页式 Fluent 外观：灰底白卡、细分隔线、导航胶囊；支持浅色 / 深色 / 高对比，导航蓝色指示条滑动、列表行错峰淡入、diff 切换淡入
 - 中英双语界面：首次启动跟随系统语言，也可在「设置 → 语言」手动切换，保存后立即生效

@@ -89,4 +89,14 @@ public partial class RemoteView : UserControl
 
     private void Push_Click(object sender, RoutedEventArgs e) =>
         _ = Host?.RunBackgroundAsync(Loc.T("Remote_Pushing"), () => Git.Push(), RefreshData);
+
+    private void GitHub_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Git.IsOpen || string.IsNullOrEmpty(Git.RepoPath))
+        {
+            Ui.Info(Loc.T("GitHub_OpenRepoFirst"));
+            return;
+        }
+        new GitHubWindow(Git.RepoPath) { Owner = Window.GetWindow(this) }.ShowDialog();
+    }
 }

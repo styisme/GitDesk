@@ -4,7 +4,7 @@
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
-[![Version](https://img.shields.io/badge/version-0.6.0-512BD4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.7.0-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
@@ -29,7 +29,7 @@ This project is developed with AI assistance. AI helps draft and iterate code, U
 
 ## Status
 
-Current version: **0.6.0**, with a Windows installer published. See [CHANGELOG.md](CHANGELOG.md) for history and [docs/ROADMAP.md](docs/ROADMAP.md) for directional next steps. The roadmap is not a release commitment.
+Current version: **0.7.0**, with a Windows installer published. See [CHANGELOG.md](CHANGELOG.md) for history and [docs/ROADMAP.md](docs/ROADMAP.md) for directional next steps. The roadmap is not a release commitment.
 
 ## Features
 
@@ -51,6 +51,7 @@ Current version: **0.6.0**, with a Windows installer published. See [CHANGELOG.m
 - Explorer context menu: the installer registers "Open in GitDesk" for folders
 - HTTPS username / token; GitHub browser sign-in through Git Credential Manager
 - In-app proxy: system / no proxy / manual HTTP(S) proxy, applied to GitHub API, HTTPS clone/fetch/pull/push, update checks, Git downloads, system Git and GCM sign-in; supports proxy authentication and a connection test
+- GitHub collaboration: create pull requests, remote tags and releases, and download Actions artifacts in-app for the current repository's GitHub remote; reuses the token and proxy from Settings
 - First-run Git detection and automatic Git for Windows installation
 - Win11 settings-style Fluent UI with light, dark, and high-contrast palettes; navigation indicator animation, staggered list fade-in, and diff fade
 - Simplified Chinese / English UI: follows the system language on first launch, switchable in Settings without restart

@@ -69,7 +69,7 @@ public static class ProxyService
     }
 
     /// <summary>创建带代理配置的 HttpClient；调用方负责 Dispose。</summary>
-    public static HttpClient CreateHttpClient(TimeSpan timeout, ProxyConfig? config = null)
+    public static HttpClient CreateHttpClient(TimeSpan timeout, ProxyConfig? config = null, bool allowRedirects = true)
     {
         config ??= ProxyConfig.FromSettings();
         var mode = ProxyModes.Normalize(config.Mode);
@@ -77,7 +77,8 @@ public static class ProxyService
         {
             ConnectTimeout = TimeSpan.FromSeconds(15),
             AutomaticDecompression = DecompressionMethods.All,
-            UseProxy = mode != ProxyModes.None
+            UseProxy = mode != ProxyModes.None,
+            AllowAutoRedirect = allowRedirects
         };
 
         if (mode == ProxyModes.Manual)

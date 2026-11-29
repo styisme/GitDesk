@@ -76,6 +76,28 @@ public static class SnapshotMode
             Capture((FrameworkElement)settings.SettingsScroll.Content, Path.Combine(outDir, "06b-settings-proxy.png"));
             settings.Close();
 
+            // GitHub 协作窗口：默认不联网，验证卡片布局与空列表状态；设置环境变量后可联调真实数据
+            if (GitService.Current.IsOpen)
+            {
+                var github = new Views.GitHubWindow(GitService.Current.RepoPath ?? "", false)
+                {
+                    WindowStartupLocation = WindowStartupLocation.Manual,
+                    Left = -4000,
+                    Top = -4000,
+                    ShowInTaskbar = false,
+                    Width = 700,
+                    Height = 980,
+                    MaxHeight = 1000
+                };
+                github.Show();
+                if (Environment.GetEnvironmentVariable("GITDESK_SNAPSHOT_GITHUB") == "1")
+                    await github.LoadDataAsync();
+                else
+                    await Task.Delay(250);
+                Capture((FrameworkElement)github.MainScroll.Content, Path.Combine(outDir, "20-github.png"));
+                github.Close();
+            }
+
             // 关闭询问框（第一次点 X 时出现）
             var closeChoice = new Views.CloseChoiceWindow
             {
