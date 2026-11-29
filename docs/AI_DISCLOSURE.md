@@ -36,7 +36,7 @@ GitDesk 是一个由 AI 辅助开发的 Windows 桌面 Git 客户端。本文说
 | Debug 编译 | 0 警告 0 错误（2026-11-29） |
 | Release 编译 | 0 警告 0 错误（2026-11-29） |
 | `--selftest` | `RESULT: PASS` |
-| `--snapshot` | 生成 01–07 与 09，共 8 张离屏截图 |
+| `--snapshot` | 生成 01–07、09、20、21 等离屏截图；无 Git 时额外生成 08 |
 | GitHub Actions | Windows Build 与 Windows Release 均成功 |
 | Release 附件 | `GitDesk-0.4.0-x64-setup.exe`，已下载核对文件版本为 0.4.0 |
 | 安装包本地构建 | 成功，产物 44.6 MB |

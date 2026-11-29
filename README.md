@@ -65,28 +65,32 @@
 `--snapshot` 离屏渲染（非桌面截屏）。先看界面巡览，再看各页面静态图；图片走 jsDelivr CDN，避免 GitHub raw 域名在部分网络不可达。
 
 <p align="center">
-  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/gitdesk-overview.gif" width="860" alt="GitDesk 界面巡览">
+  <img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/gitdesk-overview.gif?v=0.8.0" width="860" alt="GitDesk 界面巡览">
 </p>
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/01-welcome.png" width="420" alt="欢迎页"><br><b>欢迎页</b><br>打开、克隆或初始化仓库</td>
-    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/02-status.png" width="420" alt="变更页"><br><b>变更页</b><br>暂存 / 未暂存与行级 diff</td>
+    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/01-welcome.png?v=0.8.0" width="420" alt="欢迎页"><br><b>欢迎页</b><br>打开、克隆或初始化仓库</td>
+    <td align="center" width="50%"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/02-status.png?v=0.8.0" width="420" alt="变更页"><br><b>变更页</b><br>暂存 / 未暂存与行级 diff</td>
   </tr>
   <tr>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/03-log.png" width="420" alt="历史页"><br><b>历史页</b><br>提交详情、补丁与 cherry-pick</td>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/04-branch.png" width="420" alt="分支页"><br><b>分支页</b><br>新建、切换、合并、删除</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/03-log.png?v=0.8.0" width="420" alt="历史页"><br><b>历史页</b><br>提交详情、补丁与 cherry-pick</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/04-branch.png?v=0.8.0" width="420" alt="分支页"><br><b>分支页</b><br>新建、切换、合并、删除</td>
   </tr>
   <tr>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/05-remote.png" width="420" alt="远程页"><br><b>远程页</b><br>fetch / pull / push 与领先落后</td>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/06-settings.png" width="420" alt="设置页"><br><b>设置页</b><br>身份、凭据、语言与关闭行为</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/05-remote.png?v=0.8.0" width="420" alt="远程页"><br><b>远程页</b><br>fetch / pull / push 与领先落后</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/06-settings.png?v=0.8.0" width="420" alt="设置页"><br><b>设置页</b><br>身份、凭据、语言与关闭行为</td>
   </tr>
   <tr>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/07-repos.png" width="420" alt="仓库管理页"><br><b>仓库管理页</b><br>添加、扫描与批量更新</td>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/08-git-setup.png" width="420" alt="无 Git 时的安装引导"><br><b>Git 安装引导</b><br>首次启动检测与自动安装</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/20-github.png?v=0.8.0" width="420" alt="GitHub 工具"><br><b>GitHub 工具</b><br>PR / Tag / Release / Actions 产物 / 仓库设置</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/21-create-github.png?v=0.8.0" width="420" alt="新建 GitHub 仓库"><br><b>新建 GitHub 仓库</b><br>在当前账号下创建公开 / 私有仓库</td>
   </tr>
   <tr>
-    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/09-close-choice.png" width="420" alt="关闭询问"><br><b>关闭询问</b><br>后台运行 / 退出，支持记住选择</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/07-repos.png?v=0.8.0" width="420" alt="仓库管理页"><br><b>仓库管理页</b><br>添加、扫描与批量更新</td>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/08-git-setup.png?v=0.8.0" width="420" alt="无 Git 时的安装引导"><br><b>Git 安装引导</b><br>首次启动检测与自动安装</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://gcore.jsdelivr.net/gh/styisme/GitDesk@main/docs/screenshots/09-close-choice.png?v=0.8.0" width="420" alt="关闭询问"><br><b>关闭询问</b><br>后台运行 / 退出，支持记住选择</td>
     <td></td>
   </tr>
 </table>
@@ -117,6 +121,7 @@ src/GitDesk.Windows/
 │   ├── Loc.cs                 # 中英资源切换（auto / zh-CN / en-US）
 │   ├── TrayIcon.cs            # 托盘图标、菜单与后台隐藏提示
 │   ├── GitHubLogin.cs         # 调起 GCM 浏览器授权并读回 token
+│   ├── GitHubService.cs       # GitHub REST：PR、Tag、Release、Actions 产物、仓库创建与设置
 │   ├── SelfTest.cs            # 无界面链路自测
 │   ├── SnapshotMode.cs        # 离屏截图，用于视觉自检
 │   └── Anim.cs                # 轻量动效
@@ -125,6 +130,8 @@ src/GitDesk.Windows/
 │   ├── LogView                # 历史页：提交列表 + 详情 + 补丁 + 拣选
 │   ├── BranchView             # 分支页：检出、新建、删除、合并
 │   ├── RemoteView             # 远程页：fetch / pull / push
+│   ├── GitHubWindow           # GitHub 协作：PR / Release / Actions / 仓库设置
+│   ├── CreateGitHubRepoWindow # 当前账号下新建 GitHub 仓库
 │   ├── ReposWindow            # 多仓库管理
 │   ├── CloneWindow            # 克隆对话框
 │   ├── CloneUserWindow        # 按 GitHub 用户批量克隆
@@ -149,7 +156,7 @@ src/GitDesk.Windows/
 
 系统要求：Windows 10（建议 1809 及以上）或 Windows 11，x64。安装包自带 .NET 运行时；SSH 地址仍需要系统 Git。
 
-1. 从 [Releases](https://github.com/styisme/GitDesk/releases/latest) 下载 `GitDesk-<版本>-x64-setup.exe`（当前为 `0.6.0`）。
+1. 从 [Releases](https://github.com/styisme/GitDesk/releases/latest) 下载 `GitDesk-<版本>-x64-setup.exe`（当前为 `0.8.0`）。
 2. 双击安装。默认按当前用户装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；向导里也可以选“为所有用户安装”。
 3. 首次启动会检查系统 Git。没装时可以点“自动安装 Git”（先走 winget，失败后下载官方安装包）；也可以自己装 Git for Windows 后重启 GitDesk。
 4. 开始菜单快捷方式始终创建；桌面和任务栏快捷方式在安装时可选。Windows 11 不允许安装程序静默固定任务栏，若任务栏没有 GitDesk，打开开始菜单右键 GitDesk，选择“固定到任务栏”。
@@ -189,7 +196,7 @@ winget install --id JRSoftware.InnoSetup -e
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包；也可以用 `-Version 0.6.0` 显式覆盖版本号（CI 会从 CHANGELOG 读取后传入）。
+产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包；也可以用 `-Version 0.8.0` 显式覆盖版本号（CI 会从 CHANGELOG 读取后传入）。
 
 安装向导采用深色 GitDesk 品牌图与动态深浅色样式；默认按当前用户安装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；安装向导里也可以选择「为所有用户安装」。始终创建开始菜单快捷方式，可选桌面和任务栏快捷方式。Windows 11 不允许安装程序静默固定任务栏，若任务栏没有出现 GitDesk，可在开始菜单右键 GitDesk 选择「固定到任务栏」，完成页也会提示。卸载不会删除 `%APPDATA%\GitDesk\settings.json`，重装后身份和仓库列表还在。当前未做代码签名，首次运行安装包时 SmartScreen 可能提示「未知发布者」。
 
