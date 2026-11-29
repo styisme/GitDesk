@@ -17,7 +17,8 @@
 - 远程分支管理：分支页可删除远程分支、把本地分支设为远程分支的上游
 - 历史分页：默认加载 300 条，新增“加载更多”
 - 凭据加密：HTTPS Token 与 SSH 口令使用 Windows DPAPI（CurrentUser）保存，旧版明文配置下次保存时自动迁移
-- 自测扩展：`--selftest` 覆盖 stash、tag、amend、revert、冲突标记与继续；`--snapshot` 增加储藏/标签对话框截图
+- 逐块暂存：未暂存文件可打开分块对话框，只把选中的 hunk 写入索引，工作区不变（依赖系统 Git）
+- 自测扩展：`--selftest` 覆盖 stash、tag、amend、revert、冲突标记与继续、hunk 暂存；`--snapshot` 增加储藏/标签/逐块暂存截图
 
 ## [0.4.0] - 2026-11-29
 

@@ -21,6 +21,7 @@
             <Button Content="{DynamicResource Status_UnstageAll}" Click="UnstageAll_Click" Style="{StaticResource BaseButton}"/>
             <Button Content="{DynamicResource Status_DiscardSelected}" Click="Discard_Click" Style="{StaticResource DangerButton}"/>
             <Button Content="{DynamicResource Status_Stash}" Click="Stash_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Status_HunkStage}" Click="HunkStage_Click" Style="{StaticResource BaseButton}"/>
             <Button Content="{DynamicResource Common_Refresh}" Click="Refresh_Click" Style="{StaticResource BaseButton}" Margin="0"/>
         </StackPanel>
 

@@ -100,6 +100,32 @@ public static class SelfTest
             var snap = sw.Snapshot();
             log.AppendLine($"snapshot branch={snap.Branch} ahead={snap.Ahead} behind={snap.Behind}");
 
+            if (GitEnvironment.IsAvailable)
+            {
+                var hunksPath = Path.Combine(temp, "hunks.txt");
+                var baseLines = Enumerable.Range(1, 20).Select(i => $"line {i}").ToList();
+                File.WriteAllText(hunksPath, string.Join("\n", baseLines) + "\n");
+                sw.Stage(new[] { "hunks.txt" });
+                sw.Commit("hunks base");
+
+                baseLines[2] = "line 3 changed";
+                baseLines[17] = "line 18 changed";
+                File.WriteAllText(hunksPath, string.Join("\n", baseLines) + "\n");
+                var hunks = sw.Hunks("hunks.txt");
+                log.AppendLine($"hunks    count={hunks.Count}");
+                sw.StageHunk("hunks.txt", hunks[0]);
+                var (stagedHunk, unstagedHunk) = sw.Status();
+                log.AppendLine($"hunk-1   staged={stagedHunk.Count} unstaged={unstagedHunk.Count} remain={sw.Hunks("hunks.txt").Count}");
+                var remain = sw.Hunks("hunks.txt");
+                if (remain.Count > 0) sw.StageHunk("hunks.txt", remain[0]);
+                sw.Commit("hunk staged");
+                log.AppendLine($"hunk-commit {sw.Log(1)[0].Summary}");
+            }
+            else
+            {
+                log.AppendLine("hunk staging skipped (system git unavailable)");
+            }
+
             sw.Close();
 
             if (!string.IsNullOrWhiteSpace(externalRepo) && Directory.Exists(externalRepo))

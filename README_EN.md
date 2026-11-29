@@ -145,6 +145,7 @@ The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults
 3. **Rebase**: not implemented because libgit2 has no matching API.
 4. **Large repositories**: History loads 300 commits by default with a Load more button; search filters only the loaded commits, not the whole repository.
 5. **Tags**: a dedicated tag dialog can create lightweight/annotated tags and delete local tags; pushing tags still needs the remote page or command line.
+6. **Hunk staging**: unstaged files can be staged hunk by hunk (select the file on Changes → "Stage hunks"), writing only the index; it requires system Git and does not yet support line-level or per-hunk unstaging.
 
 ## FAQ
 

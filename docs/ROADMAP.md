@@ -7,7 +7,7 @@
 ## 当前状态
 
 - **0.4.0** 已发布：变更/历史/分支/远程、多仓库管理、Git 自动安装、中英双语、后台托盘、单实例、品牌化安装包。
-- 开发中（未发布）：储藏、标签管理、amend/revert、冲突继续、远程分支管理、历史“加载更多”、DPAPI 凭据加密。
+- 开发中（未发布）：储藏、标签管理、amend/revert、冲突继续、远程分支管理、历史“加载更多”、DPAPI 凭据加密、逐块暂存。
 - 质量门禁：Debug/Release 编译、`--selftest`、`--snapshot`、Windows CI 和 Release 工作流。
 
 ## 下一阶段候选
@@ -15,7 +15,7 @@
 按优先级排列，先解决真实使用中阻断流程的问题：
 
 1. **冲突处理闭环的深水区**：内置三方合并编辑器与逐块选择；当前已能标记解决并继续，但复杂冲突仍需外部工具。
-2. **逐块 / 逐行暂存**：把整文件暂存细化到 hunk 和 line，减少“为了一个改动暂存整个文件”。
+2. **逐行暂存**：hunk 级已支持，下一步细化到 line，并支持取消暂存单个 hunk。
 3. **历史后端搜索与 blame**：当前搜索只过滤已加载的提交；下一步做全库搜索和逐行作者。
 4. **rebase**：libgit2 没有直接 API，需要评估“调用系统 Git”还是等待上游能力；在方案确定前不承诺。
 5. **代码签名**：减少 SmartScreen “未知发布者”提示；需要证书和持续签名流程。
@@ -42,7 +42,7 @@ This is a directional list, not a delivery promise. Versions and timing will cha
 ### Current state
 
 - **0.4.0** is released: changes/history/branches/remotes, multi-repository management, automatic Git installation, Chinese/English UI, tray mode, single instance, and a branded installer.
-- In development (unreleased): stash, tag management, amend/revert, conflict continue, remote branch management, history Load more, and DPAPI credential encryption.
+- In development (unreleased): stash, tag management, amend/revert, conflict continue, remote branch management, history Load more, DPAPI credential encryption, and hunk staging.
 - Quality gates: Debug/Release builds, `--selftest`, `--snapshot`, Windows CI, and the release workflow.
 
 ### Next candidates
@@ -50,7 +50,7 @@ This is a directional list, not a delivery promise. Versions and timing will cha
 Ordered by priority; blocking workflow issues come first:
 
 1. **Deeper conflict workflow**: a built-in three-way merge editor and per-hunk selection. Today conflicts can be marked resolved and continued, but complex ones still need external tools.
-2. **Hunk / line staging**: narrow staging from whole files to hunks and lines.
+2. **Line staging**: hunk-level staging is in place; next is line-level selection and unstaging a single hunk.
 3. **Backend history search and blame**: search currently filters only loaded commits; next is repository-wide search and per-line authorship.
 4. **Rebase**: libgit2 has no direct API. Evaluate calling system Git versus waiting for upstream support; no promise until the approach is settled.
 5. **Code signing**: reduce the SmartScreen “unknown publisher” warning; requires a certificate and a signing pipeline.

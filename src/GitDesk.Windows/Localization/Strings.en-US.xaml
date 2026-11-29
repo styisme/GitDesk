@@ -494,4 +494,19 @@
   <sys:String x:Key="Status_ConflictContinueBusy">Continuing {0}…</sys:String>
   <sys:String x:Key="Status_ConflictNoGit">Git for Windows is required to continue</sys:String>
   <sys:String x:Key="Status_ConflictContinueDone">Continued {0}</sys:String>
+
+  <sys:String x:Key="Git_NoHunks">This file has no textual hunks to stage</sys:String>
+  <sys:String x:Key="Git_HunkStaged">Staged hunk {0}</sys:String>
+  <sys:String x:Key="Git_HunkStageFailed">Stage hunk failed: {0}</sys:String>
+  <sys:String x:Key="Status_HunkStage">Stage hunks</sys:String>
+  <sys:String x:Key="Status_HunkSelectFile">Select a file in the unstaged list first.</sys:String>
+  <sys:String x:Key="Hunk_Title">Stage hunks</sys:String>
+  <sys:String x:Key="Hunk_Subtitle">Write only the selected hunk to the index; the working tree stays unchanged.</sys:String>
+  <sys:String x:Key="Hunk_Empty">This file has no textual hunks to stage.</sys:String>
+  <sys:String x:Key="Hunk_Stage">Stage selected</sys:String>
+  <sys:String x:Key="Hunk_StageAll">Stage all hunks</sys:String>
+  <sys:String x:Key="Hunk_Select">Select a hunk first.</sys:String>
+  <sys:String x:Key="Hunk_Staged">Staged hunk {0}</sys:String>
+  <sys:String x:Key="Hunk_NoGit">Git for Windows is required for hunk staging</sys:String>
+  <sys:String x:Key="Hunk_File">File: {0}</sys:String>
 </ResourceDictionary>

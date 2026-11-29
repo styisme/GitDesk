@@ -36,6 +36,12 @@ public sealed record OperationState(string Kind, string Label, int Conflicts)
     public bool Active => Kind.Length > 0;
 }
 
+/// <summary>工作区 diff 中的一个 hunk，供“逐块暂存”选择。</summary>
+public sealed record DiffHunk(int Index, string Header, string Body, int Added, int Removed)
+{
+    public string Preview => Header + "\n" + Body;
+}
+
 /// <summary>仓库顶部的状态栏快照。</summary>
 public sealed record RepoSnapshot(string Path, string Branch, int Ahead, int Behind, bool Detached, bool HasUpstream);
 
@@ -257,6 +263,73 @@ public sealed class GitService
         catch (Exception ex)
         {
             return Loc.F("Git_DiffError", ex.Message);
+        }
+    }
+
+    /// <summary>把未暂存的单文件 diff 拆成 hunk，供逐块暂存。</summary>
+    public List<DiffHunk> Hunks(string path)
+    {
+        var diff = DiffForPath(path, staged: false, untracked: false);
+        var lines = diff.Replace("\r\n", "\n").Split('\n').ToList();
+        var first = lines.FindIndex(l => l.StartsWith("@@", StringComparison.Ordinal));
+        if (first < 0) return new List<DiffHunk>();
+
+        var hunks = new List<DiffHunk>();
+        var i = first;
+        while (i < lines.Count)
+        {
+            if (!lines[i].StartsWith("@@", StringComparison.Ordinal)) { i++; continue; }
+            var header = lines[i];
+            var body = new List<string>();
+            i++;
+            while (i < lines.Count && !lines[i].StartsWith("@@", StringComparison.Ordinal))
+            {
+                body.Add(lines[i]);
+                i++;
+            }
+            var added = body.Count(l => l.StartsWith("+", StringComparison.Ordinal));
+            var removed = body.Count(l => l.StartsWith("-", StringComparison.Ordinal));
+            hunks.Add(new DiffHunk(hunks.Count, header, string.Join("\n", body), added, removed));
+        }
+        return hunks;
+    }
+
+    /// <summary>
+    /// 只把一个 hunk 写进索引，工作区保持不变。git apply --cached 比手工拼 blob
+    /// 更能保证换行符和文件模式一致；没有系统 Git 时这个功能不可用。
+    /// </summary>
+    public string StageHunk(string path, DiffHunk hunk)
+    {
+        if (!GitEnvironment.IsAvailable)
+            throw new GitException(Loc.T("Git_SystemGitMissing"));
+
+        var diff = DiffForPath(path, staged: false, untracked: false);
+        var lines = diff.Replace("\r\n", "\n").Split('\n').ToList();
+        var first = lines.FindIndex(l => l.StartsWith("@@", StringComparison.Ordinal));
+        if (first < 0) throw new GitException(Loc.T("Git_NoHunks"));
+
+        var header = lines.Take(first)
+            .Where(l => l.StartsWith("diff --git", StringComparison.Ordinal)
+                        || l.StartsWith("index ", StringComparison.Ordinal)
+                        || l.StartsWith("--- ", StringComparison.Ordinal)
+                        || l.StartsWith("+++ ", StringComparison.Ordinal))
+            .ToList();
+        if (header.Count == 0) throw new GitException(Loc.T("Git_NoHunks"));
+
+        var patch = string.Join("\n", header) + "\n" + hunk.Preview.TrimEnd('\n') + "\n";
+        var temp = Path.Combine(Path.GetTempPath(), "gitdesk-hunk-" + Guid.NewGuid().ToString("N")[..8] + ".patch");
+
+        try
+        {
+            File.WriteAllText(temp, patch, new System.Text.UTF8Encoding(false));
+            GitCli.Run(RepoPath, new[] { "apply", "--cached", "--whitespace=nowarn", temp });
+            return Loc.F("Git_HunkStaged", hunk.Index + 1);
+        }
+        catch (GitException) { throw; }
+        catch (Exception ex) { throw new GitException(Loc.F("Git_HunkStageFailed", ex.Message), ex); }
+        finally
+        {
+            try { File.Delete(temp); } catch { }
         }
     }
 

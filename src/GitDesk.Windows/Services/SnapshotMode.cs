@@ -123,6 +123,22 @@ public static class SnapshotMode
                     Capture(tags, Path.Combine(outDir, "11-tags.png"));
                     tags.Close();
                 }
+
+                var unstaged = GitService.Current.Status().Unstaged.FirstOrDefault();
+                if (unstaged is not null)
+                {
+                    var hunks = new Views.HunkWindow(unstaged.Path)
+                    {
+                        WindowStartupLocation = WindowStartupLocation.Manual,
+                        Left = -4000,
+                        Top = -4000,
+                        ShowInTaskbar = false
+                    };
+                    hunks.Show();
+                    await Task.Delay(300);
+                    Capture(hunks, Path.Combine(outDir, "12-hunks.png"));
+                    hunks.Close();
+                }
             }
 
             // 没有 Git 时的安装引导（用 GITDESK_NO_GIT=1 预览/截图）

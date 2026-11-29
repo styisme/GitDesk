@@ -493,4 +493,19 @@
   <sys:String x:Key="Status_ConflictContinueBusy">正在继续{0}…</sys:String>
   <sys:String x:Key="Status_ConflictNoGit">需要 Git for Windows 才能继续操作</sys:String>
   <sys:String x:Key="Status_ConflictContinueDone">已继续{0}</sys:String>
+
+  <sys:String x:Key="Git_NoHunks">这个文件没有可分块的文本改动</sys:String>
+  <sys:String x:Key="Git_HunkStaged">已暂存第 {0} 块</sys:String>
+  <sys:String x:Key="Git_HunkStageFailed">暂存块失败：{0}</sys:String>
+  <sys:String x:Key="Status_HunkStage">逐块暂存</sys:String>
+  <sys:String x:Key="Status_HunkSelectFile">先在未暂存列表选中一个文件。</sys:String>
+  <sys:String x:Key="Hunk_Title">逐块暂存</sys:String>
+  <sys:String x:Key="Hunk_Subtitle">只把选中的 hunk 写进暂存区，工作区保持不变。</sys:String>
+  <sys:String x:Key="Hunk_Empty">这个文件没有可分块的文本改动。</sys:String>
+  <sys:String x:Key="Hunk_Stage">暂存选中块</sys:String>
+  <sys:String x:Key="Hunk_StageAll">暂存全部块</sys:String>
+  <sys:String x:Key="Hunk_Select">先选中一块。</sys:String>
+  <sys:String x:Key="Hunk_Staged">已暂存第 {0} 块</sys:String>
+  <sys:String x:Key="Hunk_NoGit">需要 Git for Windows 才能逐块暂存</sys:String>
+  <sys:String x:Key="Hunk_File">文件：{0}</sys:String>
 </ResourceDictionary>
