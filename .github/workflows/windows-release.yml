@@ -185,3 +185,22 @@ jobs:
           gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" --json assets \
             -q '.assets[] | "\(.name)  \(.size) bytes  \(.state)"'
           echo "Linux 包 sha256: ${sha}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mention the Linux asset in the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          sha=$(cut -d' ' -f1 /tmp/linux.sha256)
+          body=$(gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" --json body -q .body)
+          if printf '%s' "$body" | grep -q 'linux-x64.tar.gz'; then
+            echo "Release notes already mention the Linux package."
+            exit 0
+          fi
+          {
+            printf '%s\n\n' "$body"
+            printf '### Linux x64\n\n'
+            printf '`GitDesk-%s-linux-x64.tar.gz`（sha256 `%s`）：解压后执行 `gitdesk/run.sh`，需要 .NET 10 运行时与系统 `git`。\n' "$VERSION" "$sha"
+          } > /tmp/release_body.md
+          gh release edit "v${VERSION}" --repo "$GITHUB_REPOSITORY" --notes-file /tmp/release_body.md
