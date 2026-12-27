@@ -180,9 +180,19 @@ src/GitDesk.Windows/
 
 配置保存在 `%APPDATA%\GitDesk\settings.json`；卸载不会删除它，重装后提交身份和仓库列表还在。要彻底清理，手动删除该目录。安装、SmartScreen、任务栏、Git 检测和认证问题见 [docs/FAQ.md](docs/FAQ.md)。
 
+### Linux（移植版）
+
+Linux 版是同一个 WPF 界面的移植：本地仓库操作走 libgit2，SSH 传输仍需要系统 Git。
+
+1. 需要 .NET 10 运行时（`~/.dotnet`），以及系统 `git`、`libsecret`（GitHub 登录用）。
+2. 可选装 Git Credential Manager 以获得“用 GitHub 登录…”：把 GCM 的 `git-credential-manager` 放到 `~/.local/bin`；也可直接填写用户名 + Personal Access Token。
+3. 用下面的构建命令出包后，`run.sh` 启动；桌面项、图标与自测脚本见 `src/GitDesk.Linux`。
+
+配置保存在 `~/.config/GitDesk/settings.json`，仓库列表与提交身份在同处。
+
 ## 构建与运行
 
-需要 .NET 10 SDK（Windows）。
+需要 .NET 10 SDK（Windows；Linux 见下）。
 
 ```powershell
 dotnet build GitDesk.slnx
@@ -193,6 +203,23 @@ dotnet run --project src\GitDesk.Windows
 
 ```powershell
 dotnet run --project src\GitDesk.Windows -- --selftest "C:\path\to\some\repo" selftest.txt
+```
+
+Linux 移植版（任意 Linux 发行版，x64）：
+
+```bash
+cd src/GitDesk.Linux
+dotnet publish -c Release -r linux-x64 --self-contained false -o out
+cp run.sh out/ && chmod +x out/run.sh
+./out/run.sh
+```
+
+工程里的 `run.sh` 需要放在可执行文件同一目录；它会补 `DOTNET_ROOT`、`GITDESK_GIT_EXE` 与 `libSDL3.so` 软链，日志写到 `~/.cache/gitdesk/last-run.log`。
+
+无界面自测（Linux）：
+
+```bash
+./run.sh --selftest /tmp/some-repo /tmp/selftest.txt
 ```
 
 配置保存在 `%APPDATA%\GitDesk\settings.json`（提交身份、HTTPS 凭据、SSH 私钥路径、界面语言、仓库列表）。

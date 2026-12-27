@@ -1,0 +1,99 @@
+<Window x:Class="GitDesk.Windows.Views.GitHubActionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource GitHub_ActionsTitle}" Width="700" Height="780" MinWidth="580" MinHeight="500"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource BgBrush}">
+    <Grid Margin="22,18,22,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource GitHub_ActionsTitle}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="{DynamicResource GitHub_ActionsSubtitle}" Style="{StaticResource MutedText}"
+                           TextWrapping="Wrap" Margin="0,3,0,14"/>
+
+                <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{DynamicResource GitHub_Runs}" VerticalAlignment="Center"
+                                       FontFamily="{StaticResource UiFontSemibold}" FontSize="13"/>
+                            <Button Grid.Column="1" Content="{DynamicResource GitHub_Refresh}"
+                                    Click="Refresh_Click" Style="{StaticResource BaseButton}" Padding="12,6"/>
+                        </Grid>
+
+                        <ListView x:Name="RunList" Style="{StaticResource ListCard}" Height="300" Margin="0,10,0,0"
+                                  SelectionMode="Single" SelectionChanged="Run_SelectionChanged">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="2,3">
+                                        <TextBlock Text="{Binding DisplayText}" FontFamily="{StaticResource UiFontSemibold}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding MetaText}" Style="{StaticResource TinyText}"
+                                                   Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource TinyText}"
+                                                   Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button x:Name="RerunButton" Content="{DynamicResource GitHub_RerunRun}"
+                                    Click="Rerun_Click" Style="{StaticResource BaseButton}" Padding="12,6"
+                                    Margin="0,0,8,0" IsEnabled="False"/>
+                            <Button x:Name="CancelButton" Content="{DynamicResource GitHub_CancelRun}"
+                                    Click="Cancel_Click" Style="{StaticResource BaseButton}" Padding="12,6"
+                                    Margin="0,0,8,0" IsEnabled="False"/>
+                            <Button x:Name="LogsButton" Content="{DynamicResource GitHub_DownloadLogs}"
+                                    Click="Logs_Click" Style="{StaticResource BaseButton}" Padding="12,6"
+                                    IsEnabled="False"/>
+                            <Button x:Name="OpenRunButton" Content="{DynamicResource GitHub_OpenBrowser}"
+                                    Click="OpenRun_Click" Style="{StaticResource BaseButton}" Padding="12,6"
+                                    Margin="8,0,0,0" IsEnabled="False"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,4">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource GitHub_DispatchWorkflow}"
+                                   FontFamily="{StaticResource UiFontSemibold}" FontSize="13"/>
+                        <TextBlock Text="{DynamicResource GitHub_DispatchWorkflowDesc}" Style="{StaticResource MutedText}"
+                                   TextWrapping="Wrap" Margin="0,4,0,8"/>
+
+                        <TextBlock Text="{DynamicResource GitHub_Workflow}" Style="{StaticResource TinyText}"
+                                   Margin="0,0,0,4"/>
+                        <ComboBox x:Name="WorkflowCombo"/>
+
+                        <TextBlock Text="{DynamicResource GitHub_WorkflowRef}" Style="{StaticResource TinyText}"
+                                   Margin="0,8,0,4"/>
+                        <TextBox x:Name="RefBox" Height="34" VerticalContentAlignment="Center"/>
+
+                        <Button Content="{DynamicResource GitHub_RunWorkflow}" Click="Dispatch_Click"
+                                Style="{StaticResource PrimaryButton}" Padding="14,7"
+                                HorizontalAlignment="Right" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="1" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="StatusText" Text="{DynamicResource GitHub_Ready}" Style="{StaticResource TinyText}"
+                       TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <Button Grid.Column="1" Content="{DynamicResource GitHub_Close}" Click="Close_Click"
+                    Style="{StaticResource BaseButton}" Padding="16,7" IsCancel="True"/>
+        </Grid>
+    </Grid>
+</Window>

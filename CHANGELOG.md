@@ -5,6 +5,24 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [0.9.2] - 2026-12-29
+
+首次提供 Linux 移植版：同一套 WPF 界面通过 WPF-NT 在 Linux 上运行，本地仓库操作用 libgit2，需要系统 Git 处理 SSH 传输。
+
+### Added
+
+- Linux 移植版源码 `src/GitDesk.Linux`（.NET 10 + WPF-NT + LibGit2Sharp），可用 `dotnet publish -r linux-x64` 出包，配套 `run.sh` 启动器
+- Linux 下自动定位 Git Credential Manager（`git-credential-manager` / `-core` / `gcm`），支持“用 GitHub 登录…”走 OAuth 授权
+- Linux 版界面完全本地化：把 Windows 专有文案（`%APPDATA%`、DPAPI、Git for Windows）改为 Linux 对应说法
+
+### Fixed
+
+- 设置对话框改为固定底部页脚 + 单个可滚动内容区：内容再长，“取消 / 保存”也始终可见，窗口高度不再超出屏幕
+- 设置窗口打开时按屏幕可用工作区限制最大高度并在加高后重新居中，避免底部被屏幕裁掉
+- 欢迎页四个按钮改用 `WrapPanel` 且加宽到 700，1080p 下“初始化新仓库”不再被裁切
+
+[0.9.2]: https://github.com/styisme/GitDesk/releases/tag/v0.9.2
+
 ## [0.9.1] - 2026-11-29
 
 ### Changed

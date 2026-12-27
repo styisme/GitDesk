@@ -1,0 +1,91 @@
+<UserControl x:Class="GitDesk.Windows.Views.BranchView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24,20,0,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="{DynamicResource Branch_Title}" Style="{StaticResource PageTitle}" Margin="0,0,0,10"/>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="{DynamicResource Branch_New}" Click="CreateBranch_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Branch_Checkout}" Click="Checkout_Click" Style="{StaticResource PrimaryButton}"/>
+            <Button Content="{DynamicResource Branch_Merge}" Click="Merge_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Branch_Rebase}" Click="Rebase_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Branch_DeleteRemote}" Click="DeleteRemote_Click" Style="{StaticResource DangerButton}"/>
+            <Button Content="{DynamicResource Branch_SetUpstream}" Click="SetUpstream_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Branch_Rename}" Click="Rename_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Branch_Prune}" Click="Prune_Click" Style="{StaticResource BaseButton}"/>
+            <Button Content="{DynamicResource Common_Delete}" Click="Delete_Click" Style="{StaticResource DangerButton}"/>
+            <Button Content="{DynamicResource Common_Refresh}" Click="Refresh_Click" Style="{StaticResource BaseButton}" Margin="0"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="2" x:Name="LocalHeader" Text="{DynamicResource Branch_LocalHeader}" Style="{StaticResource SectionTitle}"/>
+
+        <ListView Grid.Row="3" x:Name="LocalList" Style="{StaticResource ListCard}" SelectionMode="Single"
+                  MaxHeight="240" VerticalAlignment="Top"
+                  MouseDoubleClick="LocalList_DoubleClick">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding FriendlyName}" FontFamily="{StaticResource UiFontSemibold}"/>
+                                <Border Style="{StaticResource Badge}" Background="{DynamicResource AccentSoftBrush}"
+                                        Margin="8,0,0,0">
+                                    <TextBlock Text="{DynamicResource Branch_Current}" FontSize="10" Foreground="{DynamicResource AccentBrush}"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,3,0,0">
+                                <Run Text="{Binding TipSha}"/><Run Text="  ·  "/><Run Text="{Binding TipSummary}"/>
+                            </TextBlock>
+                            <TextBlock FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,2,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Upstream}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                                <Run Text="{DynamicResource Branch_Upstream}"/><Run Text=" "/><Run Text="{Binding Upstream}"/>
+                            </TextBlock>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding TipSha}" Style="{StaticResource TinyText}"
+                                   VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <TextBlock Grid.Row="4" x:Name="RemoteHeader" Text="{DynamicResource Branch_RemoteHeader}"
+                   Style="{StaticResource SectionTitle}" Margin="0,12,0,6"/>
+
+        <ListView Grid.Row="5" x:Name="RemoteList" Style="{StaticResource ListCard}" SelectionMode="Single"
+                  MaxHeight="200" VerticalAlignment="Top"
+                  MouseDoubleClick="RemoteList_DoubleClick">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="0,2">
+                        <TextBlock Text="{Binding FriendlyName}" FontFamily="{StaticResource UiFontSemibold}"/>
+                        <TextBlock FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,3,0,0">
+                            <Run Text="{Binding TipSha}"/><Run Text="  ·  "/><Run Text="{Binding TipSummary}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>
