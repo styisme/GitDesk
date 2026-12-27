@@ -15,7 +15,7 @@ GitDesk 是一个由 AI 辅助开发的桌面 Git 客户端（Windows 安装包�
 - `src/GitDesk.Windows/MainWindow.xaml` 与 `App.xaml.cs`：主窗口布局、导航、单实例、托盘接线和关闭策略
 - `src/GitDesk.Windows/Localization/`：简体中文和英文资源字典，以及 `Loc` 切换逻辑
 - `installer/GitDesk.iss`、`installer/build.ps1`、`installer/assets/`：Inno Setup 脚本、品牌向导图生成脚本和安装包构建流程
-- `.github/workflows/`：Windows 日常构建和 CHANGELOG 驱动的 Release 工作流
+- `.github/workflows/`：Windows 日常构建、Linux 日常构建和 CHANGELOG 驱动的 Release 工作流（Linux 包由 Release 的 `linux-package` 作业自动挂载）
 - `README.md`、`README_EN.md`、`docs/USER_GUIDE_*.md`、`docs/DEVELOPMENT_CONSTRAINTS.md`、`CHANGELOG.md`：文档、用户手册和发布说明草稿
 - `docs/screenshots/` 与 `--snapshot` 截图流程：界面视觉自检产物
 
@@ -37,9 +37,9 @@ GitDesk 是一个由 AI 辅助开发的桌面 Git 客户端（Windows 安装包�
 | Release 编译 | 编译通过（0.9.2，Windows CI） |
 | `--selftest` | `RESULT: PASS` |
 | `--snapshot` | 生成 01–07、09、10–21，以及 22–26 等离屏截图；无 Git 时额外生成 08 |
-| GitHub Actions | Windows Build 与 Windows Release 均成功 |
+| GitHub Actions | Windows Build 与 Windows Release 均成功；新增 Linux Build（ubuntu-latest，publish + Xvfb 自测 + tar.gz artifact） |
 | Linux 移植版 | Debian 13 / i3-3110M（x86-64-v2）编译通过，`--selftest` 为 PASS，Xvfb 离屏截图核对界面与设置页布局 |
-| Release 附件 | `GitDesk-0.9.2-x64-setup.exe`，已核对 Release 页面与文件名 |
+| Release 附件 | `GitDesk-0.9.2-x64-setup.exe` 与 `GitDesk-0.9.2-linux-x64.tar.gz`，已核对 Release 页面、文件名与下载后的 sha256 |
 | 安装包构建 | Windows CI 成功，产物约 45 MB |
 | 关闭询问 / 托盘完整点击链路 | 部分验证：早期观察到询问框和托盘通知；最终构建未做完整前台点击验收 |
 | 安装向导视觉 | 品牌图已编译进包；0.9.x 未在真实向导中完整点击验收 |

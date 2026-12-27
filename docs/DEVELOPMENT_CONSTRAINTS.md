@@ -113,3 +113,6 @@ cp run.sh out/ && chmod +x out/run.sh
 - Windows 11 不允许安装程序静默固定任务栏，ISS 只写入 `User Pinned\TaskBar` 并在完成页提示从开始菜单右键固定；不要改 `Taskband` 二进制
 - 版本号从 `CHANGELOG.md` 顶部读取，通过 `-Version` 传给发布和安装包脚本，不直接改多个文件
 - 发布工作流只在 CHANGELOG 变更或手动触发时运行；tag 已存在则跳过，避免重复 Release
+- Linux 两套工作流都跑在 `ubuntu-latest`：`linux-build.yml` 负责 push / PR 回归，`windows-release.yml` 里的 `linux-package` 作业负责把 `GitDesk-<版本>-linux-x64.tar.gz` 挂到同一个 Release
+- Linux 包必须包含 `run.sh` 与 `Assets/app-icon.png`，`run.sh`、`GitDesk.Windows` 保持可执行位；自测在 `xvfb-run` 下跑，不能用真实显示环境假设
+- `IceTeaGroup.WPF-NT` / `IceTeaGroup.SystemDrawing-NT` 来自 nuget.org 公开源，Linux runner 不需要额外私有源

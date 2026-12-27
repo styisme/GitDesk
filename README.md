@@ -3,6 +3,7 @@
 # GitDesk
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
+[![Linux build](https://github.com/styisme/GitDesk/actions/workflows/linux-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/linux-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
 [![Version](https://img.shields.io/badge/version-0.9.2-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -112,7 +113,8 @@
 GitDesk.slnx
 .github/workflows/
 ├── windows-build.yml         # push / PR：编译、自测、出安装包 artifact
-└── windows-release.yml       # CHANGELOG 变更：打 tag、发 GitHub Release
+├── linux-build.yml           # push / PR：publish linux-x64、自测、出 tar.gz artifact
+└── windows-release.yml       # CHANGELOG 变更：打 tag、发 GitHub Release（含 Linux tar.gz）
 installer/
 ├── GitDesk.iss                # Inno Setup 6 安装脚本（中英双语、开始菜单/桌面/任务栏快捷方式）
 ├── build.ps1                  # 一键发布 + 编译安装包
@@ -247,7 +249,8 @@ pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ### GitHub Actions 云编译
 
 - `windows-build.yml`：普通 push / PR 触发，windows-latest 上编译 Release、跑服务层自测、生成自包含安装包并上传 artifact，用来日常防回归
-- `windows-release.yml`：只在 `CHANGELOG.md` 变更或手动触发时运行；从 CHANGELOG 顶部提取版本号，若同名 tag 不存在，就编译安装包、打 tag 并创建 GitHub Release
+- `linux-build.yml`：普通 push / PR 触发，ubuntu-latest 上 `dotnet publish -r linux-x64`，在 Xvfb 里跑同一套 `run.sh --selftest`，打成 `GitDesk-<版本>-linux-x64.tar.gz` 并上传 artifact
+- `windows-release.yml`：只在 `CHANGELOG.md` 变更或手动触发时运行；从 CHANGELOG 顶部提取版本号，若同名 tag 不存在，就编译安装包、打 tag 并创建 GitHub Release；随后的 `linux-package` 作业在 Ubuntu 上出 Linux tar.gz 并挂到同一个 Release
 - 版本号不需要手改多个文件：工作流把版本号通过 `-Version` 传给发布和 Inno Setup 脚本
 
 ## 怎么用

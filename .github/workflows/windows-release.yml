@@ -13,6 +13,9 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      exists: ${{ steps.version.outputs.exists }}
 
     steps:
       - uses: actions/checkout@v4
@@ -113,3 +116,72 @@ jobs:
           overwrite_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  linux-package:
+    # Linux 移植版没有安装器，单独在 Ubuntu 上 publish 出 tar.gz 再挂到同一个 Release
+    needs: release
+    if: needs.release.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install packaging and headless test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb tar gzip ca-certificates
+
+      - name: Publish Linux build
+        run: |
+          dotnet publish src/GitDesk.Linux/GitDesk.Linux.csproj \
+            -c Release -r linux-x64 --self-contained false \
+            -o build/out
+
+      - name: Assemble package
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/pkg/gitdesk
+          cp -a build/out/. build/pkg/gitdesk/
+          cp src/GitDesk.Linux/run.sh build/pkg/gitdesk/run.sh
+          cp src/GitDesk.Linux/Assets/app-icon.png build/pkg/gitdesk/app-icon.png
+          chmod +x build/pkg/gitdesk/run.sh build/pkg/gitdesk/GitDesk.Windows
+
+          tar -C build/pkg -czf "GitDesk-${VERSION}-linux-x64.tar.gz" gitdesk
+          sha256sum "GitDesk-${VERSION}-linux-x64.tar.gz" | tee /tmp/linux.sha256
+
+      - name: Linux self-test
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/gitdesk-ci-repo"
+          rm -rf "$repo" && mkdir -p "$repo"
+          git -C "$repo" init -q
+          git -C "$repo" config user.name 'GitDesk CI'
+          git -C "$repo" config user.email 'ci@gitdesk.local'
+          printf 'GitDesk CI test repository\n' > "$repo/README.md"
+          git -C "$repo" add README.md
+          git -C "$repo" commit -q -m 'Initial commit'
+
+          log="$RUNNER_TEMP/gitdesk-linux-selftest.txt"
+          xvfb-run -a build/pkg/gitdesk/run.sh --selftest "$repo" "$log"
+          cat "$log"
+          grep -q 'RESULT: PASS' "$log"
+
+      - name: Upload Linux package to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release upload "v${VERSION}" "GitDesk-${VERSION}-linux-x64.tar.gz" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          sha=$(cut -d' ' -f1 /tmp/linux.sha256)
+          gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" --json assets \
+            -q '.assets[] | "\(.name)  \(.size) bytes  \(.state)"'
+          echo "Linux 包 sha256: ${sha}" >> "$GITHUB_STEP_SUMMARY"

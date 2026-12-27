@@ -26,3 +26,8 @@ selftest.txt
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# 本地 publish / 打包产物
+build/
+GitDesk-*-linux-x64.tar.gz
+GitDesk-*-linux-x64.tar.gz.sha256

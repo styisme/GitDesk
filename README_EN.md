@@ -3,6 +3,7 @@
 # GitDesk
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
+[![Linux build](https://github.com/styisme/GitDesk/actions/workflows/linux-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/linux-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
 [![Version](https://img.shields.io/badge/version-0.9.2-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -174,7 +175,8 @@ The wizard uses dark GitDesk artwork and a dynamic light/dark style. It defaults
 ## Cloud builds
 
 - `windows-build.yml`: normal push / PR, compiles Release, runs the service self-test, builds the installer, and uploads an artifact
-- `windows-release.yml`: triggered by `CHANGELOG.md` changes or manually; reads the version at the top of CHANGELOG, builds the installer, creates a tag if missing, and publishes a GitHub Release
+- `linux-build.yml`: normal push / PR, publishes `linux-x64` on ubuntu-latest, runs the same `run.sh --selftest` under Xvfb, and uploads `GitDesk-<version>-linux-x64.tar.gz` as an artifact
+- `windows-release.yml`: triggered by `CHANGELOG.md` changes or manually; reads the version at the top of CHANGELOG, builds the installer, creates a tag if missing, and publishes a GitHub Release; the follow-up `linux-package` job attaches the Linux tarball to the same release
 
 ## Security and privacy
 
