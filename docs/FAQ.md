@@ -54,6 +54,18 @@ GitHub 会把 README 的相对图片指向 `raw.githubusercontent.com`，部分�
 
 有，0.9.2 起提供 Linux 移植版，源码在 `src/GitDesk.Linux`。它不是安装包，而是「publish 输出 + `run.sh`」的分发包：装好 .NET 10 运行时与系统 `git`，把 `run.sh` 和可执行文件放同一目录后 `./run.sh` 启动，日志在 `~/.cache/gitdesk/last-run.log`。GitHub 浏览器登录需要 Git Credential Manager（可选），没装就在设置里直接填用户名 + Token。配置在 `~/.config/GitDesk/settings.json`；Linux 没有 DPAPI，凭据以 Base64 保存在 600 权限的文件里，共用电脑请用低权限 Token。
 
+### 13. Linux 上点“用 GitHub 登录…”浏览器成功了，应用却报 406 或凭据缺失？
+
+先别怀疑网络。最常见的原因不是 GitHub 拒绝请求，而是本机没有可用的 Secret Service 凭据库：`git-credential-manager diagnose` 会显示 `Failed to open the Secret Service session / No such secret collection at path: /org/freedesktop/secrets/collection/login`。GCM 拿到 token 后写凭据库失败，git 只把最后一行错误抛给应用，于是显示成 `406 (Not Acceptable)` 之类的噪声。
+
+处理方式（任选其一）：
+
+- 让 GitDesk 自己降级：0.9.2 之后的构建在首次失败后会用 GCM 的文件凭据库重试一次，凭据落在 `~/.gcm/store`（0600）。
+- 手工固定凭据库：`git config --global credential.credentialStore plaintext`，再重新点一次登录。
+- 想让 token 进密钥环：装 `libsecret-tools`，确认 `gnome-keyring-daemon` 已随会话解锁，再 `secret-tool store` 建出默认集合，然后用 `credentialStore=secretservice`。
+
+排查时打开 GCM 自己的日志最省事：`GCM_TRACE=~/.cache/gcm/gcm-trace.log git credential-manager github login --browser --force`，日志里能看到具体请求与状态码。文件凭据库是明文，虽然权限是 0600，共用电脑请改用低权限 Token。
+
 ## English
 
 ### 1. Which systems are supported?
@@ -105,3 +117,15 @@ Use [Issues](https://github.com/styisme/GitDesk/issues/new/choose) for normal bu
 ### 12. Is there a Linux build, and how do I install it?
 
 Yes, since 0.9.2. The source is `src/GitDesk.Linux`. It is not an installer but a publish output plus `run.sh`: install the .NET 10 runtime and system `git`, keep `run.sh` beside the executable, and start `./run.sh`; the log is `~/.cache/gitdesk/last-run.log`. GitHub browser sign-in needs Git Credential Manager (optional); otherwise enter a username and token in Settings. Settings live in `~/.config/GitDesk/settings.json`; without DPAPI, credentials sit Base64-encoded in a 600-permission file, so use a low-scope token on shared machines.
+
+### 13. On Linux, the browser says the GitHub sign-in succeeded but the app reports 406 or "credential missing".
+
+Suspect the local credential store before the network. The usual cause is an unusable Secret Service store: `git-credential-manager diagnose` prints `Failed to open the Secret Service session / No such secret collection at path: /org/freedesktop/secrets/collection/login`. GCM gets the token but cannot persist it, and git passes only the last error line to the app, where it shows up as `406 (Not Acceptable)` and similar noise.
+
+Fix it in any of these ways:
+
+- Let GitDesk degrade by itself: builds after 0.9.2 retry once with GCM's file store, writing to `~/.gcm/store` (0600).
+- Pin the store manually: `git config --global credential.credentialStore plaintext`, then sign in again.
+- To keep the token in the keyring, install `libsecret-tools`, make sure `gnome-keyring-daemon` is unlocked with the session, create the default collection with `secret-tool store`, then use `credentialStore=secretservice`.
+
+For debugging, turn on GCM's own log: `GCM_TRACE=~/.cache/gcm/gcm-trace.log git credential-manager github login --browser --force`. The file store is plaintext; permissions are 0600, but prefer a low-scope token on shared machines.

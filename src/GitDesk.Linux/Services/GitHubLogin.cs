@@ -22,13 +22,29 @@ public static class GitHubLogin
 
         // --browser 让 GCM 打开 GitHub 授权页；--force 允许切换账号
         var git = GitEnvironment.Executable;
-        var (code, output) = Run(git, new[] { "credential-manager", "github", "login", "--browser", "--force" }, null, 240);
-        if (code != 0)
-            throw new GitException(Loc.F("GitHub_LoginIncomplete", string.IsNullOrWhiteSpace(output) ? "" : Tail(output)));
+        var loginArgs = new[] { "credential-manager", "github", "login", "--browser", "--force" };
+        var (code, output) = Run(git, loginArgs, null, 240);
 
-        // 登录成功后凭据已写入 Windows 凭据管理器，用 git credential fill 读回来
+        // 失败时用 GCM 的文件凭据库（plaintext，0600）重试一次：
+        // Linux 上没有 gnome-keyring 的 login 集合时，secret-service 存 token 会直接抛错，
+        // GCM 只往 stderr 抛一句“Response status code does not indicate success: 406”，
+        // 用户完全看不出是凭据库的问题。
+        Dictionary<string, string>? extraEnv = null;
+        if (code != 0)
+        {
+            extraEnv = new Dictionary<string, string> { ["GCM_CREDENTIAL_STORE"] = "plaintext" };
+            var (retryCode, retryOutput) = Run(git, loginArgs, null, 240, extraEnv);
+            if (retryCode != 0)
+            {
+                var detail = string.IsNullOrWhiteSpace(retryOutput) ? output : retryOutput;
+                throw new GitException(Loc.F("GitHub_LoginIncomplete", string.IsNullOrWhiteSpace(detail) ? "" : Tail(detail)));
+            }
+        }
+
+        // 登录成功后凭据已写入凭据库，用 git credential fill 读回来
+        // 走了降级重试时，fill 也必须用同一个凭据库，否则会去 secret-service 里找不到
         var stdin = $"protocol=https\nhost={Host}\n\n";
-        var (fillCode, fillOut) = Run(git, new[] { "credential", "fill" }, stdin, 60);
+        var (fillCode, fillOut) = Run(git, new[] { "credential", "fill" }, stdin, 60, extraEnv);
         var user = Extract(fillOut, "username");
         var token = Extract(fillOut, "password");
         if (fillCode != 0 || string.IsNullOrEmpty(user) || string.IsNullOrEmpty(token))
@@ -65,7 +81,7 @@ public static class GitHubLogin
         return lines.Length == 0 ? "" : lines[^1].Trim();
     }
 
-    private static (int Code, string Output) Run(string exe, string[] args, string? stdin, int timeoutSeconds)
+    private static (int Code, string Output) Run(string exe, string[] args, string? stdin, int timeoutSeconds, IDictionary<string, string>? extraEnv = null)
     {
         var psi = new ProcessStartInfo(exe)
         {
@@ -80,6 +96,8 @@ public static class GitHubLogin
         foreach (var a in args) psi.ArgumentList.Add(a);
         // GCM 自己发 OAuth/API 请求，需要与应用内代理保持一致
         ProxyService.ApplyEnvironment(psi);
+        if (extraEnv is not null)
+            foreach (var (k, v) in extraEnv) psi.Environment[k] = v;
 
         using var p = Process.Start(psi) ?? throw new GitException(Loc.F("GitHub_CannotStart", exe));
         var stdout = new System.Text.StringBuilder();
