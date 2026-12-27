@@ -4,9 +4,9 @@
 
 ## 中文
 
-### 1. 支持哪些 Windows 版本？
+### 1. 支持哪些系统？
 
-Windows 10（建议 1809 及以上）和 Windows 11，x64。安装包自带 .NET 运行时，目标机器不需要预装 .NET；但 SSH 地址需要系统 Git。
+Windows 10（建议 1809 及以上）和 Windows 11，x64；0.9.2 起另有 Linux 移植版（见第 12 条）。Windows 安装包自带 .NET 运行时，目标机器不需要预装 .NET；但 SSH 地址需要系统 Git。
 
 ### 2. 安装时提示“未知发布者”怎么办？
 
@@ -32,7 +32,7 @@ Windows 11 不允许安装程序静默固定任务栏。打开开始菜单，右
 
 ### 7. 设置和 Token 存在哪里？会上传吗？
 
-`%APPDATA%\GitDesk\settings.json`，包括提交身份、HTTPS Token、SSH 私钥路径、语言、关闭行为和仓库列表。HTTPS Token 与 SSH 口令使用 Windows DPAPI 加密（仅当前 Windows 用户可解密），SSH 私钥路径和仓库列表等元数据仍是明文；不会上传到任何服务器。共用电脑建议用低权限 Token，且不要把这个文件提交到仓库。
+`%APPDATA%\GitDesk\settings.json`，包括提交身份、HTTPS Token、SSH 私钥路径、语言、关闭行为和仓库列表。Windows 下 HTTPS Token 与 SSH 口令使用 DPAPI 加密（仅当前 Windows 用户可解密）；Linux 版配置在 `~/.config/GitDesk/settings.json`，没有 DPAPI，凭据以 Base64 保存、靠 600 权限保护，等同明文。SSH 私钥路径和仓库列表等元数据在两个平台都是明文；不会上传到任何服务器。共用电脑建议用低权限 Token，且不要把这个文件提交到仓库。
 
 ### 8. 为什么安装包约 45 MB？
 
@@ -48,13 +48,17 @@ GitHub 会把 README 的相对图片指向 `raw.githubusercontent.com`，部分�
 
 ### 11. 怎么反馈问题？
 
-普通 Bug 和功能请求请用 [Issues](https://github.com/styisme/GitDesk/issues/new/choose)，并按模板附版本、Windows 版本和复现步骤。安全漏洞不要开公开 Issue，走 [SECURITY.md](../SECURITY.md) 里的私密渠道。
+普通 Bug 和功能请求请用 [Issues](https://github.com/styisme/GitDesk/issues/new/choose)，并按模板附版本、系统（Windows 版本或 Linux 发行版）和复现步骤。安全漏洞不要开公开 Issue，走 [SECURITY.md](../SECURITY.md) 里的私密渠道。
+
+### 12. 有 Linux 版吗？怎么装？
+
+有，0.9.2 起提供 Linux 移植版，源码在 `src/GitDesk.Linux`。它不是安装包，而是「publish 输出 + `run.sh`」的分发包：装好 .NET 10 运行时与系统 `git`，把 `run.sh` 和可执行文件放同一目录后 `./run.sh` 启动，日志在 `~/.cache/gitdesk/last-run.log`。GitHub 浏览器登录需要 Git Credential Manager（可选），没装就在设置里直接填用户名 + Token。配置在 `~/.config/GitDesk/settings.json`；Linux 没有 DPAPI，凭据以 Base64 保存在 600 权限的文件里，共用电脑请用低权限 Token。
 
 ## English
 
-### 1. Which Windows versions are supported?
+### 1. Which systems are supported?
 
-Windows 10 (1809 or later recommended) and Windows 11, x64. The installer is self-contained and does not require .NET on the target machine; SSH URLs do require system Git.
+Windows 10 (1809 or later recommended) and Windows 11, x64; since 0.9.2 there is also a Linux port (see 12). The Windows installer is self-contained and does not require .NET on the target machine; SSH URLs do require system Git.
 
 ### 2. SmartScreen says “unknown publisher”. What should I do?
 
@@ -80,7 +84,7 @@ The Changes page shows a conflict banner and conflicted files. For simple cases,
 
 ### 7. Where are settings and tokens stored? Are they uploaded?
 
-`%APPDATA%\GitDesk\settings.json` stores author identity, HTTPS tokens, SSH key paths, language, close behavior, and the repository list. HTTPS tokens and SSH passphrases are protected with Windows DPAPI (CurrentUser); SSH key paths and repository metadata remain plaintext. Nothing is uploaded. Use a low-scope token on shared machines and never commit this file.
+`%APPDATA%\GitDesk\settings.json` stores author identity, HTTPS tokens, SSH key paths, language, close behavior, and the repository list. On Windows, HTTPS tokens and SSH passphrases are protected with DPAPI (CurrentUser). On Linux, settings live in `~/.config/GitDesk/settings.json`; there is no DPAPI, so credentials are stored Base64-encoded behind 600 file permissions, which is effectively plaintext. SSH key paths and repository metadata remain plaintext on both platforms. Nothing is uploaded. Use a low-scope token on shared machines and never commit this file.
 
 ### 8. Why is the installer about 45 MB?
 
@@ -96,4 +100,8 @@ Yes. Uninstalling does not delete `%APPDATA%\GitDesk\settings.json`, so author i
 
 ### 11. How do I report a problem?
 
-Use [Issues](https://github.com/styisme/GitDesk/issues/new/choose) for normal bugs and feature requests, including the version, Windows version, and reproduction steps. Do not open a public issue for security problems; use the private channel in [SECURITY.md](../SECURITY.md).
+Use [Issues](https://github.com/styisme/GitDesk/issues/new/choose) for normal bugs and feature requests, including the version, the OS (Windows version or Linux distribution), and reproduction steps. Do not open a public issue for security problems; use the private channel in [SECURITY.md](../SECURITY.md).
+
+### 12. Is there a Linux build, and how do I install it?
+
+Yes, since 0.9.2. The source is `src/GitDesk.Linux`. It is not an installer but a publish output plus `run.sh`: install the .NET 10 runtime and system `git`, keep `run.sh` beside the executable, and start `./run.sh`; the log is `~/.cache/gitdesk/last-run.log`. GitHub browser sign-in needs Git Credential Manager (optional); otherwise enter a username and token in Settings. Settings live in `~/.config/GitDesk/settings.json`; without DPAPI, credentials sit Base64-encoded in a 600-permission file, so use a low-scope token on shared machines.

@@ -4,20 +4,20 @@
 
 [![Windows build](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-build.yml)
 [![Release](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml/badge.svg)](https://github.com/styisme/GitDesk/actions/workflows/windows-release.yml)
-[![Version](https://img.shields.io/badge/version-0.9.1-512BD4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.2-512BD4)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-brightgreen)]()
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2B%20%7C%20Linux%20x64-brightgreen)]()
 [![Made with AI](https://img.shields.io/badge/made%20with-AI-FF6B6B)](docs/AI_DISCLOSURE.md)
 
-一个原生 Windows Git 客户端：**.NET 10 + WPF + LibGit2Sharp**，浅色 Fluent 界面，覆盖日常的仓库浏览、暂存提交、历史、分支与远程协作。
+一个原生 Git 客户端：**.NET 10 + WPF + LibGit2Sharp**，浅色 Fluent 界面，覆盖日常的仓库浏览、暂存提交、历史、分支与远程协作。主体是 Windows 安装包版，另提供 Linux 移植版（同一套界面，见下方「Linux（移植版）」）。
 
 底层 Git 能力由 libgit2（LibGit2Sharp 0.32）提供；HTTPS 走原生实现，SSH 地址交给系统 Git 完成。
 
-**下载最新版**：[GitDesk Releases](https://github.com/styisme/GitDesk/releases/latest) · Windows 10/11 x64 · 约 45 MB · 自带 .NET 运行时
+**下载最新版**：[GitDesk Releases](https://github.com/styisme/GitDesk/releases/latest) · Windows 10/11 x64 安装包约 45 MB、自带 .NET 运行时 · Linux x64 提供移植版源码与分发包
 
 ## AI 生成声明
 
-本项目由 AI 辅助开发。AI 参与代码、界面与文档的起草和迭代；需求定义、Windows 真机验证、安装包验收与发布决策由维护者负责。详细范围见 [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md)，开发规则见 [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md)。
+本项目由 AI 辅助开发。AI 参与代码、界面与文档的起草和迭代；需求定义、Windows 与 Linux 真机验证、安装包验收与发布决策由维护者负责。详细范围见 [docs/AI_DISCLOSURE.md](docs/AI_DISCLOSURE.md)，开发规则见 [docs/AI-DEVELOPMENT-GUIDELINES.md](docs/AI-DEVELOPMENT-GUIDELINES.md)。
 
 ## 为什么是 GitDesk
 
@@ -29,7 +29,7 @@
 
 ## 版本与状态
 
-当前版本 **0.9.1**，已发布 Windows 安装包。完整历史见 [CHANGELOG.md](CHANGELOG.md)；下一阶段方向见 [docs/ROADMAP.md](docs/ROADMAP.md)。这是方向性清单，不是版本承诺。
+当前版本 **0.9.2**：Windows 安装包已发布，Linux 移植版源码同时进入主仓库。完整历史见 [CHANGELOG.md](CHANGELOG.md)；下一阶段方向见 [docs/ROADMAP.md](docs/ROADMAP.md)。这是方向性清单，不是版本承诺。
 
 ## 功能
 
@@ -63,6 +63,7 @@
 - 后台常驻：点 X 可留在系统托盘，首次关闭会询问「后台运行 / 退出」并支持记住选择；设置页可改无需询问
 - 单实例：已在后台时再次启动会唤醒原窗口，不会开第二个托盘图标
 - 窗口入场、页面切换、状态栏与忙碌条淡入淡出，统一遵循系统「显示动画」开关
+- Linux 移植版：同一套 WPF 界面（WPF-NT 运行时 + SDL3），本地操作走 libgit2、SSH / 变基 / 逐行暂存交给系统 Git；设置、主题、GitHub 协作与 Windows 版一致
 
 ## 截图
 
@@ -169,9 +170,9 @@ src/GitDesk.Windows/
 
 ## 安装
 
-系统要求：Windows 10（建议 1809 及以上）或 Windows 11，x64。安装包自带 .NET 运行时；SSH 地址仍需要系统 Git。
+系统要求：Windows 10（建议 1809 及以上）或 Windows 11，x64。安装包自带 .NET 运行时；SSH 地址仍需要系统 Git。Linux 见下一小节。
 
-1. 从 [Releases](https://github.com/styisme/GitDesk/releases/latest) 下载 `GitDesk-<版本>-x64-setup.exe`（当前为 `0.9.1`）。
+1. 从 [Releases](https://github.com/styisme/GitDesk/releases/latest) 下载 `GitDesk-<版本>-x64-setup.exe`（当前为 `0.9.2`）。
 2. 双击安装。默认按当前用户装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；向导里也可以选“为所有用户安装”。
 3. 首次启动会检查系统 Git。没装时可以点“自动安装 Git”（先走 winget，失败后下载官方安装包）；也可以自己装 Git for Windows 后重启 GitDesk。
 4. 开始菜单快捷方式始终创建；桌面和任务栏快捷方式在安装时可选。Windows 11 不允许安装程序静默固定任务栏，若任务栏没有 GitDesk，打开开始菜单右键 GitDesk，选择“固定到任务栏”。
@@ -182,13 +183,14 @@ src/GitDesk.Windows/
 
 ### Linux（移植版）
 
-Linux 版是同一个 WPF 界面的移植：本地仓库操作走 libgit2，SSH 传输仍需要系统 Git。
+Linux 版是同一套 WPF 界面的移植（WPF-NT 运行时 + SDL3）：本地仓库操作走 libgit2，SSH 传输、变基与逐行暂存仍调用系统 Git。
 
-1. 需要 .NET 10 运行时（`~/.dotnet`），以及系统 `git`、`libsecret`（GitHub 登录用）。
-2. 可选装 Git Credential Manager 以获得“用 GitHub 登录…”：把 GCM 的 `git-credential-manager` 放到 `~/.local/bin`；也可直接填写用户名 + Personal Access Token。
-3. 用下面的构建命令出包后，`run.sh` 启动；桌面项、图标与自测脚本见 `src/GitDesk.Linux`。
+1. 需要 .NET 10 运行时和系统 `git`（`apt install git`）；GitHub 浏览器登录还需要 `libsecret` 与 Git Credential Manager。
+2. GCM 是可选的：把 `git-credential-manager` 放到 `~/.local/bin`、`~/.local/share/gcm-core` 或 PATH 里就能被识别；没装就直接填用户名 + Personal Access Token。
+3. 用「构建与运行」里的 publish 命令出包，`run.sh` 与可执行文件放在同一目录后启动；它负责补 `DOTNET_ROOT`、`GITDESK_GIT_EXE`、`XAUTHORITY` 和 `libSDL3.so` 软链，日志写到 `~/.cache/gitdesk/last-run.log`。
+4. 已在 Debian 13 / i3-3110M（x86-64-v2，有 AVX 无 AVX2）上实测：界面、设置页、克隆/提交与 `--selftest` 均正常。
 
-配置保存在 `~/.config/GitDesk/settings.json`，仓库列表与提交身份在同处。
+配置保存在 `~/.config/GitDesk/settings.json`，仓库列表与提交身份在同处。Linux 没有 DPAPI，凭据以 Base64 保存、文件按 600 权限落盘（见「安全与隐私」）。
 
 ## 构建与运行
 
@@ -222,7 +224,7 @@ cp run.sh out/ && chmod +x out/run.sh
 ./run.sh --selftest /tmp/some-repo /tmp/selftest.txt
 ```
 
-配置保存在 `%APPDATA%\GitDesk\settings.json`（提交身份、HTTPS 凭据、SSH 私钥路径、界面语言、仓库列表）。
+配置路径按平台区分：Windows 为 `%APPDATA%\GitDesk\settings.json`，Linux 为 `~/.config/GitDesk/settings.json`，内容是提交身份、HTTPS 凭据、SSH 私钥路径、界面语言与仓库列表。
 
 ## 制作安装包
 
@@ -238,7 +240,7 @@ winget install --id JRSoftware.InnoSetup -e
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包；也可以用 `-Version 0.9.1` 显式覆盖版本号（CI 会从 CHANGELOG 读取后传入）。
+产物在 `dist\GitDesk-<版本>-x64-setup.exe`，大小约 45 MB，自带 .NET 运行时，目标机器不用预装 .NET。已经发布过时可加 `-SkipPublish` 只重编安装包；也可以用 `-Version 0.9.2` 显式覆盖版本号（CI 会从 CHANGELOG 读取后传入）。
 
 安装向导采用深色 GitDesk 品牌图与动态深浅色样式；默认按当前用户安装到 `%LOCALAPPDATA%\Programs\GitDesk`，不弹 UAC；安装向导里也可以选择「为所有用户安装」。始终创建开始菜单快捷方式，可选桌面和任务栏快捷方式。Windows 11 不允许安装程序静默固定任务栏，若任务栏没有出现 GitDesk，可在开始菜单右键 GitDesk 选择「固定到任务栏」，完成页也会提示。卸载不会删除 `%APPDATA%\GitDesk\settings.json`，重装后身份和仓库列表还在。当前未做代码签名，首次运行安装包时 SmartScreen 可能提示「未知发布者」。
 
@@ -275,7 +277,7 @@ Copy-Item "$out\*.png" .\docs\screenshots -Force
 ## 安全与隐私
 
 - **无遥测**：没有使用统计或崩溃上报；只有手动点「检查更新」时请求 GitHub Releases API，不上传本地仓库信息。
-- **凭据加密**：HTTPS Token 与 SSH 口令在 `%APPDATA%\GitDesk\settings.json` 中通过 Windows DPAPI 加密，只有当前 Windows 用户能解密；SSH 私钥路径、仓库列表等元数据仍是明文。不要把该文件提交到仓库或发给他人；共用电脑建议用低权限 Token。
+- **凭据加密**：Windows 下 HTTPS Token 与 SSH 口令在 `%APPDATA%\GitDesk\settings.json` 中通过 DPAPI 加密，只有当前 Windows 用户能解密。Linux 没有 DPAPI，凭据以 Base64 保存、文件按 600 权限落盘，等同明文；共用电脑建议用低权限 Token。SSH 私钥路径、仓库列表等元数据在两个平台都是明文。不要把该文件提交到仓库或发给他人。
 - **联网范围**：只发生在 Git 远程操作、GitHub 登录（GCM）、GitHub 协作与仓库管理、自动安装 Git 和手动检查更新时。
 - **安装包未签名**：SmartScreen 可能提示“未知发布者”；请从 GitHub Releases 下载。
 - **私密报告漏洞**：不要开公开 Issue，走 [SECURITY.md](SECURITY.md) 里的 GitHub Security Advisories。
@@ -291,6 +293,9 @@ Copy-Item "$out\*.png" .\docs\screenshots -Force
 7. **拉取策略**：设置页可选 merge / rebase / ff-only；rebase 和 SSH 远程走系统 Git。
 8. **更新检查**：只检查 GitHub Releases 最新版本；安装包未签名，下载后仍会出现 SmartScreen 提示。
 9. **右键菜单**：由安装包写入当前用户注册表；绿色版或未重新安装的旧版没有「Open in GitDesk」。
+10. **Linux 没有安装包**：Release 附件仍是 Windows `setup.exe`，Linux 用 `run.sh` + 分发包启动，也没有开始菜单、右键菜单和自动安装 Git（`apt install git` 即可）。
+11. **Linux 凭据只靠文件权限**：没有 DPAPI / keyring 集成，凭据以 Base64 存在 600 权限的 `~/.config/GitDesk/settings.json` 里。
+12. **Linux 更新检查**：读取的 Release 附件目前是 Windows 安装包，Linux 版请手动替换分发包。
 
 ## 常见问题
 
@@ -298,6 +303,7 @@ Copy-Item "$out\*.png" .\docs\screenshots -Force
 - **任务栏没有图标**：Windows 11 不允许安装程序静默固定；开始菜单右键 GitDesk → 固定到任务栏。
 - **截图显示不出来**：README 已走 jsDelivr CDN；按 `Ctrl+F5` 刷新，文件页仍可能受 raw 域名影响。
 - **pull / merge 冲突**：在“变更”页看到冲突文件，解决并暂存后点“继续”；复杂冲突建议用外部合并工具。
+- **Linux 怎么跑**：源码在 `src/GitDesk.Linux`，publish 后把 `run.sh` 放同目录启动，详见上方「Linux（移植版）」。
 
 完整回答见 [docs/FAQ.md](docs/FAQ.md)。
 

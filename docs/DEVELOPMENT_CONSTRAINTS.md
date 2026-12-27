@@ -13,6 +13,7 @@
 | 解决方案 | `GitDesk.slnx` |
 | 安装包 | Inno Setup 6（仅打包时需要） |
 | SSH | 依赖系统 Git for Windows |
+| Linux 移植版 | 任意 x64 发行版，`net10.0` + `IceTeaGroup.WPF-NT` 运行时，SDL3 |
 
 本机开发时如果 `dotnet` 不在 PATH，可使用固定 SDK 路径（本项目开发机为 `C:\dotnet\dotnet.exe`）。
 
@@ -43,6 +44,14 @@ Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
+Linux 移植版：
+
+```bash
+dotnet publish -c Release -r linux-x64 --self-contained false -o out
+cp run.sh out/ && chmod +x out/run.sh
+./out/run.sh --selftest /tmp/some-repo /tmp/selftest.txt
+```
+
 ## 测试覆盖
 
 | 层级 | 方式 | 覆盖内容 |
@@ -59,11 +68,22 @@ pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 
 - **SSH**：LibGit2Sharp 0.32 没有 SSH 私钥凭据，`git@` / `ssh://` 交给系统 `git` 子进程，通过 `GIT_SSH_COMMAND` 注入私钥，`GIT_TERMINAL_PROMPT=0` 防止挂起
 - **HTTPS**：走 libgit2 原生传输；凭据由应用从设置读取
-- **rebase**：libgit2 没有对应 API，未实现
-- **标签管理**：没有独立页面，只在历史引用中显示
+- **rebase**：libgit2 没有对应 API，分支页「变基到选中」走系统 `git rebase`
+- **标签管理**：独立对话框，可创建轻量 / 附注标签、删除本地标签、推送到远程
 - **冲突**：pull / merge / cherry-pick 冲突只提示，需要在变更页或外部工具解决
 - **大仓库**：历史页一次读取 300 条，没有分页
 - **WPF**：`Window` 不能设置 `RenderTransform`，窗口动画使用透明度与缩放变换组合
+
+## Linux 移植版约束
+
+- 工程在 `src/GitDesk.Linux`，SDK 为 `IceTeaGroup.WPF-NT`（`net10.0`），`AssemblyName` / `RootNamespace` 仍为 `GitDesk.Windows`，以共用命名空间和资源
+- 自包含 publish 不可用：WPF-NT 的 win32compat 钩子报找不到 dotnet host，必须 `--self-contained false`，目标机需要 .NET 10 运行时
+- 需要 `libSDL3.so.0`；`run.sh` 负责建 `libSDL3.so` 软链并注入 `DOTNET_ROOT`、`GITDESK_GIT_EXE`、`XAUTHORITY`
+- 没有 DPAPI：`AppSettings` 在非 Windows 下把凭据存成带标记的 Base64，配置目录按 600 权限落盘
+- GCM 查找覆盖 `git-credential-manager` / `-core` / `gcm`，目录含 `~/.local/bin`、`~/.local/share/gcm-core`、`/usr/local/bin` 等，不能只按 Windows 的 `.exe` 命名判断
+- 设置对话框用「滚动区 + 固定页脚」两行布局，按 `SystemParameters.WorkArea` 限高并在增高后重新居中，避免小屏 / 缩放把按钮挤出屏幕
+- 无界面自测 `--selftest` 可直接跑；视觉核对用 `Xvfb` + `--snapshot`
+- 已在 i3-3110M（x86-64-v2，有 AVX 无 AVX2）上实测通过，libgit2 与 WPF-NT 的依赖走运行时 CPUID 分支
 
 ## UI 约束
 

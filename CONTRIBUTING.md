@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢你愿意改进 GitDesk。这个项目是 Windows 原生 Git 客户端，代码以 C# / WPF 为主，安装包使用 Inno Setup 6。
+感谢你愿意改进 GitDesk。这个项目是原生 Git 客户端，代码以 C# / WPF 为主：`src/GitDesk.Windows` 是 Windows 安装包版，`src/GitDesk.Linux` 是 Linux 移植版（同一套界面，WPF-NT 运行时），安装包使用 Inno Setup 6。
 
 ## 环境
 
@@ -8,6 +8,7 @@
 - .NET 10 SDK
 - Git for Windows（开发时需要；应用运行 SSH 远程也依赖它）
 - Inno Setup 6（只在打安装包时需要）
+- Linux 移植版：x64 发行版、.NET 10 SDK、系统 `git`；GitHub 登录用 GCM（可选）
 
 检查环境：
 
@@ -35,6 +36,16 @@ Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 
 没有 Git 的环境可以用 `GITDESK_NO_GIT=1` 检查安装引导页。
 
+Linux 移植版：
+
+```bash
+dotnet publish src/GitDesk.Linux/GitDesk.Linux.csproj -c Release -r linux-x64 --self-contained false -o out
+cp src/GitDesk.Linux/run.sh out/ && chmod +x out/run.sh
+./out/run.sh --selftest /tmp/some-repo /tmp/selftest.txt
+```
+
+Linux 上自包含 publish 会失败（WPF-NT win32compat 钩子找不到 dotnet host），所以产物依赖目标机的 .NET 10 运行时。没有桌面时用 `Xvfb :99 -screen 0 1920x1080x24` 配合 `--snapshot` 核对界面。
+
 ## 代码约定
 
 - 服务层集中在 `GitService`，页面不直接调用 LibGit2Sharp
@@ -57,7 +68,7 @@ Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-安装包为自包含 `win-x64`，目标机器不需要预装 .NET。脚本会从 `GitDesk.Windows.csproj` 读取版本，也可以显式传 `-Version`。
+安装包为自包含 `win-x64`，目标机器不需要预装 .NET。脚本会从 `GitDesk.Windows.csproj` 读取版本，也可以显式传 `-Version`。Linux 没有安装包，用 `run.sh` + publish 输出分发。
 
 ## AI 参与
 

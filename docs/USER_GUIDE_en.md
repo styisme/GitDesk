@@ -1,6 +1,6 @@
 # GitDesk User Guide
 
-GitDesk is a native Windows Git client for everyday local repository work, commits, history browsing, and remote collaboration. The UI is a light Fluent design and supports Simplified Chinese and English.
+GitDesk is a native Git client (a Windows installer build plus a Linux port) for everyday local repository work, commits, history browsing, and remote collaboration. The UI is a light Fluent design and supports Simplified Chinese and English.
 
 ## Installation
 
@@ -14,9 +14,19 @@ Use the installer from the Releases page:
 
 The installer is self-contained `win-x64`; .NET is not required on the target machine. Windows 11 does not allow an installer to pin to the taskbar silently; if GitDesk does not appear there, right-click GitDesk in the Start menu and choose "Pin to taskbar". Uninstalling keeps `%APPDATA%\GitDesk\settings.json`, so your commit identity, credentials, and repository list survive a reinstall.
 
+### Linux (port)
+
+The Linux build is not an installer but a publish output plus `run.sh`:
+
+1. Install the .NET 10 runtime and system `git`
+2. Unpack the package (or publish it yourself as described in the README) and make sure `run.sh` sits next to `GitDesk.Windows`
+3. Start it with `./run.sh`; the log is `~/.cache/gitdesk/last-run.log`
+4. GitHub browser sign-in needs Git Credential Manager; otherwise enter a username and token in Settings
+5. Settings live in `~/.config/GitDesk/settings.json`
+
 ## First launch
 
-- GitDesk checks for system Git. If missing, it offers to install Git for Windows; the automatic path tries winget first, then the official installer
+- GitDesk checks for system Git. If missing, it offers to install Git for Windows; the automatic path tries winget first, then the official installer (automatic install only exists on Windows; on Linux run `apt install git`, and Git-dependent entries stay hidden while Git is missing)
 - Choosing "Not now" hides SSH and GitHub sign-in entry points; local repositories and HTTPS remotes still work
 - The welcome page offers Recent repositories, Open, Clone, and Initialize
 
@@ -100,6 +110,16 @@ The Repositories window can:
 - "Remove from list" only removes the GitDesk record; it does not touch the directory
 - "Delete local repository" deletes the whole directory and requires a second confirmation
 
+## GitHub tools
+
+With a token or GitHub sign-in configured, the GitHub entry points let you:
+
+- Create public or private repositories under your account or an organization, optionally clone and open them; edit description, homepage, topics, default branch, visibility and archive state
+- Manage pull requests and issues: state filters, details, merge (merge / squash / rebase), close / reopen, comments, labels, reviewers
+- Edit, publish and delete releases, upload and delete assets, delete remote tags
+- View workflow runs, rerun, cancel, download logs, dispatch workflows
+- Browse account repositories and Fork / Star / Watch
+
 ## Settings
 
 - **Language**: Automatic (follow system) / Simplified Chinese / English; applies immediately after saving
@@ -110,7 +130,7 @@ The Repositories window can:
 - **SSH private key**: key path, optional public key path, and passphrase
 - **Git status**: detected Git version and path; the setup wizard can be reopened if Git is missing
 
-Configuration lives in `%APPDATA%\GitDesk\settings.json`. HTTPS tokens and SSH passphrases are protected with Windows DPAPI (CurrentUser); SSH key paths and other metadata remain plaintext. Use GitDesk on a personal machine and protect the file.
+Configuration lives in `%APPDATA%\GitDesk\settings.json` on Windows and `~/.config/GitDesk/settings.json` on Linux. On Windows, HTTPS tokens and SSH passphrases are protected with DPAPI (CurrentUser). Linux has no DPAPI: credentials are stored Base64-encoded in a 600-permission file, which is effectively plaintext. SSH key paths and other metadata remain plaintext on both platforms. Use GitDesk on a personal machine and protect the file.
 
 ## Troubleshooting
 
@@ -118,10 +138,10 @@ Configuration lives in `%APPDATA%\GitDesk\settings.json`. HTTPS tokens and SSH p
 
 **Pull / merge conflicts?** Check the conflicted files on the Changes page; simple cases can use the side-by-side window to take one side for the whole file, while complex ones need an external editor. Stage, then Continue, or Abort the operation.
 
-**Rebase or tag management?** Not implemented as dedicated pages. Tags appear in the history ref labels; use an external Git tool for rebase.
+**Rebase or tag management?** Both are supported. "Rebase onto selection" on the Branches page runs system `git rebase` and stops on the Changes page for conflicts; a dedicated tag dialog creates lightweight or annotated tags, deletes local tags, and pushes them.
 
 **Literal resource keys in the UI?** A localization key is missing. Add it to both `Strings.zh-CN.xaml` and `Strings.en-US.xaml`.
 
 ## Feedback
 
-Open an issue at [GitHub Issues](https://github.com/styisme/GitDesk/issues) with your Windows version, Git version, reproduction steps, and relevant logs.
+Open an issue at [GitHub Issues](https://github.com/styisme/GitDesk/issues) with your OS (Windows version or Linux distribution), Git version, reproduction steps, and relevant logs.

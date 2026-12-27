@@ -1,6 +1,6 @@
 # GitDesk 使用手册
 
-GitDesk 是一个原生 Windows Git 客户端，面向日常的本地仓库管理、提交、历史查看和远程协作。界面为浅色 Fluent 风格，支持简体中文与 English。
+GitDesk 是一个原生 Git 客户端（Windows 为安装包版，另有 Linux 移植版），面向日常的本地仓库管理、提交、历史查看和远程协作。界面为浅色 Fluent 风格，支持简体中文与 English。
 
 ## 安装
 
@@ -14,9 +14,19 @@ GitDesk 是一个原生 Windows Git 客户端，面向日常的本地仓库管�
 
 安装包是自包含 `win-x64`，不需要预装 .NET。Windows 11 不允许安装程序静默固定任务栏；如果任务栏没有出现 GitDesk，请在开始菜单右键 GitDesk，选择「固定到任务栏」。卸载不会删除 `%APPDATA%\GitDesk\settings.json`，重新安装后提交身份、凭据和仓库列表还在。
 
+### Linux（移植版）
+
+Linux 版不是安装包，而是「publish 输出 + `run.sh`」的分发包：
+
+1. 装好 .NET 10 运行时和系统 `git`
+2. 解压分发包（或按 README 的 publish 命令自行构建），确认 `run.sh` 与 `GitDesk.Windows` 在同一目录
+3. `./run.sh` 启动；日志在 `~/.cache/gitdesk/last-run.log`
+4. GitHub 浏览器登录需要 Git Credential Manager，没装就在设置里直接填用户名 + Token
+5. 配置在 `~/.config/GitDesk/settings.json`
+
 ## 首次启动
 
-- 自动检测系统 Git。没有安装时会询问是否安装；「自动安装 Git」先尝试 winget，失败后下载 Git for Windows 官方安装包
+- 自动检测系统 Git。没有安装时会询问是否安装；「自动安装 Git」先尝试 winget，失败后下载 Git for Windows 官方安装包（自动安装只在 Windows 生效；Linux 版请自行 `apt install git`，缺失时同样隐藏依赖 Git 的入口）
 - 选择「暂不安装」时，依赖 Git 的 SSH 和 GitHub 登录入口会隐藏，本地仓库和 HTTPS 远程仍可使用
 - 首次进入欢迎页，可以从「最近打开」选择仓库，或点「打开本地仓库」「克隆远程仓库」「初始化仓库」
 
@@ -100,6 +110,16 @@ GitDesk 已经在后台时，从开始菜单再次启动会唤醒原窗口，不
 - 「移出列表」只删除 GitDesk 的记录，不动磁盘目录
 - 「删除本地仓库」会删除整个目录，必须二次确认
 
+## GitHub 协作
+
+设置里配好 Token 或完成 GitHub 登录后，GitHub 入口可以：
+
+- 在账号或组织下新建公开 / 私有仓库，可顺带克隆打开；修改描述、主页、Topics、默认分支、可见性与归档状态
+- 管理 Pull Request 与 Issues：状态筛选、详情、合并（merge / squash / rebase）、关闭重开、评论、标签、reviewer
+- 编辑 / 发布 / 删除 Release，上传与删除附件，删除远程 Tag
+- 查看 Actions 运行、重跑、取消、下载日志、手动触发 workflow
+- 浏览账号仓库并 Fork / Star / Watch
+
 ## 设置
 
 - **语言**：自动（跟随系统）/ 简体中文 / English；保存后立即生效，不需要重启
@@ -110,7 +130,7 @@ GitDesk 已经在后台时，从开始菜单再次启动会唤醒原窗口，不
 - **SSH 私钥**：私钥路径、可选的公钥路径与口令
 - **Git 状态**：显示检测到的 Git 版本与路径；缺失时可从设置里重新打开安装向导
 
-配置保存在 `%APPDATA%\GitDesk\settings.json`。HTTPS Token 与 SSH 口令使用 Windows DPAPI 加密（仅当前 Windows 用户可解密），SSH 私钥路径等元数据仍是明文；建议只在个人电脑上使用，并注意备份权限。
+配置路径：Windows 为 `%APPDATA%\GitDesk\settings.json`，Linux 为 `~/.config/GitDesk/settings.json`。Windows 下 HTTPS Token 与 SSH 口令使用 DPAPI 加密（仅当前 Windows 用户可解密）；Linux 没有 DPAPI，凭据以 Base64 保存、文件按 600 权限落盘，等同明文。SSH 私钥路径等元数据在两个平台都是明文；建议只在个人电脑上使用，并注意文件权限。
 
 ## 常见问题
 
@@ -118,10 +138,10 @@ GitDesk 已经在后台时，从开始菜单再次启动会唤醒原窗口，不
 
 **Pull / merge 冲突？** 到变更页查看冲突文件；简单冲突可打开「双栏合并」整文件采用一侧，复杂冲突用外部编辑器解决后暂存并点「继续」，也可以点「中止」放弃本次操作。
 
-**支持 rebase / tag 管理吗？** 暂不支持独立页面。tag 会显示在历史的引用标签里；rebase 需要外部 Git 工具。
+**支持 rebase / tag 管理吗？** 支持。分支页「变基到选中」走系统 `git rebase`，冲突会停在变更页，解决后点继续；标签有独立对话框，可创建轻量 / 附注标签、删除本地标签并推送到远程。
 
 **界面文字变成资源 key？** 说明资源字典缺少该键。开发时请同时补 `Strings.zh-CN.xaml` 和 `Strings.en-US.xaml`。
 
 ## 反馈
 
-遇到 Bug 或想提功能，请在 [GitHub Issues](https://github.com/styisme/GitDesk/issues) 提交，并附上 Windows 版本、Git 版本、复现步骤和相关日志。
+遇到 Bug 或想提功能，请在 [GitHub Issues](https://github.com/styisme/GitDesk/issues) 提交，并附上系统（Windows 版本或 Linux 发行版）、Git 版本、复现步骤和相关日志。

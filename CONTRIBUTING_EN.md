@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve GitDesk. This is a native Windows Git client built with C# / WPF; the installer is built with Inno Setup 6.
+Thanks for helping improve GitDesk. This is a native Git client built with C# / WPF: `src/GitDesk.Windows` is the Windows installer build and `src/GitDesk.Linux` is the Linux port of the same UI on the WPF-NT runtime; the installer is built with Inno Setup 6.
 
 ## Environment
 
@@ -8,6 +8,7 @@ Thanks for helping improve GitDesk. This is a native Windows Git client built wi
 - .NET 10 SDK
 - Git for Windows (needed for development and for SSH remotes at runtime)
 - Inno Setup 6 (only for building the installer)
+- Linux port: an x64 distribution, the .NET 10 SDK, and system `git`; GCM is optional for GitHub sign-in
 
 ```powershell
 dotnet --version
@@ -33,6 +34,16 @@ Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 
 Use `GITDESK_NO_GIT=1` to check the Git setup guidance page without Git installed.
 
+Linux port:
+
+```bash
+dotnet publish src/GitDesk.Linux/GitDesk.Linux.csproj -c Release -r linux-x64 --self-contained false -o out
+cp src/GitDesk.Linux/run.sh out/ && chmod +x out/run.sh
+./out/run.sh --selftest /tmp/some-repo /tmp/selftest.txt
+```
+
+Self-contained publish fails on Linux (the WPF-NT win32compat hook cannot find a dotnet host), so the output needs the .NET 10 runtime on the target machine. Without a desktop, use `Xvfb :99 -screen 0 1920x1080x24` with `--snapshot` to check the UI.
+
 ## Code conventions
 
 - Git operations live in `GitService`; views must not call LibGit2Sharp directly
@@ -55,7 +66,7 @@ Use `GITDESK_NO_GIT=1` to check the Git setup guidance page without Git installe
 pwsh -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-The installer is self-contained `win-x64` and does not require .NET on the target machine. The script reads the version from `GitDesk.Windows.csproj` or accepts an explicit `-Version`.
+The installer is self-contained `win-x64` and does not require .NET on the target machine. The script reads the version from `GitDesk.Windows.csproj` or accepts an explicit `-Version`. Linux has no installer: distribute `run.sh` plus the publish output.
 
 ## AI involvement
 

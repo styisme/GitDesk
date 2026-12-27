@@ -6,6 +6,7 @@
 
 ## 当前状态
 
+- **0.9.2** 已发布：新增 Linux 移植版（同一套 WPF 界面；libgit2 负责本地操作，SSH / 变基 / 逐行暂存走系统 Git，GCM 登录可选），并修复设置对话框在小屏幕上被挤出屏幕、欢迎页按钮被裁切的问题。
 - **0.9.1** 已发布（补丁）：触控板与滚轮改为像素级平滑滚动，列表到边界后接力外层页面，并支持横向手势。
 - **0.9.0** 已发布：把 GitHub 协作扩展为完整工作台，新增仓库创建后克隆打开、PR / Issues / Release / Tag / Actions 管理、仓库高级设置、协作者与分支保护、账号仓库列表与 Fork / Star / Watch。
 - **0.8.0** 已发布：新增在当前账号下新建 GitHub 仓库，以及描述、主页、Issues / Projects 开关等仓库设置。
@@ -24,11 +25,12 @@
 3. **历史后端搜索**：当前搜索只过滤已加载的提交；下一步做全库搜索。
 4. **代码签名**：减少 SmartScreen “未知发布者”提示；需要证书和持续签名流程。
 5. **便携模式**：配置与仓库列表可选放在程序目录，方便 U 盘/多环境使用。
+6. **Linux 分发链路**：把 tar.gz 分发包挂到 Release，补桌面项与图标，更新检查识别 Linux 包。
 
 ## 非目标
 
 - 完整对齐 `git` 命令行的所有子命令和参数。
-- Linux / macOS 客户端。
+- macOS 客户端（Linux 已有移植版，见 0.9.2）。
 - IDE 级别的完整三方合并编辑器（先把冲突状态、整文件选用与“继续”流程做顺）。
 - 插件系统或脚本市场。
 
@@ -45,6 +47,7 @@ This is a directional list, not a delivery promise. Versions and timing will cha
 
 ### Current state
 
+- **0.9.2** is released: adds a Linux port of the same WPF UI (libgit2 for local work, system Git for SSH / rebase / hunk staging, optional GCM sign-in) and fixes the settings dialog running off small screens and the cropped welcome buttons.
 - **0.9.1** is released (patch): pixel-level touchpad and wheel scrolling, list-to-page scroll chaining, and horizontal gestures.
 - **0.9.0** is released: expands GitHub collaboration into a full workbench with clone-after-create, PR / issues / release / tag / Actions management, advanced repository settings, collaborators and branch protection, account repositories, Fork, Star and Watch.
 - **0.8.0** is released: create GitHub repositories under the signed-in account and edit description, homepage, and Issues / Projects toggles.
@@ -63,11 +66,12 @@ Ordered by priority; blocking workflow issues come first:
 3. **Backend history search**: search currently filters only loaded commits; next is repository-wide search.
 4. **Code signing**: reduce the SmartScreen “unknown publisher” warning; requires a certificate and a signing pipeline.
 5. **Portable mode**: optionally keep settings and the repository list beside the executable for USB/multi-environment use.
+6. **Linux distribution**: attach a tar.gz to releases, add a desktop entry and icon, and teach the update check about the Linux package.
 
 ### Non-goals
 
 - Full parity with every `git` subcommand and flag.
-- Linux / macOS clients.
+- macOS client (Linux already has a port, see 0.9.2).
 - A full IDE-style three-way merge editor (make conflict state, whole-file choice, and the “continue” flow good first).
 - A plugin system or script marketplace.
 
